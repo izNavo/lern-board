@@ -11,11 +11,16 @@ function paint() {
     el.querySelectorAll('button').forEach(b => b.classList.toggle('on', st[el.dataset.id] == b.dataset.v));
   });
   document.querySelectorAll('.dot[data-id]').forEach(d => { d.dataset.s = st[d.dataset.id] || ''; });
+  const bar = ids => { const n = ids.length || 1, c = {0: 0, 1: 0, 2: 0, 3: 0}; ids.forEach(i => c[st[i] || 0]++);
+    return [c, [3, 2, 1].map(v => `<span style="width:${c[v] / n * 100}%;background:var(--s${v})"></span>`).join('')]; };
+  document.querySelectorAll('.wprog').forEach(w => {
+    const ids = w.dataset.ids.split(',').filter(Boolean); const [c, h] = bar(ids);
+    w.querySelector('.prog').innerHTML = h;
+    w.querySelector('small').textContent = `${c[3]} von ${ids.length} Themen sitzen` + (c[2] ? `, ${c[2]} teilweise` : '');
+  });
   document.querySelectorAll('[data-prog]').forEach(box => {
-    const ids = [...document.querySelectorAll(`#${box.dataset.prog} .stat[data-id]`)].map(e => e.dataset.id);
-    const n = ids.length || 1, c = {0: 0, 1: 0, 2: 0, 3: 0};
-    ids.forEach(i => c[st[i] || 0]++);
-    box.querySelector('.prog').innerHTML = [3, 2, 1].map(v => `<span style="width:${c[v] / n * 100}%;background:var(--s${v})"></span>`).join('');
+    const ids = [...document.querySelectorAll(`#${box.dataset.prog} .wprog`)].flatMap(w => w.dataset.ids.split(',').filter(Boolean));
+    const [c, h] = bar(ids); box.querySelector('.prog').innerHTML = h;
     box.querySelector('.progtxt').innerHTML = [3, 2, 1].map(v => `<span><i class="dot" data-s="${v}"></i>${LABELS[v]}: ${c[v]}</span>`).join('') + `<span>Offen: ${c[0]}</span>`;
   });
 }

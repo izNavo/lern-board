@@ -127,7 +127,8 @@ details summary::before{content:"+ ";font-weight:600}details[open] summary::befo
 .mods a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--soft)}
 .mods a i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 13px Outfit,sans-serif;color:#16121f;font-style:normal}
 .mods a.on,.mods a:hover{background:var(--surf2);color:var(--ink)}
-.prog{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--surf2);margin:20px 0 8px;max-width:620px}
+.prog{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--surf2);margin:4px 0 6px}.prog.big{height:12px;margin:20px 0 8px;max-width:620px}.prog span{transition:width .4s}
+.wprog{margin:6px 0 10px}.wcard .wprog small{color:var(--soft);font-size:13.5px;font-weight:400}
 .prog span{display:block;height:100%}
 .progtxt{font-size:14px;color:var(--soft);display:flex;gap:18px;flex-wrap:wrap}
 .progtxt span{display:flex;align-items:center;gap:7px}
@@ -443,11 +444,16 @@ function paint() {
     el.querySelectorAll('button').forEach(b => b.classList.toggle('on', st[el.dataset.id] == b.dataset.v));
   });
   document.querySelectorAll('.dot[data-id]').forEach(d => { d.dataset.s = st[d.dataset.id] || ''; });
+  const bar = ids => { const n = ids.length || 1, c = {0: 0, 1: 0, 2: 0, 3: 0}; ids.forEach(i => c[st[i] || 0]++);
+    return [c, [3, 2, 1].map(v => `<span style="width:${c[v] / n * 100}%;background:var(--s${v})"></span>`).join('')]; };
+  document.querySelectorAll('.wprog').forEach(w => {
+    const ids = w.dataset.ids.split(',').filter(Boolean); const [c, h] = bar(ids);
+    w.querySelector('.prog').innerHTML = h;
+    w.querySelector('small').textContent = `${c[3]} von ${ids.length} Themen sitzen` + (c[2] ? `, ${c[2]} teilweise` : '');
+  });
   document.querySelectorAll('[data-prog]').forEach(box => {
-    const ids = [...document.querySelectorAll(`#${box.dataset.prog} .stat[data-id]`)].map(e => e.dataset.id);
-    const n = ids.length || 1, c = {0: 0, 1: 0, 2: 0, 3: 0};
-    ids.forEach(i => c[st[i] || 0]++);
-    box.querySelector('.prog').innerHTML = [3, 2, 1].map(v => `<span style="width:${c[v] / n * 100}%;background:var(--s${v})"></span>`).join('');
+    const ids = [...document.querySelectorAll(`#${box.dataset.prog} .wprog`)].flatMap(w => w.dataset.ids.split(',').filter(Boolean));
+    const [c, h] = bar(ids); box.querySelector('.prog').innerHTML = h;
     box.querySelector('.progtxt').innerHTML = [3, 2, 1].map(v => `<span><i class="dot" data-s="${v}"></i>${LABELS[v]}: ${c[v]}</span>`).join('') + `<span>Offen: ${c[0]}</span>`;
   });
 }
