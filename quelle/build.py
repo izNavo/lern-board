@@ -8,10 +8,13 @@ Struktur:
     quelle/module/<modul>/SWxx.md      Inhalt einer Woche (Blocksyntax siehe README)
     docs/                              fertige Seite (GitHub Pages), docs/index.html = Board
 
-Benötigt: pip install markdown matplotlib pandas ; npm i katex@0.16.9 (KATEX_DIR) ; PDF: Node + playwright.
+Benötigt: pip install markdown matplotlib pandas pygments ; npm i katex@0.16.9 (KATEX_DIR) ; PDF: Node + playwright.
 """
 import sys, re, io, json, base64, subprocess, contextlib, html, os, pathlib, shutil, unicodedata
 import markdown
+from pygments import highlight
+from pygments.lexers import PythonLexer
+from pygments.formatters import HtmlFormatter
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -86,7 +89,7 @@ def block(kind, title, body):
     if kind == "python":
         code, _, notes = body.partition("\n## ")
         out, imgs = run(code)
-        h = f'<div class="py"><div class="code"><div class="cap">Python</div><pre>{esc(code.strip())}</pre></div><div class="out"><div class="cap">Resultat</div>'
+        h = f'<div class="py"><div class="code"><div class="cap">Python</div><pre class="hl">{re.sub(r'<span class="n">(\w+)</span>(?=<span class="p">\()', r'<span class="fn">\1</span>', highlight(code.strip(), PythonLexer(), HtmlFormatter(nowrap=True)).rstrip())}</pre></div><div class="out"><div class="cap">Resultat</div>'
         h += (f"<pre>{esc(out)}</pre>" if out else "") + pics(imgs, "Python-Grafik") + "</div></div>"
         rows = re.findall(r"^(?:## )?`(.+?)` :: (.+)$", "## " + notes if notes else "", re.M)
         if rows:

@@ -19,7 +19,7 @@ Hinweis: Der Status gilt pro Browser und Adresse. Öffnest du das Board einmal l
 
 Dann bauen:
 
-    pip install markdown matplotlib pandas
+    pip install markdown matplotlib pandas pygments
     npm i katex@0.16.9                  # Pfad als KATEX_DIR setzen (nur für neue Formeln nötig)
     python3 quelle/build.py
 
