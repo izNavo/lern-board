@@ -153,3 +153,17 @@ details summary::before{content:"+ ";font-weight:600}details[open] summary::befo
  .box.erklaer{background:#efe8f4;color:#241b2b}.box.erklaer>.bt{color:#9a3f8a}
  .formel,.box,figure,.case,.py .code,.py .out img,.zahlen,dl.begriffe{break-inside:avoid}
 }
+
+/* Prüfungs-Countdown */
+.exam-mini{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;white-space:nowrap}
+.exam-mini small{font-size:12px;color:var(--soft)}
+.exam-mini .cd{font:600 15px Outfit,sans-serif;color:var(--mod)}
+.exam-big{float:right;display:flex;align-items:center;gap:18px;margin:0 0 18px 24px;padding:18px 24px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:inset 0 0 0 1px rgba(229,154,214,.25)}
+.exam-big .cdbox{display:flex;flex-direction:column;align-items:center;min-width:96px}
+.exam-big .cdnum{font:700 56px/1 Outfit,sans-serif;color:var(--mod)}
+.exam-big .cdunit{font-size:14px;color:var(--soft);margin-top:4px}
+.exam-big small{display:block;font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.exam-big strong{display:block;font:600 19px Outfit,sans-serif;color:var(--ink);margin-top:4px;max-width:18ch}
+.exam-big.past .cdnum,.exam-mini.past .cd{color:var(--soft)}
+@media (max-width:900px){.exam-mini small{display:none}.exam-big{float:none;margin:0 0 22px;width:fit-content}}
+@media print{.exam-mini,.exam-big{display:none}}

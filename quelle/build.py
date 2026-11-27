@@ -205,7 +205,8 @@ def build_week(mod, wk, pdf):
     hero = (f'<section class="hero"><div class="wk">{wk["id"]} · {esc(mod.get("name", ""))}</div><h1>{esc(titel)}</h1>'
             f'<p>{esc(meta.get("untertitel", ""))}</p>{mob}</section>')
     weeks = "".join((f'<a href="{w["id"]}.html"{" class=on" if w is wk else ""}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
-    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav><button class="btn pdf">Als PDF speichern</button>'
+    exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", mod.get("pruefung_text", "")))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
+    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav>{exam}<button class="btn pdf">Als PDF speichern</button>'
     dest = OUT / mod["id"]; dest.mkdir(parents=True, exist_ok=True)
     f = dest / f"{wk['id']}.html"
     f.write_text(page("../", f"{wk['id']} {titel}", mod, topnav, side, hero + doc, back=f"#{mod['id']}"), encoding="utf-8")
@@ -236,7 +237,9 @@ def build_board(mods):
                 cards += f'<article class="wcard"><header><div><small>{w["id"]}</small><h3>{esc(w["titel"])}</h3></div><a href="{m["id"]}/{w["id"]}.html">Öffnen</a></header>{rows}</article>'
             else:
                 cards += f'<article class="wcard off"><header><div><small>{w["id"]}</small><h3>{esc(w["titel"])}</h3></div><span>folgt</span></header></article>'
-        main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero"><div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
+        exam = (f'<div class="exam-big" data-exam="{m["pruefung"]}"><div class="cdbox"><b class="cdnum">…</b><span class="cdunit">Tage</span></div>'
+                f'<div><small>bis zur Prüfung</small><strong>{esc(m.get("pruefung_text", ""))}</strong></div></div>' if m.get("pruefung") else "")
+        main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
                  f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div></section>'
                  f'<div class="wgrid">{cards}</div></section>')

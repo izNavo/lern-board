@@ -73,3 +73,17 @@ if (secs.length) {
 }
 const on = document.querySelector('.weeks .on'); if (on) on.scrollIntoView({inline: 'center', block: 'nearest'});
 }
+
+/* Prüfungs-Countdown in Tagen */
+(() => {
+  const heute = new Date(); heute.setHours(0, 0, 0, 0);
+  document.querySelectorAll('[data-exam]').forEach(el => {
+    const d = new Date(el.dataset.exam); const tag = new Date(d); tag.setHours(0, 0, 0, 0);
+    const n = Math.round((tag - heute) / 864e5);
+    const txt = n > 1 ? `noch ${n} Tage` : n === 1 ? 'morgen' : n === 0 ? 'heute' : 'vorbei';
+    const big = el.querySelector('.cdnum');
+    if (big) { big.textContent = n >= 0 ? n : '–'; el.querySelector('.cdunit').textContent = n === 1 ? 'Tag' : 'Tage'; if (n === 0) big.textContent = 'heute'; }
+    const mini = el.querySelector('.cd'); if (mini) mini.textContent = txt;
+    if (n < 0) el.classList.add('past');
+  });
+})();
