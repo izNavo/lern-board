@@ -83,6 +83,17 @@ LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke"
          "python": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
          "begriffe": "Fachbegriffe"}
 md = lambda t: markdown.markdown(t.strip(), extensions=["tables", "sane_lists"])
+mdb = lambda t: markdown.markdown(t.strip(), extensions=["tables", "sane_lists", "nl2br"])
+SENT = re.compile(r"(?<! z\.)(?<! d\.)(?<! h\.)(?<=[a-zäöüß0-9)%“\]*]\.) (?=[A-ZÄÖÜ*„])")
+def airy(t, per=2):
+    """Lange Absätze in Häppchen von je `per` Sätzen teilen (bessere Lesbarkeit)."""
+    out = []
+    for para in t.strip().split("\n\n"):
+        if para.lstrip().startswith(("|", "-", "*", "1.")) or "\n" in para.strip():
+            out.append(para); continue
+        ss = SENT.split(para)
+        out += [" ".join(ss[i:i + per]) for i in range(0, len(ss), per)] if len(ss) > per + 1 else [para]
+    return "\n\n".join(out)
 inl = lambda t: md(t)[3:-4]
 
 def block(kind, title, body):
@@ -111,7 +122,7 @@ def block(kind, title, body):
         return h + "</div>"
     if kind == "aufgabe":
         q, _, a = body.partition("\n---\n")
-        return f'<div class="task"><span class="lvl">{esc(title)}</span>{md(q)}<details><summary>Lösung</summary><div class="sol">{md(a)}</div></details></div>'
+        return f'<div class="task"><span class="lvl">{esc(title)}</span>{mdb(q)}<details><summary>Lösung</summary><div class="sol">{mdb(airy(a))}</div></details></div>'
     if kind == "zahlen":
         tiles = [l.split("|") for l in body.strip().split("\n") if l.strip()]
         return '<div class="zahlen">' + "".join(f'<div class="zahl {(t[2].strip() if len(t) > 2 else "")}"><b>{t[0].strip()}</b><small>{t[1].strip()}</small></div>' for t in tiles) + "</div>"
@@ -119,7 +130,7 @@ def block(kind, title, body):
         rows = [l.split("::", 1) for l in body.strip().split("\n") if "::" in l]
         return '<dl class="begriffe">' + "".join(f"<dt>{inl(a)}</dt><dd>{inl(b)}</dd>" for a, b in rows) + "</dl>"
     bt = f'<div class="bt">{esc(title)}</div>' if title else ""
-    return f'<div class="box {kind}">{bt}{md(body)}</div>'
+    return f'<div class="box {kind}">{bt}{mdb(airy(body) if kind in ("warum", "merke", "falle", "hook") else body)}</div>'
 
 def slug(t):
     t = unicodedata.normalize("NFKD", t.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")).encode("ascii", "ignore").decode()

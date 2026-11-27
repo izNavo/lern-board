@@ -70,7 +70,8 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:14px 0}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--soft);font-weight:600;font-size:14px;border-bottom:2px solid var(--line)}
 /* Boxen */
-.box{border-radius:14px;padding:18px 22px;background:var(--surf)}
+.box{border-radius:14px;padding:20px 26px;background:var(--surf);line-height:1.78}
+.box p{margin:.95em 0;max-width:68ch}.box ul,.box ol{margin:.8em 0;padding-left:1.3em}.box li{margin:.35em 0}
 .box>.bt{font:600 14px Inter,sans-serif;color:var(--mod);margin-bottom:2px}
 .box p:first-of-type{margin-top:4px}.box p:last-child{margin-bottom:0}
 .box.hook{border:1px solid var(--line);border-left:4px solid var(--violet);font-size:17.5px;padding:22px 26px;background:var(--panel)}
@@ -93,7 +94,7 @@ dl.begriffe dt{font-weight:600;color:#fff}dl.begriffe dd{margin:0;color:var(--so
 .formel h4{font-size:18px;color:var(--mod);margin-bottom:6px}
 .formel .katex{color:#fff}
 .formel .katex-display{margin:.4em 0 .5em;text-align:left}.formel .katex-display>.katex{text-align:left;font-size:1.45em}
-.formel>p{color:var(--ink);margin:.3em 0}
+.formel>p{color:var(--ink);margin:.5em 0}
 .cases{margin-top:14px;border-top:1px solid var(--line)}
 .case{display:grid;grid-template-columns:140px minmax(0,auto) minmax(0,1fr);gap:6px 20px;align-items:center;padding:12px 0;border-bottom:1px dotted var(--line)}
 .case:last-child{border-bottom:0;padding-bottom:0}
@@ -114,10 +115,10 @@ figcaption{font-size:14.5px;color:var(--soft);margin-top:10px;text-align:center}
 /* Aufgaben */
 .task{border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:14px;background:var(--panel)}
 .task .lvl{font:600 13px Inter,sans-serif;color:var(--mod);display:inline-block;background:var(--surf2);padding:2px 10px;border-radius:99px}
-.task p{margin:.55em 0}
+.task p{margin:.8em 0;max-width:70ch}.task ol,.task ul{padding-left:1.3em}.task li{margin:.35em 0}
 details summary{cursor:pointer;color:var(--cyan);font-weight:500;font-size:15px;margin:10px 0 2px;list-style:none}
 details summary::before{content:"+ ";font-weight:600}details[open] summary::before{content:"− "}
-.sol{background:var(--surf);border-radius:10px;padding:10px 16px;font-size:15.5px;margin-top:6px}
+.sol{background:var(--surf);border-radius:10px;padding:6px 20px;font-size:15.5px;margin-top:8px;line-height:1.75}.sol p{margin:.85em 0}
 /* Board */
 .mods{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mods a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--soft)}
