@@ -41,6 +41,7 @@ Jeder Block endet mit `:::`.
 | `::: merke`, `::: falle`, `::: ki`, `::: erklaer`, `::: bm` | Merksatz, Prüfungsfalle, KI-Prompt, 30-Sekunden-Erklärung, BM-Brücke |
 | `::: zahlen` | Kacheln, Zeilen `Wert \| Beschriftung \| a/l/m` |
 | `::: aufgabe Stufe` | Aufgabe, `---`, Lösung |
+| `::: video Titel` | optionales YouTube-Video als Link-Karte, Zeilen `url:`, `kanal:`, `dauer:`, optional `hinweis:` |
 
 ## GitHub Pages
 
