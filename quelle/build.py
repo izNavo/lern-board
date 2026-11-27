@@ -1,0 +1,246 @@
+"""Lern-Board Builder.
+
+    python3 quelle/build.py            # alle Module + Board bauen  -> docs/
+    python3 quelle/build.py --pdf      # optional PDFs (sonst im Browser: Knopf „Als PDF speichern“)
+
+Struktur:
+    quelle/module/<modul>/modul.txt    Name, Farben, Wochenliste
+    quelle/module/<modul>/SWxx.md      Inhalt einer Woche (Blocksyntax siehe README)
+    docs/                              fertige Seite (GitHub Pages), docs/index.html = Board
+
+Benötigt: pip install markdown matplotlib pandas ; npm i katex@0.16.9 (KATEX_DIR) ; PDF: Node + playwright.
+"""
+import sys, re, io, json, base64, subprocess, contextlib, html, os, pathlib, shutil, unicodedata
+import markdown
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+Q = pathlib.Path(__file__).resolve().parent
+ROOT = Q.parent
+OUT = ROOT / "docs"
+KATEX_DIR = pathlib.Path(os.environ.get("KATEX_DIR", Q / "node_modules" / "katex"))
+esc = html.escape
+
+# ---------- Grafikstil: dunkel (Bildschirm) und hell (PDF) ----------
+BASE = {"figure.figsize": (7, 3.6), "figure.dpi": 110, "savefig.dpi": 160, "axes.spines.top": False,
+        "axes.spines.right": False, "axes.grid": True, "axes.axisbelow": True, "grid.linewidth": .8,
+        "axes.titleweight": "bold", "axes.titlesize": 12, "font.size": 10.5}
+STYLES = {
+    "dk": dict(BASE, **{"figure.facecolor": "#1a1729", "axes.facecolor": "#1a1729", "savefig.facecolor": "#1a1729",
+                        "text.color": "#f1eefa", "axes.labelcolor": "#f1eefa", "xtick.color": "#c3bcdc", "ytick.color": "#c3bcdc",
+                        "axes.edgecolor": "#6d6690", "grid.color": "#2e2948", "legend.facecolor": "#211d35", "legend.edgecolor": "#363057",
+                        "axes.prop_cycle": matplotlib.cycler(color=["#e59ad6", "#9a7bff", "#3fd3e8", "#f7bb45", "#c4a8f0"])}),
+    "lt": dict(BASE, **{"figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
+                        "text.color": "#241b2b", "axes.labelcolor": "#241b2b", "xtick.color": "#5a4f62", "ytick.color": "#5a4f62",
+                        "axes.edgecolor": "#8a7f8e", "grid.color": "#ece4ef", "legend.facecolor": "white", "legend.edgecolor": "#e3daea",
+                        "axes.prop_cycle": matplotlib.cycler(color=["#9a3f8a", "#7b5cd6", "#1f8fa0", "#c98a10", "#b8a6d4"])}),
+}
+# Farben für Grafik-Code: INK (Text/Linien), C1..C4 (Akzente), F1/F2 (Flächen)
+PAL = {"dk": dict(INK="#f1eefa", SOFT="#c3bcdc", C1="#e59ad6", C2="#9a7bff", C3="#3fd3e8", C4="#f7bb45", F1="#2a2543", F2="#3a3360", F3="#4b3f7a"),
+       "lt": dict(INK="#241b2b", SOFT="#5a4f62", C1="#9a3f8a", C2="#7b5cd6", C3="#1f8fa0", C4="#c98a10", F1="#f4eff7", F2="#e6dcf0", F3="#d3c3e8")}
+NS = {}
+
+def run(code):
+    """Führt Code in beiden Stilen aus; liefert Ausgabe + (dunkles, helles) Bild."""
+    imgs, txt = {}, ""
+    for mode in ("dk",):
+        with plt.rc_context(STYLES[mode]):
+            NS.update(PAL[mode]); out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                exec(code, NS)
+            if mode == "dk": txt = out.getvalue().rstrip()
+            if plt.get_fignums():
+                buf = io.BytesIO(); plt.tight_layout()
+                plt.savefig(buf, format="png", bbox_inches="tight"); plt.close("all")
+                imgs[mode] = base64.b64encode(buf.getvalue()).decode()
+    return txt, imgs
+
+def pics(imgs, alt):
+    return "".join(f'<img alt="{esc(alt)}" src="data:image/png;base64,{b}">' for b in imgs.values())
+
+# ---------- Mathe serverseitig mit KaTeX ----------
+MATH = []
+def protect_math(t):
+    def rep(m, disp):
+        MATH.append((m.group(1), disp)); return f"@@M{len(MATH)-1}@@"
+    t = re.sub(r"\$\$(.+?)\$\$", lambda m: rep(m, True), t, flags=re.S)
+    return re.sub(r"(?<![\\\w])\$(?!\s)(.+?)(?<!\s)\$", lambda m: rep(m, False), t)
+
+def render_math():
+    js = ("const k=require(process.argv[1]);let d='';process.stdin.on('data',c=>d+=c);"
+          "process.stdin.on('end',()=>{process.stdout.write(JSON.stringify(JSON.parse(d).map(([s,b])=>"
+          "k.renderToString(s,{displayMode:b,throwOnError:false,output:'html'}))))})")
+    r = subprocess.run(["node", "-e", js, str(KATEX_DIR)], input=json.dumps(MATH), capture_output=True, text=True, check=True)
+    return json.loads(r.stdout)
+
+# ---------- Blöcke ----------
+LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke", "falle": "Prüfungsfalle",
+         "ki": "KI richtig anweisen", "erklaer": "In 30 Sekunden erklärt", "formel": "Formeln", "warum": "Was passiert hier?",
+         "python": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
+         "begriffe": "Fachbegriffe"}
+md = lambda t: markdown.markdown(t.strip(), extensions=["tables", "sane_lists"])
+inl = lambda t: md(t)[3:-4]
+
+def block(kind, title, body):
+    if kind == "python":
+        code, _, notes = body.partition("\n## ")
+        out, imgs = run(code)
+        h = f'<div class="py"><div class="code"><div class="cap">Python</div><pre>{esc(code.strip())}</pre></div><div class="out"><div class="cap">Resultat</div>'
+        h += (f"<pre>{esc(out)}</pre>" if out else "") + pics(imgs, "Python-Grafik") + "</div></div>"
+        rows = re.findall(r"^(?:## )?`(.+?)` :: (.+)$", "## " + notes if notes else "", re.M)
+        if rows:
+            h += '<dl class="notes">' + "".join(f"<dt><code>{esc(a)}</code></dt><dd>{inl(protect_math(b))}</dd>" for a, b in rows) + "</dl>"
+        return h
+    if kind == "figur":
+        _, imgs = run(body)
+        return f'<figure>{pics(imgs, title)}<figcaption>{esc(title)}</figcaption></figure>'
+    body = protect_math(body)
+    if kind == "formel":
+        lines = body.strip().split("\n")
+        main = [l for l in lines if not l.startswith("=>")]
+        cases = [l[2:].split("|") for l in lines if l.startswith("=>")]
+        h = f'<div class="formel"><h4>{esc(title)}</h4>{md(chr(10).join(main))}'
+        if cases:
+            h += '<div class="cases">' + "".join(
+                f'<div class="case"><span class="cl">{inl(c[0])}</span><span class="cm">{c[1].strip()}</span><span class="ce">{inl(c[2]) if len(c) > 2 else ""}</span></div>'
+                for c in cases) + "</div>"
+        return h + "</div>"
+    if kind == "aufgabe":
+        q, _, a = body.partition("\n---\n")
+        return f'<div class="task"><span class="lvl">{esc(title)}</span>{md(q)}<details><summary>Lösung</summary><div class="sol">{md(a)}</div></details></div>'
+    if kind == "zahlen":
+        tiles = [l.split("|") for l in body.strip().split("\n") if l.strip()]
+        return '<div class="zahlen">' + "".join(f'<div class="zahl {(t[2].strip() if len(t) > 2 else "")}"><b>{t[0].strip()}</b><small>{t[1].strip()}</small></div>' for t in tiles) + "</div>"
+    if kind == "begriffe":
+        rows = [l.split("::", 1) for l in body.strip().split("\n") if "::" in l]
+        return '<dl class="begriffe">' + "".join(f"<dt>{inl(a)}</dt><dd>{inl(b)}</dd>" for a, b in rows) + "</dl>"
+    bt = f'<div class="bt">{esc(title)}</div>' if title else ""
+    return f'<div class="box {kind}">{bt}{md(body)}</div>'
+
+def slug(t):
+    t = unicodedata.normalize("NFKD", t.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")[:40]
+
+# ---------- Module ----------
+def load_modules():
+    mods = []
+    for d in sorted((Q / "module").iterdir()):
+        if not (d / "modul.txt").exists(): continue
+        head, _, weeks = (d / "modul.txt").read_text(encoding="utf-8").partition("\n---\n")
+        meta = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in head.splitlines() if ":" in l)}
+        wl = []
+        for l in weeks.splitlines():
+            if "|" in l and not l.startswith("#"):
+                w, t = (x.strip() for x in l.split("|", 1))
+                wl.append({"id": w, "titel": t, "file": d / f"{w}.md", "topics": []})
+        mods.append({"id": d.name, "dir": d, "weeks": wl, **meta})
+    return mods
+
+def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
+    tpl = (Q / "seite.html").read_text(encoding="utf-8")
+    a = Q / "assets"
+    katex = (a / "katex.css").read_text() if "katex" in main else ""
+    ico = lambda n: "data:image/png;base64," + base64.b64encode((a / n).read_bytes()).decode()
+    rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8"),
+           "{{ICON32}}": ico("icon-32.png"), "{{ICON}}": ico("icon-96.png"), "{{R}}": r, "{{PAGETITLE}}": esc(title), "{{MOD}}": mod.get("farbe", "#e59ad6"), "{{MOD2}}": mod.get("farbe2", "#c4a8f0"),
+           "{{TOPNAV}}": topnav, "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
+    for k, v in rep.items(): tpl = tpl.replace(k, v)
+    return tpl
+
+def build_week(mod, wk, pdf):
+    global MATH, NS
+    MATH, NS = [], {"plt": plt}
+    meta, _, body = wk["file"].read_text(encoding="utf-8").partition("\n---\n")
+    meta = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.splitlines() if ":" in l)}
+    blocks = []
+    def grab(m):
+        blocks.append((m.group(1), (m.group(2) or "").strip(), m.group(3))); return f"\n\n@@B{len(blocks)-1}@@\n\n"
+    body = re.sub(r"^::: (\w+)[ \t]*(.*?)\n(.*?)\n:::[ \t]*$", grab, body, flags=re.S | re.M)
+    parts, toc = [], []
+    for n, chunk in enumerate(re.split(r"^# ", "\n" + body, flags=re.M)):
+        if not chunk.strip(): continue
+        head, _, rest = chunk.partition("\n") if n else ("", "", chunk)
+        seg = md(protect_math(rest))
+        seg = re.sub(r"<p>@@B(\d+)@@</p>", lambda m: "@@X%s@@" % m.group(1), seg)
+        seg = seg.replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
+        hh = ""
+        if head.strip():
+            m = re.search(r"\{#([\w-]+)\}\s*$", head)
+            name = re.sub(r"\{#[\w-]+\}\s*$", "", head).strip()
+            tid = m.group(1) if m else slug(name)
+            sid = f"{mod['id']}/{wk['id']}/{tid}"
+            toc.append((tid, name, sid))
+            hh = f'<div class="lab">Thema {len(toc)}</div><h2 id="{tid}">{esc(name)}</h2><div class="stat" data-id="{sid}"></div>'
+        parts.append(f'<section class="topic">{hh}{seg}</section>')
+    wk["topics"] = toc
+    doc = "\n".join(parts)
+    def put(m):
+        i = int(m.group(1)); k, t, b = blocks[i]
+        same = i > 0 and m.string[:m.start()].rstrip().endswith(f"@@X{i-1}@@") and blocks[i-1][0] == k
+        return ("" if same else f'<div class="lab">{LABEL.get(k, "")}</div>') + block(k, t, b)
+    doc = re.sub(r"@@X(\d+)@@", put, doc)
+    rendered = render_math()
+    doc = re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], doc)
+    titel = meta.get("titel", wk["id"])
+    side = (f'<div class="wk">{wk["id"]}</div><h3>{esc(titel)}</h3><ol>'
+            + "".join(f'<li><a href="#{a}"><b>{i+1}</b><span>{esc(t)}</span><i class="dot" data-id="{s}"></i></a></li>' for i, (a, t, s) in enumerate(toc))
+            + '</ol><div class="legend"><span><i class="dot" data-s="1"></i>Noch nicht</span><span><i class="dot" data-s="2"></i>Teilweise</span>'
+              '<span><i class="dot" data-s="3"></i>Sitzt</span></div>')
+    mob = '<nav class="mob">' + "".join(f'<a href="#{a}">{i+1}. {esc(t)}</a>' for i, (a, t, s) in enumerate(toc)) + "</nav>"
+    hero = (f'<section class="hero"><div class="wk">{wk["id"]} · {esc(mod.get("name", ""))}</div><h1>{esc(titel)}</h1>'
+            f'<p>{esc(meta.get("untertitel", ""))}</p>{mob}</section>')
+    weeks = "".join((f'<a href="{w["id"]}.html"{" class=on" if w is wk else ""}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
+    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav><button class="btn pdf">Als PDF speichern</button>'
+    dest = OUT / mod["id"]; dest.mkdir(parents=True, exist_ok=True)
+    f = dest / f"{wk['id']}.html"
+    f.write_text(page("../", f"{wk['id']} {titel}", mod, topnav, side, hero + doc, back=f"#{mod['id']}"), encoding="utf-8")
+    print("HTML:", f.relative_to(ROOT))
+    if pdf:
+        js = ("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();"
+              "await p.goto(process.argv[1]);await p.emulateMedia({media:'print'});"
+              "await p.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));"
+              "await p.pdf({path:process.argv[2],format:'A4',printBackground:true,margin:{top:'16mm',bottom:'16mm',left:'14mm',right:'14mm'}});await b.close()})()")
+        pp = dest / f"{wk['id']}_Lernskript.pdf"
+        subprocess.run(["node", "-e", js, f.as_uri(), str(pp)], check=True)
+        print("PDF: ", pp.relative_to(ROOT))
+
+def build_board(mods):
+    side = '<div class="wk">Module</div><h3>Deine Lernskripte</h3><ul class="mods">' + "".join(
+        f'<li><a href="#{m["id"]}"><i style="background:{m.get("farbe")}">{esc(m.get("kurz", m["id"][:2]).upper())}</i><span>{esc(m.get("name", m["id"]))}</span></a></li>' for m in mods)
+    side += ('</ul><div class="io"><button class="btn" id="export">Status exportieren</button>'
+             '<label class="btn">Status importieren<input type="file" id="import" accept=".json" hidden></label>'
+             '<small>Dein Status liegt nur in diesem Browser. Exportiere ihn als Sicherung oder für einen anderen Laptop.</small></div>')
+    main = ""
+    for m in mods:
+        cards = ""
+        for w in m["weeks"]:
+            if w["file"].exists():
+                rows = "".join(f'<div class="trow"><a href="{m["id"]}/{w["id"]}.html#{a}">{esc(t)}</a><div class="stat mini" data-id="{s}"></div></div>' for a, t, s in w["topics"])
+                cards += f'<article class="wcard"><header><div><small>{w["id"]}</small><h3>{esc(w["titel"])}</h3></div><a href="{m["id"]}/{w["id"]}.html">Öffnen</a></header>{rows}</article>'
+            else:
+                cards += f'<article class="wcard off"><header><div><small>{w["id"]}</small><h3>{esc(w["titel"])}</h3></div><span>folgt</span></header></article>'
+        main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero"><div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
+                 f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
+                 f'<div data-prog="{m["id"]}"><div class="prog"></div><div class="progtxt"></div></div></section>'
+                 f'<div class="wgrid">{cards}</div></section>')
+    (OUT / "index.html").write_text(page("", "Lern-Board", mods[0], '<span class="modname">Übersicht</span><nav class="weeks"></nav>', side, main, bodyclass="board"), encoding="utf-8")
+    print("HTML: docs/index.html")
+
+def assets():
+    a = Q / "assets"; a.mkdir(parents=True, exist_ok=True)
+    if (a / "katex.css").exists() and not KATEX_DIR.exists(): return
+    css = (KATEX_DIR / "dist" / "katex.min.css").read_text()
+    def font(m):
+        p = KATEX_DIR / "dist" / m.group(1)
+        return "url(data:font/woff2;base64,%s)" % base64.b64encode(p.read_bytes()).decode() if p.suffix == ".woff2" else "url()"
+    css = re.sub(r"url\((fonts/[^)]+?\.(?:woff2|woff|ttf))\)", font, css)
+    (a / "katex.css").write_text(re.sub(r",url\(\) format\(\"(woff|truetype)\"\)", "", css))
+
+if __name__ == "__main__":
+    pdf = "--pdf" in sys.argv
+    assets(); mods = load_modules()
+    for m in mods:
+        for w in m["weeks"]:
+            if w["file"].exists(): build_week(m, w, pdf)
+    build_board(mods)

@@ -1,0 +1,47 @@
+# Lern-Board
+
+Interaktive Lernskripte für das Studium, mit Lernstatus pro Thema.
+
+**Öffnen:** `docs/index.html` im Browser (oder über GitHub Pages). Links wählst du das Modul, in der Mitte siehst du Wochen und Themen. Bei jedem Thema markierst du mit drei Farben, wie gut du es kannst: Noch nicht, Teilweise, Sitzt.
+
+## Dein Status bleibt bei Updates erhalten
+
+Der Status wird nur in deinem Browser gespeichert (localStorage), nicht in den Dateien. Wenn du eine neue Version herunterlädst oder per `git pull` aktualisierst, bleiben deine Markierungen bestehen. Jedes Thema hat eine feste ID (`modul/woche/thema`).
+
+Sicherung oder Laptop-Wechsel: auf dem Board **Status exportieren** und auf dem anderen Gerät **Status importieren**.
+
+Hinweis: Der Status gilt pro Browser und Adresse. Öffnest du das Board einmal lokal und einmal über GitHub Pages, sind das zwei getrennte Speicher. Mit Export/Import überträgst du ihn.
+
+## Neue Woche oder neues Modul
+
+    quelle/module/<modul>/modul.txt     Name, Farbe, Wochenliste
+    quelle/module/<modul>/SWxx.md       Inhalt einer Woche
+
+Dann bauen:
+
+    pip install markdown matplotlib pandas
+    npm i katex@0.16.9                  # Pfad als KATEX_DIR setzen (nur für neue Formeln nötig)
+    python3 quelle/build.py
+
+Ergebnis in `docs/`: Board und eine Seite pro Woche. Jede Seite ist eigenständig (CSS, Bilder, Formeln eingebettet) und funktioniert offline. PDF: im Browser „Als PDF speichern“ (Lösungen werden automatisch ausgeklappt) oder `build.py --pdf`.
+
+## Blöcke im Inhalt
+
+Jeder Block endet mit `:::`.
+
+| Block | Wofür |
+|---|---|
+| `# Thema {#id}` | neues Thema, die ID hält den Status fest |
+| `::: hook` | Situation, die das Thema nötig macht |
+| `::: begriffe` | Fachbegriffe, Zeilen `Begriff :: Erklärung` |
+| `::: formel Titel` | Hauptformel, dann Zeilen `=> Fall \| $math$ \| Erklärung` |
+| `::: python` | Code wird ausgeführt, Zeilen `## \`code\` :: Erklärung` |
+| `::: figur Bildtext` | Grafik (matplotlib, Farben `INK C1 C2 C3 C4 F1 F2 F3`) |
+| `::: warum` | erklärt, was passiert und warum es so aussieht |
+| `::: merke`, `::: falle`, `::: ki`, `::: erklaer`, `::: bm` | Merksatz, Prüfungsfalle, KI-Prompt, 30-Sekunden-Erklärung, BM-Brücke |
+| `::: zahlen` | Kacheln, Zeilen `Wert \| Beschriftung \| a/l/m` |
+| `::: aufgabe Stufe` | Aufgabe, `---`, Lösung |
+
+## GitHub Pages
+
+Settings → Pages → Branch `main`, Ordner `/docs`.

@@ -1,0 +1,16 @@
+name: Statistics for Business IT with Python
+kurz: ST
+farbe: #e59ad6
+farbe2: #c4a8f0
+---
+SW01 | Einführung und Simulation
+SW02 | Datentypen und pandas
+SW03 | Kennzahlen
+SW04 | Visualisierung
+SW05 | Stichproben und Konfidenzintervall
+SW06 | Verteilungen und ZGS
+SW07 | Resampling-Tests und p-Wert
+SW08 | Korrelation
+SW09 | Regression
+SW10 | Clustering und kNN
+SW11 | Thema noch offen
