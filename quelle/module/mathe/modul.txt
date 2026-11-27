@@ -1,5 +1,6 @@
 name: Mathematics for Business IT with Python
 kurz: MA
+reihenfolge: 2
 farbe: #d29a92
 farbe2: #dcbc9f
 pruefung: 2027-01-22T08:30

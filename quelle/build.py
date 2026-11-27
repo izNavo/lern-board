@@ -180,7 +180,8 @@ def load_modules():
                 w, t = (x.strip() for x in l.split("|", 1))
                 wl.append({"id": w, "titel": t, "file": d / f"{w}.md", "topics": []})
         mods.append({"id": d.name, "dir": d, "weeks": wl, **meta})
-    return mods
+    # Reihenfolge auf dem Board: modul.txt `reihenfolge:` (Zahl), danach Ordnername
+    return sorted(mods, key=lambda m: (float(m.get("reihenfolge") or 99), m["id"]))
 
 def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     tpl = (Q / "seite.html").read_text(encoding="utf-8")
