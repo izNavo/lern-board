@@ -108,6 +108,12 @@ def airy(t, per=2):
         if para.lstrip().startswith(("|", "-", "*", "1.")) or "\n" in para.strip():
             out.append(para); continue
         ss = SENT.split(para)
+        # Nie innerhalb von **fett** trennen (z. B. „**im 10. Jahr**“)
+        merged = []
+        for s in ss:
+            if merged and merged[-1].count("**") % 2: merged[-1] += " " + s
+            else: merged.append(s)
+        ss = merged
         out += [" ".join(ss[i:i + per]) for i in range(0, len(ss), per)] if len(ss) > per + 1 else [para]
     return "\n\n".join(out)
 inl = lambda t: md(t)[3:-4]
@@ -260,6 +266,9 @@ def build_board(mods):
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
                  f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div></section>'
                  f'<div class="wgrid">{cards}</div></section>')
+    # Board: Thema des gewählten Moduls (app.js setzt body[data-mod])
+    main += "".join(f'<style>@media screen{{body[data-mod="{m["id"]}"]{{--mod:{m.get("farbe")};--mod2:{m.get("farbe2", m.get("farbe"))};{m["theme"]}}}}}</style>'
+                    for m in mods if m.get("theme"))
     (OUT / "index.html").write_text(page("", "Lern-Board", {}, '<span class="modname">Übersicht</span><nav class="weeks"></nav>', side, main, bodyclass="board"), encoding="utf-8")
     print("HTML: docs/index.html")
 

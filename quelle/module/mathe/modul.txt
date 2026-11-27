@@ -1,12 +1,12 @@
 name: Mathematics for Business IT with Python
 kurz: MA
-farbe: #f2727f
-farbe2: #f6a98e
+farbe: #d29a92
+farbe2: #dcbc9f
 pruefung: 2027-01-22T08:30
 pruefung_text: Fr, 22. Januar 2027 · 08:30–10:00
 pruefung_kurz: 22.01.2027 · 08:30
-theme: --bg:#171012;--panel:#1f1517;--surf:#2a1c1f;--surf2:#362428;--line:#4b3237;--ink:#f9eeee;--soft:#dec5c7;--mute:#a68b8e;--code:#100a0b;--topbg:rgba(23,16,18,.92);--glow1:rgba(242,114,127,.22);--glow2:rgba(246,169,142,.10);--erk1:#8f2f3c;--erk2:#a8503a
-grafik: bg=#1f1517 ink=#f9eeee soft=#dec5c7 edge=#8a666b grid=#3a272b legend=#2a1c1f line=#4b3237 f1=#2e1f22 f2=#40292e f3=#58363d
+theme: --bg:#151314;--panel:#1c1a1a;--surf:#252222;--surf2:#2f2b2b;--line:#423b3b;--ink:#f3efed;--soft:#d3cac7;--mute:#9b918e;--code:#0f0e0e;--topbg:rgba(21,19,20,.92);--glow1:rgba(210,154,146,.13);--glow2:rgba(220,188,159,.06);--erk1:#5e3c3a;--erk2:#6e5040;--hook:#d29a92;--warum:#8fb5ad;--ki:#d9b27c;--link:#9cc0b8;--hover:#c9b0aa;--falle:#e08a84;--kw:#e6a3a0;--nb:#8fc7bd
+grafik: bg=#1c1a1a ink=#f3efed soft=#d3cac7 edge=#7d6f6c grid=#352f2f legend=#252222 line=#423b3b f1=#2a2626 f2=#3a3332 f3=#4d4241
 ---
 SW01 | Mathematik und Python
 SW02 | Dynamische Systeme
