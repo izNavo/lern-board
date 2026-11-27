@@ -53,7 +53,10 @@ def fig_theme(st, pal):
     st = dict(st, **{k: g[v] for k, v in {"figure.facecolor": "bg", "axes.facecolor": "bg", "savefig.facecolor": "bg",
         "text.color": "ink", "axes.labelcolor": "ink", "xtick.color": "soft", "ytick.color": "soft", "axes.edgecolor": "edge",
         "grid.color": "grid", "legend.facecolor": "legend", "legend.edgecolor": "line"}.items() if v in g})
-    pal = dict(pal, **{k: g[k.lower()] for k in ("INK", "SOFT", "F1", "F2", "F3") if k.lower() in g})
+    pal = dict(pal, **{k: g[k.lower()] for k in ("INK", "SOFT", "C2", "C3", "C4", "F1", "F2", "F3") if k.lower() in g})
+    if "c2" in g:  # zweite Zyklusfarbe ebenfalls ans Modul anpassen
+        cyc = st["axes.prop_cycle"].by_key()["color"]
+        st["axes.prop_cycle"] = matplotlib.cycler(color=cyc[:1] + [g["c2"]] + cyc[2:])
     return st, pal
 
 def run(code):
