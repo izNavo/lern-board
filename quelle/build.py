@@ -10,7 +10,7 @@ Struktur:
 
 Benötigt: pip install markdown matplotlib pandas pygments ; npm i katex@0.16.9 (KATEX_DIR) ; PDF: Node + playwright.
 """
-import sys, re, io, json, base64, subprocess, contextlib, html, os, pathlib, shutil, unicodedata
+import sys, re, io, json, base64, subprocess, contextlib, html, os, pathlib, shutil, unicodedata, hashlib
 import markdown
 from pygments import highlight
 from pygments.lexers import PythonLexer
@@ -45,6 +45,7 @@ PAL = {"dk": dict(INK="#f1eefa", SOFT="#c3bcdc", C1="#e59ad6", C2="#9a7bff", C3=
 NS = {}
 ACC = None  # Modulfarbe (dunkles Thema) als Grafik-Akzent C1
 FIG = {}    # Grafikfarben des Modul-Themas (modul.txt: grafik:)
+KARTEN = [] # Lernkarten der aktuellen Woche (für den Trainer), Einträge (Frage-Rohtext, Frage-HTML, Antwort-HTML)
 
 def fig_theme(st, pal):
     """Überschreibt Hintergrund, Text und Raster der dunklen Grafiken mit den Modulfarben."""
@@ -100,7 +101,7 @@ def render_math():
 LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke", "falle": "Prüfungsfalle",
          "ki": "KI richtig anweisen", "erklaer": "In 30 Sekunden erklärt", "formel": "Formeln", "warum": "Was passiert hier?",
          "python": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
-         "begriffe": "Fachbegriffe", "video": "Video (optional)"}
+         "begriffe": "Fachbegriffe", "video": "Video (optional)", "karten": "Lernkarten"}
 md = lambda t: markdown.markdown(t.strip(), extensions=["tables", "sane_lists"])
 mdb = lambda t: markdown.markdown(t.strip(), extensions=["tables", "sane_lists", "nl2br"])
 SENT = re.compile(r"(?<! z\.)(?<! d\.)(?<! h\.)(?<=[a-zäöüß0-9)%“\]*]\.) (?=[A-ZÄÖÜ*„])")
@@ -160,6 +161,12 @@ def block(kind, title, body):
     if kind == "zahlen":
         tiles = [l.split("|") for l in body.strip().split("\n") if l.strip()]
         return '<div class="zahlen">' + "".join(f'<div class="zahl {(t[2].strip() if len(t) > 2 else "")}"><b>{t[0].strip()}</b><small>{t[1].strip()}</small></div>' for t in tiles) + "</div>"
+    if kind == "karten":
+        rows = [(a.strip(), inl(a), inl(b)) for a, b in (l.split("::", 1) for l in body.strip().split("\n") if "::" in l)]
+        KARTEN.extend(rows)
+        return ('<div class="karten">' + "".join(f'<details class="karte"><summary>{q}</summary><div class="ka">{a}</div></details>' for _, q, a in rows)
+                + '</div><p class="khint">Zuerst selbst beantworten, dann Karte aufklappen. '
+                  '<a href="lernkarten.html">Im Lernmodus üben</a>: neue Karten lernen und in wachsenden Abständen wiederholen.</p>')
     if kind == "begriffe":
         rows = [l.split("::", 1) for l in body.strip().split("\n") if "::" in l]
         return '<dl class="begriffe">' + "".join(f"<dt>{inl(a)}</dt><dd>{inl(b)}</dd>" for a, b in rows) + "</dl>"
@@ -182,7 +189,8 @@ def load_modules():
             if "|" in l and not l.startswith("#"):
                 w, t = (x.strip() for x in l.split("|", 1))
                 wl.append({"id": w, "titel": t, "file": d / f"{w}.md", "topics": []})
-        mods.append({"id": d.name, "dir": d, "weeks": wl, **meta})
+        mods.append({"id": d.name, "dir": d, "weeks": wl, **meta,
+                     "karten": any(w["file"].exists() and "\n::: karten" in w["file"].read_text(encoding="utf-8") for w in wl)})
     # Reihenfolge auf dem Board: modul.txt `reihenfolge:` (Zahl), danach Ordnername
     return sorted(mods, key=lambda m: (float(m.get("reihenfolge") or 99), m["id"]))
 
@@ -193,13 +201,13 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     ico = lambda n: "data:image/png;base64," + base64.b64encode((a / n).read_bytes()).decode()
     rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8"),
            "{{ICON32}}": ico("icon-32.png"), "{{ICON}}": ico("icon-96.png"), "{{R}}": r, "{{PAGETITLE}}": esc(title), "{{MOD}}": mod.get("farbe", "#e59ad6"), "{{MOD2}}": mod.get("farbe2", "#c4a8f0"),
-           "{{TOPNAV}}": topnav, "{{THEME}}": f"<style>@media screen{{:root{{{mod['theme']}}}}}</style>" if mod.get("theme") else "", "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
+           "{{TOPNAV}}": topnav, "{{THEME}}": (f"<style>@media screen{{:root{{{mod['theme']}}}}}</style>" if mod.get("theme") else "") + (f"<style>@media print{{:root{{{mod['druck']}}}}}</style>" if mod.get("druck") else ""), "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
     for k, v in rep.items(): tpl = tpl.replace(k, v)
     return tpl
 
 def build_week(mod, wk, pdf):
-    global MATH, NS, ACC, FIG
-    MATH, NS, ACC = [], {"plt": plt}, mod.get("farbe")
+    global MATH, NS, ACC, FIG, KARTEN
+    MATH, NS, ACC, KARTEN = [], {"plt": plt}, mod.get("farbe"), []
     FIG = dict(kv.split("=", 1) for kv in mod.get("grafik", "").split())
     meta, _, body = wk["file"].read_text(encoding="utf-8").partition("\n---\n")
     meta = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.splitlines() if ":" in l)}
@@ -232,6 +240,9 @@ def build_week(mod, wk, pdf):
     doc = re.sub(r"@@X(\d+)@@", put, doc)
     rendered = render_math()
     doc = re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], doc)
+    fill = lambda t: re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], t)
+    wk["karten"] = [{"id": f"{mod['id']}/{wk['id']}/" + hashlib.sha1(raw.encode()).hexdigest()[:10], "w": wk["id"], "q": fill(q), "a": fill(a)}
+                    for raw, q, a in KARTEN]
     titel = meta.get("titel", wk["id"])
     side = (f'<div class="wk">{wk["id"]}</div><h3>{esc(titel)}</h3><ol>'
             + "".join(f'<li><a href="#{a}"><b>{i+1}</b><span>{esc(t)}</span><i class="dot" data-id="{s}"></i></a></li>' for i, (a, t, s) in enumerate(toc))
@@ -242,7 +253,8 @@ def build_week(mod, wk, pdf):
             f'<p>{esc(meta.get("untertitel", ""))}</p>{mob}</section>')
     weeks = "".join((f'<a href="{w["id"]}.html"{" class=on" if w is wk else ""}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", mod.get("pruefung_text", "")))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
-    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav>{exam}<button class="btn pdf">Als PDF speichern</button>'
+    kbtn = '<a class="btn kbtn" href="lernkarten.html">Kurzfassung & Karten</a>' if mod.get("karten") else ""
+    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav>{exam}{kbtn}<button class="btn pdf">Als PDF speichern</button>'
     dest = OUT / mod["id"]; dest.mkdir(parents=True, exist_ok=True)
     f = dest / f"{wk['id']}.html"
     f.write_text(page("../", f"{wk['id']} {titel}", mod, topnav, side, hero + doc, back=f"#{mod['id']}"), encoding="utf-8")
@@ -255,6 +267,64 @@ def build_week(mod, wk, pdf):
         pp = dest / f"{wk['id']}_Lernskript.pdf"
         subprocess.run(["node", "-e", js, f.as_uri(), str(pp)], check=True)
         print("PDF: ", pp.relative_to(ROOT))
+
+def render_kurz(mod, wk):
+    """Kurzfassung einer Woche (SWxx.kurz.md): Abschnitte mit ## werden zu kompakten Karten im Stil der PDF-Zusammenfassungen."""
+    global MATH
+    f = wk["file"].with_name(wk["id"] + ".kurz.md")
+    if not f.exists(): return
+    MATH = []
+    meta, _, body = f.read_text(encoding="utf-8").partition("\n---\n")
+    meta = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.splitlines() if ":" in l)}
+    blocks = []
+    def grab(m):
+        blocks.append((m.group(1), (m.group(2) or "").strip(), m.group(3))); return f"\n\n@@B{len(blocks)-1}@@\n\n"
+    body = re.sub(r"^::: (\w+)[ \t]*(.*?)\n(.*?)\n:::[ \t]*$", grab, body, flags=re.S | re.M)
+    cards = []
+    for chunk in re.split(r"^## ", "\n" + body, flags=re.M):
+        head, _, rest = chunk.partition("\n")
+        if not head.strip(): continue
+        seg = md(protect_math(rest)).replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
+        seg = re.sub(r"<p>@@B(\d+)@@</p>", lambda m: block(*blocks[int(m.group(1))]), seg)
+        cards.append(f'<article class="ks"><div class="ksh"><b>{len(cards) + 1}</b><h3>{esc(head.strip())}</h3></div>{seg}</article>')
+    html = "".join(cards)
+    if MATH:
+        rendered = render_math(); html = re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], html)
+    wk["kurz"], wk["kern"] = html, meta.get("kern", "")
+
+def ktrain(m):
+    ids = [k["id"] for w in m["weeks"] for k in w.get("karten", [])]
+    if not ids: return ""
+    return (f'<div class="ktrain"><a class="btn kgo" href="{m["id"]}/lernkarten.html">Kurzfassung und Lernkarten</a>'
+            f'<span class="kstat" data-kids="{",".join(ids)}"></span></div>')
+
+def build_trainer(mod):
+    """Lernkarten-Trainer pro Modul: alle ::: karten-Blöcke, Wiederholung in wachsenden Abständen (karten.js)."""
+    cards = [k for w in mod["weeks"] for k in w.get("karten", [])]
+    if not cards: return
+    weeks = [{"id": w["id"], "titel": w["titel"]} for w in mod["weeks"] if w.get("karten")]
+    data = json.dumps({"mod": mod["id"], "exam": mod.get("pruefung", ""), "weeks": weeks, "cards": cards}, ensure_ascii=False).replace("</", "<\\/")
+    wnav = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
+    exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", ""))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
+    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{wnav}</nav>{exam}<a class="btn kbtn on" href="lernkarten.html">Kurzfassung & Karten</a><button class="btn pdf">Als PDF speichern</button>'
+    side = ('<div class="wk">Kurzfassung und Lernkarten</div><h3>Was willst du lernen?</h3>'
+            '<ol><li><a href="#kurz"><b>1</b><span>Theorie kompakt</span></a></li><li><a href="#karten"><b>2</b><span>Lernkarten</span></a></li></ol>'
+            '<div class="kt-sideh">Wochen</div><div id="kt-weeks" class="kt-weeks"></div>'
+            '<div class="kt-sidebtns"><button class="btn" id="kt-all" type="button">Alle</button><button class="btn" id="kt-none" type="button">Keine</button></div>'
+            '<div class="legend"><span><i class="dot kt-neu"></i>Neu</span><span><i class="dot" data-s="2"></i>Fällig</span>'
+            '<span><i class="dot kt-lern"></i>In Wiederholung</span><span><i class="dot" data-s="3"></i>Sitzt</span></div>')
+    kurz = "".join(f'<section class="kurz" data-w="{w["id"]}"><div class="kurzkopf"><small>{w["id"]}</small><h2>{esc(w["titel"])}</h2>'
+                   + (f'<p class="kern">{inl(w["kern"])}</p>' if w.get("kern") else "") + f'<div class="kgrid">{w["kurz"]}</div></section>'
+                   for w in mod["weeks"] if w.get("kurz"))
+    main = (f'<section class="hero"><div class="wk">{esc(mod.get("name", ""))}</div><h1>Kurzfassung und Lernkarten</h1>'
+            '<p>Oben die Theorie kompakt zum Nachschlagen, unten die Lernkarten. Neue Karten lernst du, bis sie sitzen. '
+            'Danach kommen sie in wachsenden Abständen wieder: nach 1, 3, 7, 14 Tagen und so weiter.</p><div class="mob" id="kt-mob"></div></section>'
+            + (f'<div id="kurz" class="kurzwrap"><div class="lab">Theorie kompakt</div>{kurz}<p class="kt-leer" id="kt-leer" hidden>Wähle mindestens eine Woche aus.</p></div>' if kurz else "")
+            + '<div id="karten" class="kartenwrap"><div class="lab">Lernkarten</div>' + (Q / "karten.html").read_text(encoding="utf-8") + '</div>'
+            + f'<script type="application/json" id="kdata">{data}</script><script>{(Q / "karten.js").read_text(encoding="utf-8")}</script>')
+    f = OUT / mod["id"] / "lernkarten.html"
+    f.write_text(page("../", f"Lernkarten {mod.get('name', '')}", mod, topnav, side, main, back=f"#{mod['id']}", bodyclass="trainer"), encoding="utf-8")
+    print("HTML:", f.relative_to(ROOT))
 
 def build_board(mods):
     side = '<div class="wk">Module</div><h3>Deine Lernskripte</h3><ul class="mods">' + "".join(
@@ -277,7 +347,7 @@ def build_board(mods):
                 f'<div><small>bis zur Prüfung</small><strong>{esc(m.get("pruefung_text", ""))}</strong></div></div>' if m.get("pruefung") else "")
         main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
-                 f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div></section>'
+                 f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div>{ktrain(m)}</section>'
                  f'<div class="wgrid">{cards}</div></section>')
     # Board: Thema des gewählten Moduls (app.js setzt body[data-mod])
     main += "".join(f'<style>@media screen{{body[data-mod="{m["id"]}"]{{--mod:{m.get("farbe")};--mod2:{m.get("farbe2", m.get("farbe"))};{m["theme"]}}}}}</style>'
@@ -300,5 +370,6 @@ if __name__ == "__main__":
     assets(); mods = load_modules()
     for m in mods:
         for w in m["weeks"]:
-            if w["file"].exists(): build_week(m, w, pdf)
+            if w["file"].exists(): build_week(m, w, pdf); render_kurz(m, w)
+        build_trainer(m)
     build_board(mods)

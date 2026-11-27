@@ -1,0 +1,54 @@
+<section class="kt" id="kt">
+<div class="kt-setup" id="kt-setup">
+  <div class="zahlen kt-zahlen">
+    <div class="zahl m"><b id="kt-n-due">0</b><small>heute fällig</small></div>
+    <div class="zahl"><b id="kt-n-new">0</b><small>neue Karten</small></div>
+    <div class="zahl l"><b id="kt-n-ok">0</b><small>sitzen</small></div>
+    <div class="zahl"><b id="kt-n-sel">0</b><small>Karten ausgewählt</small></div>
+  </div>
+  <div class="kt-opt">
+    <span>Neue Karten pro Runde</span>
+    <div class="kt-seg" id="kt-new"><button type="button" data-n="5">5</button><button type="button" data-n="10">10</button><button type="button" data-n="20">20</button><button type="button" data-n="999">alle</button></div>
+  </div>
+  <div class="kt-go">
+    <button class="btn kt-primary" id="kt-start" type="button">Lernen starten</button>
+    <button class="btn" id="kt-free" type="button">Alle frei üben</button>
+    <button class="btn" id="kt-hard" type="button">Nur schwierige üben</button>
+  </div>
+  <p class="kt-info" id="kt-info"></p>
+  <details class="kt-how"><summary>So funktioniert das Lernsystem</summary>
+    <div class="sol">
+      <p><b>Lernen starten:</b> Zuerst kommen die heute fälligen Wiederholungen, dann neue Karten. Eine neue Karte musst du zweimal mit „Gut“ beantworten, bevor sie in die Wiederholung geht.</p>
+      <p><b>Bewerten:</b> „Nochmal“ und „Schwer“ holen die Karte in der gleichen Runde zurück. „Gut“ schiebt sie ein Fach weiter (1, 3, 7, 14, 30, 60 Tage). „Einfach“ überspringt ein Fach. Nichts kommt nach der Prüfung wieder: Die Abstände enden spätestens am Tag davor.</p>
+      <p><b>Frei üben</b> und <b>Nur schwierige</b> gehen deine Auswahl ohne Planung durch. Dein Fortschritt ändert sich dabei nicht.</p>
+      <p><b>Tastatur:</b> Leertaste zeigt die Antwort, 1 bis 4 bewertet. Dein Stand liegt in diesem Browser und wird auf dem Board mit „Status exportieren“ mitgesichert.</p>
+    </div>
+  </details>
+  <p class="kt-reset"><button class="kt-link" id="kt-reset" type="button">Fortschritt der ausgewählten Wochen zurücksetzen</button></p>
+</div>
+
+<div class="kt-run" id="kt-run" hidden>
+  <div class="kt-bar"><span id="kt-count"></span><span class="kt-tag" id="kt-tag"></span><button class="btn" id="kt-stop" type="button">Runde beenden</button></div>
+  <div class="prog"><span id="kt-prog" style="background:var(--mod)"></span></div>
+  <article class="kt-card" id="kt-card">
+    <small id="kt-wk"></small>
+    <div class="kt-q" id="kt-q"></div>
+    <div class="kt-a" id="kt-a" hidden></div>
+  </article>
+  <div class="kt-act">
+    <button class="btn kt-primary kt-show" id="kt-show" type="button">Antwort zeigen <kbd>Leertaste</kbd></button>
+    <div class="kt-rate" id="kt-rate" hidden>
+      <button type="button" data-r="0"><b>Nochmal</b><small></small><kbd>1</kbd></button>
+      <button type="button" data-r="1"><b>Schwer</b><small></small><kbd>2</kbd></button>
+      <button type="button" data-r="2"><b>Gut</b><small></small><kbd>3</kbd></button>
+      <button type="button" data-r="3"><b>Einfach</b><small></small><kbd>4</kbd></button>
+    </div>
+  </div>
+</div>
+
+<div class="kt-done" id="kt-done" hidden>
+  <h2>Runde geschafft</h2>
+  <p id="kt-done-txt"></p>
+  <button class="btn kt-primary" id="kt-back" type="button">Zur Auswahl</button>
+</div>
+</section>

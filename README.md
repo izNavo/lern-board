@@ -17,7 +17,7 @@ Hinweis: Der Status gilt pro Browser und Adresse. Öffnest du das Board einmal l
     quelle/module/<modul>/modul.txt     Name, Farbe, Wochenliste
     quelle/module/<modul>/SWxx.md       Inhalt einer Woche
 
-Optional in `modul.txt`: `theme:` (CSS-Variablen wie `--bg:#171012;--panel:...`, nur Bildschirm) und `grafik:` (`bg=... ink=... grid=...` für die Grafikfarben). Damit bekommt ein Modul seinen eigenen Hintergrund, siehe `mathe/modul.txt`. `reihenfolge:` (Zahl) legt fest, an welcher Stelle das Modul auf dem Board steht (kleinste Zahl zuerst und beim Öffnen angezeigt; ohne Angabe nach Ordnername).
+Optional in `modul.txt`: `theme:` (CSS-Variablen wie `--bg:#171012;--panel:...`, nur Bildschirm) und `grafik:` (`bg=... ink=... grid=...` für die Grafikfarben). Damit bekommt ein Modul seinen eigenen Hintergrund, siehe `mathe/modul.txt`. `druck:` (CSS-Variablen, nur PDF/Druck) färbt das helle PDF in der Modulfarbe, siehe `erp/modul.txt`. `reihenfolge:` (Zahl) legt fest, an welcher Stelle das Modul auf dem Board steht (kleinste Zahl zuerst und beim Öffnen angezeigt; ohne Angabe nach Ordnername).
 
 Dann bauen:
 
@@ -43,7 +43,12 @@ Jeder Block endet mit `:::`.
 | `::: merke`, `::: falle`, `::: ki`, `::: erklaer`, `::: bm` | Merksatz, Prüfungsfalle, KI-Prompt, 30-Sekunden-Erklärung, BM-Brücke |
 | `::: zahlen` | Kacheln, Zeilen `Wert \| Beschriftung \| a/l/m` |
 | `::: aufgabe Stufe` | Aufgabe, `---`, Lösung |
+| `::: karten` | Lernkarten, Zeilen `Frage :: Antwort`. Erscheinen in der Woche zum Aufklappen und im Trainer `docs/<modul>/lernkarten.html` |
 | `::: video Titel` | optionales YouTube-Video als Link-Karte, Zeilen `url:`, `kanal:`, `dauer:`, optional `hinweis:` |
+
+## Lernkarten-Trainer
+
+Hat ein Modul `::: karten`-Blöcke, baut `build.py` zusätzlich `docs/<modul>/lernkarten.html`: Wochen auswählen, neue Karten lernen (zweimal „Gut“, dann in die Wiederholung), danach Wiederholung in Fächern mit 1, 3, 7, 14, 30 und 60 Tagen Abstand, gedeckelt auf den Tag vor der Prüfung. „Frei üben“ und „Nur schwierige“ ändern den Plan nicht. Liegt neben einer Woche eine `SWxx.kurz.md` (Abschnitte mit `##`, Tabellen und Boxen wie `merke`/`falle`, oben optional `kern:`), erscheint sie auf derselben Seite oben als „Theorie kompakt“. Der Kartenstand liegt im Browser (`lernboard-karten-v1`) und wird mit „Status exportieren“ mitgesichert. Die Karten-ID hängt am Fragetext: Wird eine Frage umformuliert, gilt sie als neue Karte.
 
 ## GitHub Pages
 
