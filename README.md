@@ -43,8 +43,12 @@ Jeder Block endet mit `:::`.
 | `::: merke`, `::: falle`, `::: ki`, `::: erklaer`, `::: bm` | Merksatz, Prüfungsfalle, KI-Prompt, 30-Sekunden-Erklärung, BM-Brücke |
 | `::: zahlen` | Kacheln, Zeilen `Wert \| Beschriftung \| a/l/m` |
 | `::: aufgabe Stufe` | Aufgabe, `---`, Lösung |
-| `::: karten` | Lernkarten zum Aufklappen, Zeilen `Frage :: Antwort` |
+| `::: karten` | Lernkarten, Zeilen `Frage :: Antwort`. Erscheinen in der Woche zum Aufklappen und im Trainer `docs/<modul>/lernkarten.html` |
 | `::: video Titel` | optionales YouTube-Video als Link-Karte, Zeilen `url:`, `kanal:`, `dauer:`, optional `hinweis:` |
+
+## Lernkarten-Trainer
+
+Hat ein Modul `::: karten`-Blöcke, baut `build.py` zusätzlich `docs/<modul>/lernkarten.html`: Wochen auswählen, neue Karten lernen (zweimal „Gut“, dann in die Wiederholung), danach Wiederholung in Fächern mit 1, 3, 7, 14, 30 und 60 Tagen Abstand, gedeckelt auf den Tag vor der Prüfung. „Frei üben“ und „Nur schwierige“ ändern den Plan nicht. Der Kartenstand liegt im Browser (`lernboard-karten-v1`) und wird mit „Status exportieren“ mitgesichert. Die Karten-ID hängt am Fragetext: Wird eine Frage umformuliert, gilt sie als neue Karte.
 
 ## GitHub Pages
 

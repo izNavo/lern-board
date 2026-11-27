@@ -40,15 +40,37 @@ addEventListener('storage', e => { if (e.key === KEY) { try { st = JSON.parse(e.
 /* Export / Import */
 const ex = document.getElementById('export');
 if (ex) ex.onclick = () => {
-  const blob = new Blob([JSON.stringify(st, null, 1)], {type: 'application/json'});
+  const all = Object.assign({}, st);
+  try { const k = JSON.parse(localStorage.getItem('lernboard-karten-v1') || '{}'); if (k && Object.keys(k).length) all.__karten = k; } catch (e) {}
+  const blob = new Blob([JSON.stringify(all, null, 1)], {type: 'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = 'lernboard-status.json'; a.click();
 };
 const im = document.getElementById('import');
 if (im) im.onchange = async () => {
-  try { const d = JSON.parse(await im.files[0].text()); Object.assign(st, d); save(); paint(); alert('Status importiert.'); }
+  try {
+    const d = JSON.parse(await im.files[0].text());
+    if (d.__karten) {   // Lernkarten-Stand (Trainer) mit übernehmen
+      let k = {}; try { k = JSON.parse(localStorage.getItem('lernboard-karten-v1') || '{}') || {}; } catch (e) {}
+      try { localStorage.setItem('lernboard-karten-v1', JSON.stringify(Object.assign(k, d.__karten))); } catch (e) {}
+      delete d.__karten;
+    }
+    Object.assign(st, d); save(); paint(); karten(); alert('Status importiert.');
+  }
   catch (e) { alert('Diese Datei konnte nicht gelesen werden.'); }
 };
+
+/* Lernkarten auf dem Board: fällige und neue Karten pro Modul */
+function karten() {
+  let k = {}; try { k = JSON.parse(localStorage.getItem('lernboard-karten-v1') || '{}') || {}; } catch (e) {}
+  const d = new Date(), heute = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  document.querySelectorAll('.kstat[data-kids]').forEach(el => {
+    const ids = el.dataset.kids.split(',').filter(Boolean);
+    const neu = ids.filter(i => !k[i]).length, due = ids.filter(i => k[i] && k[i].d <= heute).length;
+    el.textContent = `${due} fällig · ${neu} neu · ${ids.length} Karten`;
+  });
+}
+karten();
 
 /* Modulwahl auf dem Board */
 const mods = [...document.querySelectorAll('.modsec')];
