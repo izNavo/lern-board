@@ -56,6 +56,15 @@ if (mods.length) {
   const show = () => {
     const h = location.hash.slice(1); const cur = mods.find(m => m.id === h) || mods[0];
     mods.forEach(m => m.hidden = m !== cur);
+    /* Farbthema des gewählten Moduls auf die ganze Seite übertragen */
+    const root = document.documentElement.style;
+    (show.props || []).forEach(p => root.removeProperty(p));
+    show.props = [];
+    (cur.dataset.theme || '').split(';').forEach(d => {
+      const i = d.indexOf(':'); if (i < 0) return;
+      const k = d.slice(0, i).trim(), v = d.slice(i + 1).trim();
+      if (k.startsWith('--')) { root.setProperty(k, v); show.props.push(k); }
+    });
     document.querySelectorAll('.mods a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur.id));
   };
   addEventListener('hashchange', show); show();

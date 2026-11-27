@@ -256,7 +256,8 @@ def build_board(mods):
                 cards += f'<article class="wcard off"><header><div><small>{w["id"]}</small><h3>{esc(w["titel"])}</h3></div><span>folgt</span></header></article>'
         exam = (f'<div class="exam-big" data-exam="{m["pruefung"]}"><div class="cdbox"><b class="cdnum">…</b><span class="cdunit">Tage</span></div>'
                 f'<div><small>bis zur Prüfung</small><strong>{esc(m.get("pruefung_text", ""))}</strong></div></div>' if m.get("pruefung") else "")
-        main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
+        theme = f'--mod:{m.get("farbe", "#e59ad6")};--mod2:{m.get("farbe2", "#c4a8f0")};{m.get("theme", "")}'
+        main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}" data-theme="{esc(theme)}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
                  f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div></section>'
                  f'<div class="wgrid">{cards}</div></section>')

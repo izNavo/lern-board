@@ -159,7 +159,7 @@ details summary::before{content:"+ ";font-weight:600}details[open] summary::befo
 .exam-mini{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;white-space:nowrap}
 .exam-mini small{font-size:12px;color:var(--soft)}
 .exam-mini .cd{font:600 15px Outfit,sans-serif;color:var(--mod)}
-.exam-big{float:right;display:flex;align-items:center;gap:18px;margin:0 0 18px 24px;padding:18px 24px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:inset 0 0 0 1px rgba(229,154,214,.25)}
+.exam-big{float:right;display:flex;align-items:center;gap:18px;margin:0 0 18px 24px;padding:18px 24px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mod) 25%,transparent)}
 .exam-big .cdbox{display:flex;flex-direction:column;align-items:center;min-width:96px}
 .exam-big .cdnum{font:700 56px/1 Outfit,sans-serif;color:var(--mod)}
 .exam-big .cdunit{font-size:14px;color:var(--soft);margin-top:4px}
