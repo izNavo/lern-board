@@ -253,7 +253,7 @@ def build_week(mod, wk, pdf):
             f'<p>{esc(meta.get("untertitel", ""))}</p>{mob}</section>')
     weeks = "".join((f'<a href="{w["id"]}.html"{" class=on" if w is wk else ""}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", mod.get("pruefung_text", "")))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
-    kbtn = '<a class="btn kbtn" href="lernkarten.html">Lernkarten</a>' if mod.get("karten") else ""
+    kbtn = '<a class="btn kbtn" href="lernkarten.html">Kurzfassung & Karten</a>' if mod.get("karten") else ""
     topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav>{exam}{kbtn}<button class="btn pdf">Als PDF speichern</button>'
     dest = OUT / mod["id"]; dest.mkdir(parents=True, exist_ok=True)
     f = dest / f"{wk['id']}.html"
@@ -268,10 +268,34 @@ def build_week(mod, wk, pdf):
         subprocess.run(["node", "-e", js, f.as_uri(), str(pp)], check=True)
         print("PDF: ", pp.relative_to(ROOT))
 
+def render_kurz(mod, wk):
+    """Kurzfassung einer Woche (SWxx.kurz.md): Abschnitte mit ## werden zu kompakten Karten im Stil der PDF-Zusammenfassungen."""
+    global MATH
+    f = wk["file"].with_name(wk["id"] + ".kurz.md")
+    if not f.exists(): return
+    MATH = []
+    meta, _, body = f.read_text(encoding="utf-8").partition("\n---\n")
+    meta = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.splitlines() if ":" in l)}
+    blocks = []
+    def grab(m):
+        blocks.append((m.group(1), (m.group(2) or "").strip(), m.group(3))); return f"\n\n@@B{len(blocks)-1}@@\n\n"
+    body = re.sub(r"^::: (\w+)[ \t]*(.*?)\n(.*?)\n:::[ \t]*$", grab, body, flags=re.S | re.M)
+    cards = []
+    for chunk in re.split(r"^## ", "\n" + body, flags=re.M):
+        head, _, rest = chunk.partition("\n")
+        if not head.strip(): continue
+        seg = md(protect_math(rest)).replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
+        seg = re.sub(r"<p>@@B(\d+)@@</p>", lambda m: block(*blocks[int(m.group(1))]), seg)
+        cards.append(f'<article class="ks"><div class="ksh"><b>{len(cards) + 1}</b><h3>{esc(head.strip())}</h3></div>{seg}</article>')
+    html = "".join(cards)
+    if MATH:
+        rendered = render_math(); html = re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], html)
+    wk["kurz"], wk["kern"] = html, meta.get("kern", "")
+
 def ktrain(m):
     ids = [k["id"] for w in m["weeks"] for k in w.get("karten", [])]
     if not ids: return ""
-    return (f'<div class="ktrain"><a class="btn kgo" href="{m["id"]}/lernkarten.html">Lernkarten trainieren</a>'
+    return (f'<div class="ktrain"><a class="btn kgo" href="{m["id"]}/lernkarten.html">Kurzfassung und Lernkarten</a>'
             f'<span class="kstat" data-kids="{",".join(ids)}"></span></div>')
 
 def build_trainer(mod):
@@ -282,15 +306,21 @@ def build_trainer(mod):
     data = json.dumps({"mod": mod["id"], "exam": mod.get("pruefung", ""), "weeks": weeks, "cards": cards}, ensure_ascii=False).replace("</", "<\\/")
     wnav = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", ""))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
-    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{wnav}</nav>{exam}<a class="btn kbtn on" href="lernkarten.html">Lernkarten</a>'
-    side = ('<div class="wk">Lernkarten</div><h3>Was willst du lernen?</h3><div id="kt-weeks" class="kt-weeks"></div>'
+    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{wnav}</nav>{exam}<a class="btn kbtn on" href="lernkarten.html">Kurzfassung & Karten</a><button class="btn pdf">Als PDF speichern</button>'
+    side = ('<div class="wk">Kurzfassung und Lernkarten</div><h3>Was willst du lernen?</h3>'
+            '<ol><li><a href="#kurz"><b>1</b><span>Theorie kompakt</span></a></li><li><a href="#karten"><b>2</b><span>Lernkarten</span></a></li></ol>'
+            '<div class="kt-sideh">Wochen</div><div id="kt-weeks" class="kt-weeks"></div>'
             '<div class="kt-sidebtns"><button class="btn" id="kt-all" type="button">Alle</button><button class="btn" id="kt-none" type="button">Keine</button></div>'
             '<div class="legend"><span><i class="dot kt-neu"></i>Neu</span><span><i class="dot" data-s="2"></i>Fällig</span>'
             '<span><i class="dot kt-lern"></i>In Wiederholung</span><span><i class="dot" data-s="3"></i>Sitzt</span></div>')
-    main = (f'<section class="hero"><div class="wk">Lernkarten · {esc(mod.get("name", ""))}</div><h1>Lernkarten trainieren</h1>'
-            '<p>Zuerst lernst du neue Karten, bis sie sitzen. Danach kommen sie in wachsenden Abständen wieder: nach 1, 3, 7, 14 Tagen und so weiter. '
-            'Was du nicht weisst, kommt früher zurück.</p><div class="mob" id="kt-mob"></div></section>'
-            + (Q / "karten.html").read_text(encoding="utf-8")
+    kurz = "".join(f'<section class="kurz" data-w="{w["id"]}"><div class="kurzkopf"><small>{w["id"]}</small><h2>{esc(w["titel"])}</h2>'
+                   + (f'<p class="kern">{inl(w["kern"])}</p>' if w.get("kern") else "") + f'<div class="kgrid">{w["kurz"]}</div></section>'
+                   for w in mod["weeks"] if w.get("kurz"))
+    main = (f'<section class="hero"><div class="wk">{esc(mod.get("name", ""))}</div><h1>Kurzfassung und Lernkarten</h1>'
+            '<p>Oben die Theorie kompakt zum Nachschlagen, unten die Lernkarten. Neue Karten lernst du, bis sie sitzen. '
+            'Danach kommen sie in wachsenden Abständen wieder: nach 1, 3, 7, 14 Tagen und so weiter.</p><div class="mob" id="kt-mob"></div></section>'
+            + (f'<div id="kurz" class="kurzwrap"><div class="lab">Theorie kompakt</div>{kurz}<p class="kt-leer" id="kt-leer" hidden>Wähle mindestens eine Woche aus.</p></div>' if kurz else "")
+            + '<div id="karten" class="kartenwrap"><div class="lab">Lernkarten</div>' + (Q / "karten.html").read_text(encoding="utf-8") + '</div>'
             + f'<script type="application/json" id="kdata">{data}</script><script>{(Q / "karten.js").read_text(encoding="utf-8")}</script>')
     f = OUT / mod["id"] / "lernkarten.html"
     f.write_text(page("../", f"Lernkarten {mod.get('name', '')}", mod, topnav, side, main, back=f"#{mod['id']}", bodyclass="trainer"), encoding="utf-8")
@@ -340,6 +370,6 @@ if __name__ == "__main__":
     assets(); mods = load_modules()
     for m in mods:
         for w in m["weeks"]:
-            if w["file"].exists(): build_week(m, w, pdf)
+            if w["file"].exists(): build_week(m, w, pdf); render_kurz(m, w)
         build_trainer(m)
     build_board(mods)

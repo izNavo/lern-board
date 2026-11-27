@@ -36,6 +36,8 @@ function wochenliste() {
 }
 function uebersicht() {
   wochenliste();
+  document.querySelectorAll('.kurz[data-w]').forEach(s => { s.hidden = !P.weeks.includes(s.dataset.w); });
+  if ($('kt-leer')) $('kt-leer').hidden = P.weeks.length > 0;
   const cs = auswahl(), n = k => cs.filter(c => status(c) === k).length;
   const due = n('faellig'), neu = n('neu');
   $('kt-n-due').textContent = due; $('kt-n-new').textContent = neu; $('kt-n-ok').textContent = n('sitzt'); $('kt-n-sel').textContent = cs.length;
@@ -69,7 +71,7 @@ $('kt-reset').onclick = () => {
 
 /* ---------- Runde ---------- */
 let Q = [], modus = 'lernen', lern = {}, fertig = 0, gesamt = 0, cur = null;
-const ansicht = v => { document.body.classList.toggle('kt-laeuft', v === 'run'); $('kt-setup').hidden = v !== 'setup'; $('kt-run').hidden = v !== 'run'; $('kt-done').hidden = v !== 'done'; };
+const ansicht = v => { $('kt-setup').hidden = v !== 'setup'; $('kt-run').hidden = v !== 'run'; $('kt-done').hidden = v !== 'done'; };
 function start(m) {
   modus = m; lern = {}; fertig = 0;
   const cs = auswahl();
@@ -80,7 +82,7 @@ function start(m) {
     Q = [...due, ...neu];
   } else Q = mischen(cs.filter(c => m === 'frei' || (S[c.id] && S[c.id].b <= 2)));
   gesamt = Q.length; if (!gesamt) return;
-  ansicht('run'); scrollTo({top: 0}); naechste();
+  ansicht('run'); $('karten').scrollIntoView({behavior: 'smooth'}); naechste();
 }
 const entfokus = () => { const a = document.activeElement; if (a && a !== document.body && a.blur) a.blur(); };
 function naechste() {
@@ -140,8 +142,8 @@ $('kt-free').onclick = () => start('frei');
 $('kt-hard').onclick = () => start('schwer');
 $('kt-show').onclick = zeigen;
 $('kt-rate').onclick = e => { const b = e.target.closest('button'); if (b) bewerten(+b.dataset.r); };
-$('kt-stop').onclick = () => { ansicht('setup'); uebersicht(); };
-$('kt-back').onclick = () => { ansicht('setup'); uebersicht(); };
+$('kt-stop').onclick = () => { ansicht('setup'); uebersicht(); $('karten').scrollIntoView(); };
+$('kt-back').onclick = () => { ansicht('setup'); uebersicht(); $('karten').scrollIntoView(); };
 document.addEventListener('keydown', e => {
   if ($('kt-run').hidden || e.target.matches('input, textarea')) return;
   if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('button')) return;   // Knopf mit Fokus: Browser klickt selbst

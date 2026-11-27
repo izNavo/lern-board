@@ -48,7 +48,7 @@ Jeder Block endet mit `:::`.
 
 ## Lernkarten-Trainer
 
-Hat ein Modul `::: karten`-Blöcke, baut `build.py` zusätzlich `docs/<modul>/lernkarten.html`: Wochen auswählen, neue Karten lernen (zweimal „Gut“, dann in die Wiederholung), danach Wiederholung in Fächern mit 1, 3, 7, 14, 30 und 60 Tagen Abstand, gedeckelt auf den Tag vor der Prüfung. „Frei üben“ und „Nur schwierige“ ändern den Plan nicht. Der Kartenstand liegt im Browser (`lernboard-karten-v1`) und wird mit „Status exportieren“ mitgesichert. Die Karten-ID hängt am Fragetext: Wird eine Frage umformuliert, gilt sie als neue Karte.
+Hat ein Modul `::: karten`-Blöcke, baut `build.py` zusätzlich `docs/<modul>/lernkarten.html`: Wochen auswählen, neue Karten lernen (zweimal „Gut“, dann in die Wiederholung), danach Wiederholung in Fächern mit 1, 3, 7, 14, 30 und 60 Tagen Abstand, gedeckelt auf den Tag vor der Prüfung. „Frei üben“ und „Nur schwierige“ ändern den Plan nicht. Liegt neben einer Woche eine `SWxx.kurz.md` (Abschnitte mit `##`, Tabellen und Boxen wie `merke`/`falle`, oben optional `kern:`), erscheint sie auf derselben Seite oben als „Theorie kompakt“. Der Kartenstand liegt im Browser (`lernboard-karten-v1`) und wird mit „Status exportieren“ mitgesichert. Die Karten-ID hängt am Fragetext: Wird eine Frage umformuliert, gilt sie als neue Karte.
 
 ## GitHub Pages
 
