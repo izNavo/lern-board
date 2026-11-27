@@ -87,3 +87,18 @@ const on = document.querySelector('.weeks .on'); if (on) on.scrollIntoView({inli
     if (n < 0) el.classList.add('past');
   });
 })();
+
+/* Grafiken per Klick gross anzeigen */
+(() => {
+  const box = document.createElement('div'); box.className = 'lightbox';
+  box.innerHTML = '<button class="zu" aria-label="Schliessen">×</button><img alt=""><p></p>';
+  document.body.appendChild(box);
+  const big = box.querySelector('img'), cap = box.querySelector('p');
+  const zu = () => box.classList.remove('on');
+  document.querySelectorAll('figure img, .py .out img').forEach(img => img.addEventListener('click', () => {
+    big.src = img.src; const fc = img.closest('figure')?.querySelector('figcaption');
+    cap.textContent = fc ? fc.textContent : ''; box.classList.add('on');
+  }));
+  box.addEventListener('click', zu);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') zu(); });
+})();

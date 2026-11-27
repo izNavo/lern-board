@@ -173,6 +173,16 @@ details summary::before{content:"+ ";font-weight:600}details[open] summary::befo
 .exam-big.past .cdnum,.exam-mini.past .cd{color:var(--soft)}
 @media (max-width:900px){.exam-mini small{display:none}.exam-big{float:none;margin:0 0 22px;width:fit-content}}
 @media print{.exam-mini,.exam-big{display:none}}
+
+/* Grafiken vergrössern */
+figure img,.py .out img{cursor:zoom-in;transition:transform .15s}
+figure img:hover,.py .out img:hover{transform:scale(1.01)}
+.lightbox{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:3vh 3vw;background:rgba(12,10,20,.94);backdrop-filter:blur(6px);cursor:zoom-out;opacity:0;pointer-events:none;transition:opacity .18s}
+.lightbox.on{opacity:1;pointer-events:auto}
+.lightbox img{max-width:96vw;max-height:84vh;width:auto;height:auto;border-radius:10px;background:var(--panel);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lightbox p{margin:0;max-width:80ch;text-align:center;color:var(--soft);font-size:15px}
+.lightbox .zu{position:absolute;top:16px;right:20px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surf);color:var(--ink);font-size:22px;cursor:pointer}
+@media print{.lightbox{display:none}}
 </style>
 <style>:root{--mod:#e59ad6;--mod2:#c4a8f0}</style>
 </head>
@@ -496,6 +506,21 @@ const on = document.querySelector('.weeks .on'); if (on) on.scrollIntoView({inli
     const mini = el.querySelector('.cd'); if (mini) mini.textContent = txt;
     if (n < 0) el.classList.add('past');
   });
+})();
+
+/* Grafiken per Klick gross anzeigen */
+(() => {
+  const box = document.createElement('div'); box.className = 'lightbox';
+  box.innerHTML = '<button class="zu" aria-label="Schliessen">×</button><img alt=""><p></p>';
+  document.body.appendChild(box);
+  const big = box.querySelector('img'), cap = box.querySelector('p');
+  const zu = () => box.classList.remove('on');
+  document.querySelectorAll('figure img, .py .out img').forEach(img => img.addEventListener('click', () => {
+    big.src = img.src; const fc = img.closest('figure')?.querySelector('figcaption');
+    cap.textContent = fc ? fc.textContent : ''; box.classList.add('on');
+  }));
+  box.addEventListener('click', zu);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') zu(); });
 })();
 </script>
 </body></html>
