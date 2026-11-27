@@ -184,6 +184,20 @@ figure img:hover,.py .out img:hover{transform:scale(1.01)}
 .lightbox p{margin:0;max-width:80ch;text-align:center;color:var(--soft);font-size:15px}
 .lightbox .zu{position:absolute;top:16px;right:20px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surf);color:var(--ink);font-size:22px;cursor:pointer}
 @media print{.lightbox{display:none}}
+
+/* Video-Karte (optional, öffnet YouTube in neuem Tab) */
+.video{border-radius:14px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.video a{display:flex;align-items:center;gap:16px;padding:16px 20px;text-decoration:none;transition:background .15s}
+.video a:hover{background:var(--surf)}.video a:hover .ext{color:var(--mod)}
+.video .play{flex:none;width:44px;height:44px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);position:relative}
+.video .play::after{content:"";position:absolute;left:17px;top:13px;border-left:14px solid var(--mod);border-top:9px solid transparent;border-bottom:9px solid transparent}
+.video .vt{flex:1;display:grid;gap:2px;line-height:1.4}
+.video .vt b{font:600 16px Outfit,Inter,sans-serif;color:var(--ink)}
+.video .vt small{font-size:13.5px;color:var(--soft)}
+.video .ext{flex:none;font-size:18px;color:var(--mute)}
+.video .vhint{margin:0;padding:11px 20px 13px 80px;border-top:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--soft)}
+@media (max-width:640px){.video a{padding:14px 16px;gap:12px}.video .vhint{padding:10px 16px 12px}}
+@media print{.video{break-inside:avoid}.video .ext{display:none}.video a::after{content:attr(href);display:block;font-size:9pt;color:var(--mute)}.video a{flex-wrap:wrap}.video a::after{flex-basis:100%;padding-left:60px}}
 </style>
 <style>:root{--mod:#e59ad6;--mod2:#c4a8f0}</style>
 </head>

@@ -90,14 +90,14 @@ def render_math():
     js = ("const k=require(process.argv[1]);let d='';process.stdin.on('data',c=>d+=c);"
           "process.stdin.on('end',()=>{process.stdout.write(JSON.stringify(JSON.parse(d).map(([s,b])=>"
           "k.renderToString(s,{displayMode:b,throwOnError:false,output:'html'}))))})")
-    r = subprocess.run(["node", "-e", js, str(KATEX_DIR)], input=json.dumps(MATH), capture_output=True, text=True, check=True)
+    r = subprocess.run(["node", "-e", js, str(KATEX_DIR)], input=json.dumps(MATH), capture_output=True, text=True, encoding="utf-8", check=True)
     return json.loads(r.stdout)
 
 # ---------- Blöcke ----------
 LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke", "falle": "Prüfungsfalle",
          "ki": "KI richtig anweisen", "erklaer": "In 30 Sekunden erklärt", "formel": "Formeln", "warum": "Was passiert hier?",
          "python": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
-         "begriffe": "Fachbegriffe"}
+         "begriffe": "Fachbegriffe", "video": "Video (optional)"}
 md = lambda t: markdown.markdown(t.strip(), extensions=["tables", "sane_lists"])
 mdb = lambda t: markdown.markdown(t.strip(), extensions=["tables", "sane_lists", "nl2br"])
 SENT = re.compile(r"(?<! z\.)(?<! d\.)(?<! h\.)(?<=[a-zäöüß0-9)%“\]*]\.) (?=[A-ZÄÖÜ*„])")
@@ -142,6 +142,15 @@ def block(kind, title, body):
                 f'<div class="case"><span class="cl">{inl(c[0])}</span><span class="cm">{c[1].strip()}</span><span class="ce">{inl(c[2]) if len(c) > 2 else ""}</span></div>'
                 for c in cases) + "</div>"
         return h + "</div>"
+    if kind == "video":
+        f = {k.strip().lower(): v.strip() for k, v in (l.split(":", 1) for l in body.strip().splitlines() if ":" in l)}
+        url = f.get("url", "")
+        if not url.startswith("https://"): raise ValueError(f"video '{title}': url fehlt oder ist nicht https")
+        meta = " · ".join(esc(x) for x in (f.get("kanal"), f.get("dauer") and f["dauer"] + " min") if x)
+        hint = f'<p class="vhint">{inl(f["hinweis"])}</p>' if f.get("hinweis") else ""
+        return (f'<div class="video"><a href="{esc(url)}" target="_blank" rel="noopener noreferrer">'
+                f'<span class="play" aria-hidden="true"></span><span class="vt"><b>{esc(title)}</b><small>{meta} · YouTube</small></span>'
+                f'<span class="ext" aria-hidden="true">↗</span></a>{hint}</div>')
     if kind == "aufgabe":
         q, _, a = body.partition("\n---\n")
         return f'<div class="task"><span class="lvl">{esc(title)}</span>{mdb(q)}<details><summary>Lösung</summary><div class="sol">{mdb(airy(a))}</div></details></div>'
