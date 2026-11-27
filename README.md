@@ -17,6 +17,8 @@ Hinweis: Der Status gilt pro Browser und Adresse. Öffnest du das Board einmal l
     quelle/module/<modul>/modul.txt     Name, Farbe, Wochenliste
     quelle/module/<modul>/SWxx.md       Inhalt einer Woche
 
+Optional in `modul.txt`: `theme:` (CSS-Variablen wie `--bg:#171012;--panel:...`, nur Bildschirm) und `grafik:` (`bg=... ink=... grid=...` für die Grafikfarben). Damit bekommt ein Modul seinen eigenen Hintergrund, siehe `mathe/modul.txt`.
+
 Dann bauen:
 
     pip install markdown matplotlib pandas pygments

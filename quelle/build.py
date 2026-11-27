@@ -43,13 +43,29 @@ STYLES = {
 PAL = {"dk": dict(INK="#f1eefa", SOFT="#c3bcdc", C1="#e59ad6", C2="#9a7bff", C3="#3fd3e8", C4="#f7bb45", F1="#2a2543", F2="#3a3360", F3="#4b3f7a"),
        "lt": dict(INK="#241b2b", SOFT="#5a4f62", C1="#9a3f8a", C2="#7b5cd6", C3="#1f8fa0", C4="#c98a10", F1="#f4eff7", F2="#e6dcf0", F3="#d3c3e8")}
 NS = {}
+ACC = None  # Modulfarbe (dunkles Thema) als Grafik-Akzent C1
+FIG = {}    # Grafikfarben des Modul-Themas (modul.txt: grafik:)
+
+def fig_theme(st, pal):
+    """Überschreibt Hintergrund, Text und Raster der dunklen Grafiken mit den Modulfarben."""
+    g = FIG
+    if not g: return st, pal
+    st = dict(st, **{k: g[v] for k, v in {"figure.facecolor": "bg", "axes.facecolor": "bg", "savefig.facecolor": "bg",
+        "text.color": "ink", "axes.labelcolor": "ink", "xtick.color": "soft", "ytick.color": "soft", "axes.edgecolor": "edge",
+        "grid.color": "grid", "legend.facecolor": "legend", "legend.edgecolor": "line"}.items() if v in g})
+    pal = dict(pal, **{k: g[k.lower()] for k in ("INK", "SOFT", "F1", "F2", "F3") if k.lower() in g})
+    return st, pal
 
 def run(code):
     """Führt Code in beiden Stilen aus; liefert Ausgabe + (dunkles, helles) Bild."""
     imgs, txt = {}, ""
     for mode in ("dk",):
-        with plt.rc_context(STYLES[mode]):
-            NS.update(PAL[mode]); out = io.StringIO()
+        st, pal = (fig_theme(STYLES[mode], PAL[mode]) if mode == "dk" else (dict(STYLES[mode]), PAL[mode]))
+        if ACC and mode == "dk":
+            st["axes.prop_cycle"] = matplotlib.cycler(color=[ACC] + st["axes.prop_cycle"].by_key()["color"][1:])
+        with plt.rc_context(st):
+            NS.update(pal); out = io.StringIO()
+            if ACC and mode == "dk": NS["C1"] = ACC
             with contextlib.redirect_stdout(out):
                 exec(code, NS)
             if mode == "dk": txt = out.getvalue().rstrip()
@@ -92,6 +108,12 @@ def airy(t, per=2):
         if para.lstrip().startswith(("|", "-", "*", "1.")) or "\n" in para.strip():
             out.append(para); continue
         ss = SENT.split(para)
+        # Nie innerhalb von **fett** trennen (z. B. „**im 10. Jahr**“)
+        merged = []
+        for s in ss:
+            if merged and merged[-1].count("**") % 2: merged[-1] += " " + s
+            else: merged.append(s)
+        ss = merged
         out += [" ".join(ss[i:i + per]) for i in range(0, len(ss), per)] if len(ss) > per + 1 else [para]
     return "\n\n".join(out)
 inl = lambda t: md(t)[3:-4]
@@ -167,13 +189,14 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     ico = lambda n: "data:image/png;base64," + base64.b64encode((a / n).read_bytes()).decode()
     rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8"),
            "{{ICON32}}": ico("icon-32.png"), "{{ICON}}": ico("icon-96.png"), "{{R}}": r, "{{PAGETITLE}}": esc(title), "{{MOD}}": mod.get("farbe", "#e59ad6"), "{{MOD2}}": mod.get("farbe2", "#c4a8f0"),
-           "{{TOPNAV}}": topnav, "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
+           "{{TOPNAV}}": topnav, "{{THEME}}": f"<style>@media screen{{:root{{{mod['theme']}}}}}</style>" if mod.get("theme") else "", "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
     for k, v in rep.items(): tpl = tpl.replace(k, v)
     return tpl
 
 def build_week(mod, wk, pdf):
-    global MATH, NS
-    MATH, NS = [], {"plt": plt}
+    global MATH, NS, ACC, FIG
+    MATH, NS, ACC = [], {"plt": plt}, mod.get("farbe")
+    FIG = dict(kv.split("=", 1) for kv in mod.get("grafik", "").split())
     meta, _, body = wk["file"].read_text(encoding="utf-8").partition("\n---\n")
     meta = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.splitlines() if ":" in l)}
     blocks = []
@@ -252,7 +275,10 @@ def build_board(mods):
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
                  f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div></section>'
                  f'<div class="wgrid">{cards}</div></section>')
-    (OUT / "index.html").write_text(page("", "Lern-Board", mods[0], '<span class="modname">Übersicht</span><nav class="weeks"></nav>', side, main, bodyclass="board"), encoding="utf-8")
+    # Board: Thema des gewählten Moduls (app.js setzt body[data-mod])
+    main += "".join(f'<style>@media screen{{body[data-mod="{m["id"]}"]{{--mod:{m.get("farbe")};--mod2:{m.get("farbe2", m.get("farbe"))};{m["theme"]}}}}}</style>'
+                    for m in mods if m.get("theme"))
+    (OUT / "index.html").write_text(page("", "Lern-Board", {}, '<span class="modname">Übersicht</span><nav class="weeks"></nav>', side, main, bodyclass="board"), encoding="utf-8")
     print("HTML: docs/index.html")
 
 def assets():

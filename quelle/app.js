@@ -56,6 +56,7 @@ if (mods.length) {
   const show = () => {
     const h = location.hash.slice(1); const cur = mods.find(m => m.id === h) || mods[0];
     mods.forEach(m => m.hidden = m !== cur);
+    document.body.dataset.mod = cur.id;
     document.querySelectorAll('.mods a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur.id));
   };
   addEventListener('hashchange', show); show();
