@@ -17,7 +17,7 @@ Hinweis: Der Status gilt pro Browser und Adresse. Öffnest du das Board einmal l
     quelle/module/<modul>/modul.txt     Name, Farbe, Wochenliste
     quelle/module/<modul>/SWxx.md       Inhalt einer Woche
 
-Optional in `modul.txt`: `theme:` (CSS-Variablen wie `--bg:#171012;--panel:...`, nur Bildschirm) und `grafik:` (`bg=... ink=... grid=...` für die Grafikfarben). Damit bekommt ein Modul seinen eigenen Hintergrund, siehe `mathe/modul.txt`.
+Optional in `modul.txt`: `theme:` (CSS-Variablen wie `--bg:#171012;--panel:...`, nur Bildschirm) und `grafik:` (`bg=... ink=... grid=...` für die Grafikfarben). Damit bekommt ein Modul seinen eigenen Hintergrund, siehe `mathe/modul.txt`. `reihenfolge:` (Zahl) legt fest, an welcher Stelle das Modul auf dem Board steht (kleinste Zahl zuerst und beim Öffnen angezeigt; ohne Angabe nach Ordnername).
 
 Dann bauen:
 

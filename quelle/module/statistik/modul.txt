@@ -1,5 +1,6 @@
 name: Statistics for Business IT with Python
 kurz: ST
+reihenfolge: 1
 farbe: #e59ad6
 farbe2: #c4a8f0
 pruefung: 2027-01-18T13:30
