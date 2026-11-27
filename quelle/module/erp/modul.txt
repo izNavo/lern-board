@@ -11,12 +11,12 @@ druck: --druckmod:#2a5ea8;--hook:#2a5ea8;--surf:#f2f6fc;--surf2:#e6eef9;--line:#
 grafik: bg=#151b27 ink=#eef2f9 soft=#c3ccdc edge=#66748e grid=#263044 legend=#1c2433 line=#344159 f1=#1c2433 f2=#26324a f3=#33446a c2=#8ccfe6 c3=#7cc9b8 c4=#e6bf72
 ---
 SW01 | ERP-Systeme
-SW02 | HR 1
-SW03 | HR 2: Zeiterfassung
-SW04 | HR 3
-SW05 | CRM
-SW06 | HR 4: Praxis-Case
+SW02 | HR und Lohn
+SW03 | Arbeitszeit und Zeiterfassung
+SW04 | HR-Prozesse
+SW05 | CRM: Daten, Leads, Pipeline
+SW06 | Praxis-Case: HCM-Auswahl
 SW07 | Liquiditätsmanagement
-SW08 | Controlling 1: Budgetierung
-SW09 | Controlling 2: BI und Kennzahlen
-SW10 | Controlling 3: MRP und Odoo
+SW08 | IT-Budgetierung
+SW09 | BI, Kennzahlen, Verfügbarkeit
+SW10 | MRP und Controlling in Odoo
