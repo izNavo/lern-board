@@ -43,13 +43,18 @@ STYLES = {
 PAL = {"dk": dict(INK="#f1eefa", SOFT="#c3bcdc", C1="#e59ad6", C2="#9a7bff", C3="#3fd3e8", C4="#f7bb45", F1="#2a2543", F2="#3a3360", F3="#4b3f7a"),
        "lt": dict(INK="#241b2b", SOFT="#5a4f62", C1="#9a3f8a", C2="#7b5cd6", C3="#1f8fa0", C4="#c98a10", F1="#f4eff7", F2="#e6dcf0", F3="#d3c3e8")}
 NS = {}
+ACC = None  # Modulfarbe (dunkles Thema) als Grafik-Akzent C1
 
 def run(code):
     """Führt Code in beiden Stilen aus; liefert Ausgabe + (dunkles, helles) Bild."""
     imgs, txt = {}, ""
     for mode in ("dk",):
-        with plt.rc_context(STYLES[mode]):
+        st = dict(STYLES[mode])
+        if ACC and mode == "dk":
+            st["axes.prop_cycle"] = matplotlib.cycler(color=[ACC] + st["axes.prop_cycle"].by_key()["color"][1:])
+        with plt.rc_context(st):
             NS.update(PAL[mode]); out = io.StringIO()
+            if ACC and mode == "dk": NS["C1"] = ACC
             with contextlib.redirect_stdout(out):
                 exec(code, NS)
             if mode == "dk": txt = out.getvalue().rstrip()
@@ -163,8 +168,8 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     return tpl
 
 def build_week(mod, wk, pdf):
-    global MATH, NS
-    MATH, NS = [], {"plt": plt}
+    global MATH, NS, ACC
+    MATH, NS, ACC = [], {"plt": plt}, mod.get("farbe")
     meta, _, body = wk["file"].read_text(encoding="utf-8").partition("\n---\n")
     meta = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.splitlines() if ":" in l)}
     blocks = []
@@ -243,7 +248,7 @@ def build_board(mods):
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
                  f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div></section>'
                  f'<div class="wgrid">{cards}</div></section>')
-    (OUT / "index.html").write_text(page("", "Lern-Board", mods[0], '<span class="modname">Übersicht</span><nav class="weeks"></nav>', side, main, bodyclass="board"), encoding="utf-8")
+    (OUT / "index.html").write_text(page("", "Lern-Board", {}, '<span class="modname">Übersicht</span><nav class="weeks"></nav>', side, main, bodyclass="board"), encoding="utf-8")
     print("HTML: docs/index.html")
 
 def assets():

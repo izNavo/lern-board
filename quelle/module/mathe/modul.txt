@@ -1,0 +1,16 @@
+name: Mathematics for Business IT with Python
+kurz: MA
+farbe: #f2727f
+farbe2: #f6a98e
+---
+SW01 | Mathematik und Python
+SW02 | Dynamische Systeme
+SW03 | Änderungsraten
+SW04 | Integrale
+SW05 | Technische und idealisierte Modellierung
+SW06 | Ableitungsregeln und Hauptsatz
+SW07 | Tangente, Newton und Taylor
+SW08 | Lokale Extrema und Wendepunkte
+SW09 | Globale Extrema
+SW10 | Räuber-Beute und Weltmodell
+SW11 | Anwenden und Repetieren
