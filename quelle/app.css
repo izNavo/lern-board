@@ -152,7 +152,7 @@ details summary::before{content:"+ ";font-weight:600}details[open] summary::befo
  .top,.side,.mob,.stat{display:none!important}.panel{display:block}main{padding:0}body{font-size:11pt}
  .hero{margin:0;padding:0 0 18px;background:none}.topic{display:block;padding:0;border:0;break-before:page}.hero+.topic{break-before:auto}
  .topic>.lab{display:block;border:0;padding:0;margin:22px 0 6px;break-after:avoid}
- .box.erklaer{background:#efe8f4;color:#241b2b}.box.erklaer>.bt{color:#9a3f8a}
+ .box.erklaer{background:var(--surf2);color:var(--ink)}.box.erklaer>.bt{color:var(--mod)}
  .formel,.box,figure,.case,.py .code,.py .out img,.zahlen,dl.begriffe{break-inside:avoid}
 }
 
@@ -193,3 +193,13 @@ figure img:hover,.py .out img:hover{transform:scale(1.01)}
 .video .vhint{margin:0;padding:11px 20px 13px 80px;border-top:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--soft)}
 @media (max-width:640px){.video a{padding:14px 16px;gap:12px}.video .vhint{padding:10px 16px 12px}}
 @media print{.video{break-inside:avoid}.video .ext{display:none}.video a::after{content:attr(href);display:block;font-size:9pt;color:var(--mute)}.video a{flex-wrap:wrap}.video a::after{flex-basis:100%;padding-left:60px}}
+
+/* Lernkarten: Frage vorne, Antwort per Klick */
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
+.karte{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;transition:border-color .15s}
+.karte:hover{border-color:var(--hover)}.karte[open]{border-color:var(--mod);background:var(--surf)}
+.karte summary{color:var(--ink);font-weight:600;font-size:15.5px;line-height:1.5;margin:0}
+.karte summary::before{color:var(--mod)}
+.karte .ka{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--soft);font-size:15px;line-height:1.65}
+.khint{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+@media print{.karten{grid-template-columns:1fr 1fr}.karte{break-inside:avoid}.khint{display:none}}

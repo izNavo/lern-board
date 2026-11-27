@@ -100,7 +100,7 @@ def render_math():
 LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke", "falle": "Prüfungsfalle",
          "ki": "KI richtig anweisen", "erklaer": "In 30 Sekunden erklärt", "formel": "Formeln", "warum": "Was passiert hier?",
          "python": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
-         "begriffe": "Fachbegriffe", "video": "Video (optional)"}
+         "begriffe": "Fachbegriffe", "video": "Video (optional)", "karten": "Lernkarten"}
 md = lambda t: markdown.markdown(t.strip(), extensions=["tables", "sane_lists"])
 mdb = lambda t: markdown.markdown(t.strip(), extensions=["tables", "sane_lists", "nl2br"])
 SENT = re.compile(r"(?<! z\.)(?<! d\.)(?<! h\.)(?<=[a-zäöüß0-9)%“\]*]\.) (?=[A-ZÄÖÜ*„])")
@@ -160,6 +160,10 @@ def block(kind, title, body):
     if kind == "zahlen":
         tiles = [l.split("|") for l in body.strip().split("\n") if l.strip()]
         return '<div class="zahlen">' + "".join(f'<div class="zahl {(t[2].strip() if len(t) > 2 else "")}"><b>{t[0].strip()}</b><small>{t[1].strip()}</small></div>' for t in tiles) + "</div>"
+    if kind == "karten":
+        rows = [l.split("::", 1) for l in body.strip().split("\n") if "::" in l]
+        return ('<div class="karten">' + "".join(f'<details class="karte"><summary>{inl(a)}</summary><div class="ka">{inl(b)}</div></details>' for a, b in rows)
+                + '</div><p class="khint">Zuerst selbst beantworten, dann Karte aufklappen.</p>')
     if kind == "begriffe":
         rows = [l.split("::", 1) for l in body.strip().split("\n") if "::" in l]
         return '<dl class="begriffe">' + "".join(f"<dt>{inl(a)}</dt><dd>{inl(b)}</dd>" for a, b in rows) + "</dl>"
@@ -193,7 +197,7 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     ico = lambda n: "data:image/png;base64," + base64.b64encode((a / n).read_bytes()).decode()
     rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8"),
            "{{ICON32}}": ico("icon-32.png"), "{{ICON}}": ico("icon-96.png"), "{{R}}": r, "{{PAGETITLE}}": esc(title), "{{MOD}}": mod.get("farbe", "#e59ad6"), "{{MOD2}}": mod.get("farbe2", "#c4a8f0"),
-           "{{TOPNAV}}": topnav, "{{THEME}}": f"<style>@media screen{{:root{{{mod['theme']}}}}}</style>" if mod.get("theme") else "", "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
+           "{{TOPNAV}}": topnav, "{{THEME}}": (f"<style>@media screen{{:root{{{mod['theme']}}}}}</style>" if mod.get("theme") else "") + (f"<style>@media print{{:root{{{mod['druck']}}}}}</style>" if mod.get("druck") else ""), "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
     for k, v in rep.items(): tpl = tpl.replace(k, v)
     return tpl
 
