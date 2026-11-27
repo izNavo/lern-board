@@ -21,7 +21,7 @@ Optional in `modul.txt`: `theme:` (CSS-Variablen wie `--bg:#171012;--panel:...`,
 
 Dann bauen:
 
-    pip install markdown matplotlib pandas pygments
+    pip install markdown matplotlib pandas pygments seaborn scikit-learn scipy sympy
     npm i katex@0.16.9                  # Pfad als KATEX_DIR setzen (nur für neue Formeln nötig)
     python3 quelle/build.py
 
