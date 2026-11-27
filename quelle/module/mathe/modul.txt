@@ -2,6 +2,8 @@ name: Mathematics for Business IT with Python
 kurz: MA
 farbe: #f2727f
 farbe2: #f6a98e
+theme: --bg:#171012;--panel:#1f1517;--surf:#2a1c1f;--surf2:#362428;--line:#4b3237;--ink:#f9eeee;--soft:#dec5c7;--mute:#a68b8e;--code:#100a0b;--topbg:rgba(23,16,18,.92);--glow1:rgba(242,114,127,.22);--glow2:rgba(246,169,142,.10);--erk1:#8f2f3c;--erk2:#a8503a
+grafik: bg=#1f1517 ink=#f9eeee soft=#dec5c7 edge=#8a666b grid=#3a272b legend=#2a1c1f line=#4b3237 f1=#2e1f22 f2=#40292e f3=#58363d
 ---
 SW01 | Mathematik und Python
 SW02 | Dynamische Systeme
