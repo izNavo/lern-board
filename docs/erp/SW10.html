@@ -284,6 +284,42 @@ kbd{font:500 11.5px "JetBrains Mono",monospace;border:1px solid currentColor;bor
 .kt-leer{color:var(--soft)}
 @media(max-width:600px){.kgrid{grid-template-columns:minmax(0,1fr)}.ks{padding:16px}}
 @media print{.kartenwrap{display:none}.kurzwrap{padding:0;border:0}.kgrid{display:block}.ks{break-inside:avoid;margin-bottom:10px}}
+
+/* ---------- Formelblatt: Fenster (Popup) und eigene Seite ---------- */
+.top .fbbtn{border-color:color-mix(in srgb,var(--mod) 70%,transparent);color:var(--mod);font-weight:600;white-space:nowrap}
+.top .fbbtn::before{content:"ƒ";font:italic 700 15px Georgia,serif;margin-right:6px}
+.top .fbbtn:hover{background:color-mix(in srgb,var(--mod) 14%,transparent)}
+html.fb-offen{overflow:hidden}
+.fb{position:fixed;inset:0;z-index:80}.fb[hidden]{display:none}
+.fb-bg{position:absolute;inset:0;background:rgba(5,4,10,.55);backdrop-filter:blur(2px)}
+.fb-p{position:absolute;top:0;right:0;bottom:0;width:min(700px,100vw);display:flex;flex-direction:column;background:var(--bg);border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.45);animation:fb-rein .22s ease-out}
+@keyframes fb-rein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.fb-h{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px 12px;padding:14px 18px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.fb-h b{font:700 20px Outfit,sans-serif;color:var(--ink)}
+.fb-ganz{font-size:13.5px;color:var(--soft);text-decoration:none}.fb-ganz:hover{color:var(--mod)}
+.fb-x{border:0;background:var(--surf);color:var(--ink);width:36px;height:36px;border-radius:10px;font-size:22px;line-height:1;cursor:pointer}
+.fb-q{grid-column:1/-1;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-size:15px}
+.fb-q:focus{outline:2px solid var(--mod);outline-offset:0}
+.fb-nav{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px 2px}
+.fb-nav button{flex:none;border:1px solid var(--line);background:var(--surf);color:var(--soft);border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.fb-nav button.hier{border-color:var(--mod);color:var(--ink)}
+.fb-nav button.haupt::after{content:" · diese Woche";color:var(--mod);font-size:11.5px}
+.fb-nav button.on{background:var(--mod);border-color:var(--mod);color:#1b1414}.fb-nav button.on::after{color:#1b1414}
+.fb-c{position:relative;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 60px}
+.fbs{padding-top:26px}
+.fbs h2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:22px;margin:0 0 14px;line-height:1.25}
+.fbtags{display:flex;gap:5px;flex-wrap:wrap}.fbtags i{font:600 11.5px Inter,sans-serif;font-style:normal;color:var(--mod);border:1px solid var(--line);border-radius:99px;padding:2px 8px;letter-spacing:.02em}
+.fbs>.formel,.fbs>.box,.fbs>dl{margin:0 0 14px}
+.fb .formel{padding:16px 18px}.fb .formel h4{margin-top:0}
+.fb .formel .katex-display>.katex{font-size:1.22em}
+.fbs .formel>p:has(>.katex-display+.katex-display){display:flex;flex-wrap:wrap;align-items:center;column-gap:2.4em;row-gap:0}.fbs .formel>p>.katex-display{margin:.35em 0}
+.fb .case{grid-template-columns:136px minmax(0,1fr);gap:4px 16px}.fb .cl,.fbpage .cl{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}.fb .case .ce{grid-column:2}
+.fb .box{font-size:15.5px}.fb dl.begriffe{grid-template-columns:minmax(0,1fr)}.fb dl.begriffe dd{margin:0 0 8px}
+.fb-weg{display:none!important}.fb-leer{color:var(--mute);padding:30px 0;text-align:center}
+.fbpage{max-width:960px}.fbpage .fbs{padding-top:56px;border-bottom:1px solid var(--line);padding-bottom:20px}.fbpage .fbs h2{font-size:28px}
+.fbtipp{font-size:15px!important;color:var(--mute)!important}
+@media(max-width:600px){.fb-h{padding:12px 14px 8px}.fb-nav{margin:0 -14px;padding:0 14px 2px}.fb-c{padding:2px 14px 60px}.fb .case{grid-template-columns:minmax(0,1fr)}.fb .case .ce{grid-column:1}.fb .formel{padding:14px}.fb .formel .katex-display>.katex{font-size:1em}.top .fbbtn{padding:6px 11px;font-size:13px}.top .fbbtn::before{display:none}}
+@media print{.fb,.fbbtn,.fbtipp{display:none!important}.fbpage .fbs{padding-top:0;break-before:auto}.fbpage .formel{break-inside:avoid}}
 </style>
 <style>:root{--mod:#6fa3f2;--mod2:#8ccfe6}</style><style>@media screen{:root{--bg:#10141d;--panel:#151b27;--surf:#1c2433;--surf2:#252f42;--line:#344159;--ink:#eef2f9;--soft:#c3ccdc;--mute:#8d98ad;--code:#0c1018;--topbg:rgba(16,20,29,.92);--glow1:rgba(111,163,242,.15);--glow2:rgba(140,207,230,.07);--erk1:#284a7e;--erk2:#24607a;--hook:#6fa3f2;--warum:#7cc9b8;--ki:#e6bf72;--link:#8ccfe6;--hover:#a9bfe3;--falle:#ef8a8f;--kw:#8fb6f5;--nb:#8ccfe6}}</style><style>@media print{:root{--druckmod:#2a5ea8;--hook:#2a5ea8;--surf:#f2f6fc;--surf2:#e6eef9;--line:#d6e0ee;--ink:#1a2333;--soft:#4b5870;--mute:#6c7890;--mod:#2a5ea8;--mod2:#9dbde8;--code:#f2f6fc;--warum:#2c8a7a;--link:#2a6f8f}}</style>
 </head>
@@ -832,6 +868,54 @@ const on = document.querySelector('.weeks .on'); if (on) { const nav = on.parent
   box.addEventListener('click', zu);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') zu(); });
 })();
+
+/* Formelblatt als Fenster: Knopf oben oder Taste F, Esc schliesst, Suche filtert Blöcke */
+{
+const fb = document.getElementById('fb');
+if (fb) {
+  const c = fb.querySelector('.fb-c'), q = fb.querySelector('.fb-q'), nav = fb.querySelector('.fb-nav');
+  const secs = [...fb.querySelectorAll('.fbs')], chips = [...fb.querySelectorAll('[data-fbgo]')], wk = fb.dataset.wk;
+  const sec = id => secs.find(s => s.dataset.fb === id);
+  let haupt = null, best = 99;   // Thema dieser Woche: dort, wo die Woche in den Tags am weitesten vorne steht
+  chips.forEach(b => { const s = sec(b.dataset.fbgo), i = wk && s ? s.dataset.sw.split(' ').indexOf(wk) : -1;
+    if (i < 0) return; b.classList.add('hier'); if (i < best) { best = i; haupt = b; } });
+  if (haupt) haupt.classList.add('haupt');
+  const geh = id => { const s = sec(id); if (s) c.scrollTop = s.offsetTop - 6; };
+  let erst = true;
+  const auf = () => {
+    fb.hidden = false; document.documentElement.classList.add('fb-offen');
+    if (erst) { erst = false; if (haupt) geh(haupt.dataset.fbgo); spy(); }
+    if (matchMedia('(pointer: fine)').matches) q.focus({preventScroll: true});
+  };
+  const zu = () => { fb.hidden = true; document.documentElement.classList.remove('fb-offen'); };
+  document.querySelectorAll('[data-fbauf]').forEach(b => b.addEventListener('click', auf));
+  fb.querySelectorAll('[data-fbzu]').forEach(b => b.addEventListener('click', zu));
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const filter = () => {
+    const w = norm(q.value.trim()); let n = 0;
+    secs.forEach(s => {
+      const t = norm(s.querySelector('h2').textContent); let any = false;
+      [...s.children].forEach(k => { if (k.tagName === 'H2') return; const hit = !w || t.includes(w) || norm(k.textContent).includes(w); k.classList.toggle('fb-weg', !hit); any = any || hit; });
+      s.classList.toggle('fb-weg', !any); if (any) n++;
+    });
+    chips.forEach(b => b.classList.toggle('fb-weg', sec(b.dataset.fbgo).classList.contains('fb-weg')));
+    fb.querySelector('.fb-leer').hidden = n > 0; c.scrollTop = 0; spy();
+  };
+  q.addEventListener('input', filter);
+  chips.forEach(b => b.addEventListener('click', () => { if (q.value) { q.value = ''; filter(); } geh(b.dataset.fbgo); }));
+  function spy() {
+    let cur = null; for (const s of secs) if (!s.classList.contains('fb-weg') && s.offsetTop - 40 <= c.scrollTop) cur = s;
+    cur = cur || secs.find(s => !s.classList.contains('fb-weg'));
+    chips.forEach(b => { const on = !!cur && b.dataset.fbgo === cur.dataset.fb; if (on && !b.classList.contains('on')) nav.scrollLeft = b.offsetLeft - nav.offsetLeft - 18; b.classList.toggle('on', on); });
+  }
+  c.addEventListener('scroll', spy, {passive: true});
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !fb.hidden) { zu(); return; }
+    const a = document.activeElement, tippt = a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !tippt) { e.preventDefault(); fb.hidden ? auf() : zu(); }
+  });
+}
+}
 
 /* Lernstand speichern: gleicher Stand auf allen Geräten, Anmeldung nur mit E-Mail (ohne Passwort).
    Ohne Anmeldung bleibt alles lokal im Browser. Synchronisiert werden alle localStorage-Einträge,

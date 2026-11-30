@@ -103,3 +103,51 @@ const on = document.querySelector('.weeks .on'); if (on) { const nav = on.parent
   box.addEventListener('click', zu);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') zu(); });
 })();
+
+/* Formelblatt als Fenster: Knopf oben oder Taste F, Esc schliesst, Suche filtert Blöcke */
+{
+const fb = document.getElementById('fb');
+if (fb) {
+  const c = fb.querySelector('.fb-c'), q = fb.querySelector('.fb-q'), nav = fb.querySelector('.fb-nav');
+  const secs = [...fb.querySelectorAll('.fbs')], chips = [...fb.querySelectorAll('[data-fbgo]')], wk = fb.dataset.wk;
+  const sec = id => secs.find(s => s.dataset.fb === id);
+  let haupt = null, best = 99;   // Thema dieser Woche: dort, wo die Woche in den Tags am weitesten vorne steht
+  chips.forEach(b => { const s = sec(b.dataset.fbgo), i = wk && s ? s.dataset.sw.split(' ').indexOf(wk) : -1;
+    if (i < 0) return; b.classList.add('hier'); if (i < best) { best = i; haupt = b; } });
+  if (haupt) haupt.classList.add('haupt');
+  const geh = id => { const s = sec(id); if (s) c.scrollTop = s.offsetTop - 6; };
+  let erst = true;
+  const auf = () => {
+    fb.hidden = false; document.documentElement.classList.add('fb-offen');
+    if (erst) { erst = false; if (haupt) geh(haupt.dataset.fbgo); spy(); }
+    if (matchMedia('(pointer: fine)').matches) q.focus({preventScroll: true});
+  };
+  const zu = () => { fb.hidden = true; document.documentElement.classList.remove('fb-offen'); };
+  document.querySelectorAll('[data-fbauf]').forEach(b => b.addEventListener('click', auf));
+  fb.querySelectorAll('[data-fbzu]').forEach(b => b.addEventListener('click', zu));
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const filter = () => {
+    const w = norm(q.value.trim()); let n = 0;
+    secs.forEach(s => {
+      const t = norm(s.querySelector('h2').textContent); let any = false;
+      [...s.children].forEach(k => { if (k.tagName === 'H2') return; const hit = !w || t.includes(w) || norm(k.textContent).includes(w); k.classList.toggle('fb-weg', !hit); any = any || hit; });
+      s.classList.toggle('fb-weg', !any); if (any) n++;
+    });
+    chips.forEach(b => b.classList.toggle('fb-weg', sec(b.dataset.fbgo).classList.contains('fb-weg')));
+    fb.querySelector('.fb-leer').hidden = n > 0; c.scrollTop = 0; spy();
+  };
+  q.addEventListener('input', filter);
+  chips.forEach(b => b.addEventListener('click', () => { if (q.value) { q.value = ''; filter(); } geh(b.dataset.fbgo); }));
+  function spy() {
+    let cur = null; for (const s of secs) if (!s.classList.contains('fb-weg') && s.offsetTop - 40 <= c.scrollTop) cur = s;
+    cur = cur || secs.find(s => !s.classList.contains('fb-weg'));
+    chips.forEach(b => { const on = !!cur && b.dataset.fbgo === cur.dataset.fb; if (on && !b.classList.contains('on')) nav.scrollLeft = b.offsetLeft - nav.offsetLeft - 18; b.classList.toggle('on', on); });
+  }
+  c.addEventListener('scroll', spy, {passive: true});
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !fb.hidden) { zu(); return; }
+    const a = document.activeElement, tippt = a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable);
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !tippt) { e.preventDefault(); fb.hidden ? auf() : zu(); }
+  });
+}
+}

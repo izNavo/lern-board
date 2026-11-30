@@ -254,10 +254,10 @@ def build_week(mod, wk, pdf):
     weeks = "".join((f'<a href="{w["id"]}.html"{" class=on" if w is wk else ""}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", mod.get("pruefung_text", "")))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
     kbtn = '<a class="btn kbtn" href="lernkarten.html">Kurzfassung & Karten</a>' if mod.get("karten") else ""
-    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav>{exam}{kbtn}<button class="btn pdf">Als PDF speichern</button>'
+    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav>{exam}{kbtn}{fb_btn(mod)}<button class="btn pdf">Als PDF speichern</button>'
     dest = OUT / mod["id"]; dest.mkdir(parents=True, exist_ok=True)
     f = dest / f"{wk['id']}.html"
-    f.write_text(page("../", f"{wk['id']} {titel}", mod, topnav, side, hero + doc, back=f"#{mod['id']}"), encoding="utf-8")
+    f.write_text(page("../", f"{wk['id']} {titel}", mod, topnav, side, hero + doc + fb_drawer(mod, wk["id"]), back=f"#{mod['id']}"), encoding="utf-8")
     print("HTML:", f.relative_to(ROOT))
     if pdf:
         js = ("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();"
@@ -292,6 +292,87 @@ def render_kurz(mod, wk):
         rendered = render_math(); html = re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], html)
     wk["kurz"], wk["kern"] = html, meta.get("kern", "")
 
+# ---------- Formelblatt pro Modul (formelblatt.md): eigene Seite + Popup auf jeder Seite des Moduls ----------
+def render_fb(mod):
+    """Abschnitte '# Titel {#id}', darunter optional 'sw: SW03 SW06', dann Blöcke wie in den Wochen."""
+    global MATH
+    f = mod["dir"] / "formelblatt.md"
+    if not f.exists(): return
+    MATH = []
+    meta, _, body = f.read_text(encoding="utf-8").partition("\n---\n")
+    meta = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.splitlines() if ":" in l)}
+    blocks = []
+    def grab(m):
+        blocks.append((m.group(1), (m.group(2) or "").strip(), m.group(3))); return f"\n\n@@B{len(blocks)-1}@@\n\n"
+    def split_qquad(m):   # $$A \qquad B$$ -> zwei Formeln, die auf schmalen Bildschirmen untereinander rutschen
+        t, parts, depth, cur, i = m.group(1), [], 0, "", 0
+        while i < len(t):
+            if t[i] == "{": depth += 1
+            elif t[i] == "}": depth -= 1
+            if depth == 0 and t.startswith("\\qquad", i) and not t[i + 6:i + 7].isalpha():
+                parts.append(cur); cur = ""; i += 6; continue
+            cur += t[i]; i += 1
+        parts.append(cur)
+        return " ".join(f"$${q.strip()}$$" for q in parts if q.strip()) + "\n"   # eigener Absatz, Text darunter fliesst nicht mit
+    body = re.sub(r"\$\$(.+?)\$\$", split_qquad, body, flags=re.S)
+    body = re.sub(r"^::: (\w+)[ \t]*(.*?)\n(.*?)\n:::[ \t]*$", grab, body, flags=re.S | re.M)
+    secs, toc = [], []
+    for chunk in re.split(r"^# ", "\n" + body, flags=re.M):
+        head, _, rest = chunk.partition("\n")
+        if not head.strip(): continue
+        m = re.search(r"\{#([\w-]+)\}\s*$", head)
+        name = re.sub(r"\{#[\w-]+\}\s*$", "", head).strip()
+        sid = m.group(1) if m else slug(name)
+        sw = ""
+        mm = re.match(r"\s*sw:(.*)\n", rest)
+        if mm: sw, rest = mm.group(1).split(), rest[mm.end():]
+        seg = md(protect_math(rest)).replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
+        seg = re.sub(r"<p>@@B(\d+)@@</p>", lambda m: block(*blocks[int(m.group(1))]), seg)
+        tags = "".join(f"<i>{esc(w)}</i>" for w in sw)
+        secs.append(f'<section class="fbs" data-fb="{sid}" data-sw="{" ".join(sw)}"><h2><span>{esc(name)}</span><small class="fbtags">{tags}</small></h2>{seg}</section>')
+        toc.append((sid, name, sw))
+    html = "".join(secs)
+    if MATH:
+        rendered = render_math(); html = re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], html)
+    mod["fb"] = {"html": html, "toc": toc, "titel": meta.get("titel", "Formelblatt"), "untertitel": meta.get("untertitel", "")}
+
+def fb_btn(mod):
+    return '<button class="btn fbbtn" type="button" data-fbauf title="Formelblatt öffnen (Taste F)">Formelblatt</button>' if mod.get("fb") else ""
+
+def fb_drawer(mod, wid=""):
+    fb = mod.get("fb")
+    if not fb: return ""
+    chips = "".join(f'<button type="button" data-fbgo="{sid}">{esc(n)}</button>' for sid, n, _ in fb["toc"])
+    return (f'<div class="fb" id="fb" data-wk="{wid}" hidden><div class="fb-bg" data-fbzu></div>'
+            f'<aside class="fb-p" role="dialog" aria-modal="true" aria-label="{esc(fb["titel"])}">'
+            f'<header class="fb-h"><b>{esc(fb["titel"])}</b><a class="fb-ganz" href="formelblatt.html" target="_blank" rel="noopener">Ganze Seite ↗</a>'
+            f'<button class="fb-x" type="button" data-fbzu aria-label="Schliessen">×</button>'
+            f'<input class="fb-q" type="search" placeholder="Suchen, z. B. Kettenregel, Barwert, Newton" aria-label="Formelblatt durchsuchen">'
+            f'<nav class="fb-nav">{chips}</nav></header>'
+            f'<div class="fb-c">{fb["html"]}<p class="fb-leer" hidden>Nichts gefunden. Anderes Stichwort probieren.</p></div></aside></div>')
+
+def build_fb_page(mod):
+    fb = mod.get("fb")
+    if not fb: return
+    weeks = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
+    exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", mod.get("pruefung_text", "")))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
+    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav>{exam}<button class="btn pdf">Als PDF speichern</button>'
+    side = (f'<div class="wk">Nachschlagen</div><h3>{esc(fb["titel"])}</h3><ol>'
+            + "".join(f'<li><a href="#{sid}"><b>{i+1}</b><span>{esc(n)}</span></a></li>' for i, (sid, n, _) in enumerate(fb["toc"])) + "</ol>")
+    mob = '<nav class="mob">' + "".join(f'<a href="#{sid}">{i+1}. {esc(n)}</a>' for i, (sid, n, _) in enumerate(fb["toc"])) + "</nav>"
+    body = re.sub(r'<section class="fbs" data-fb="([\w-]+)"', r'<section class="fbs" id="\1" data-fb="\1"', fb["html"])
+    main = (f'<section class="hero"><div class="wk">{esc(mod.get("name", ""))}</div><h1>{esc(fb["titel"])}</h1><p>{esc(fb["untertitel"])}</p>'
+            f'<p class="fbtipp">Tipp: Auf jeder Seite dieses Moduls öffnet der Knopf <b>Formelblatt</b> oben (oder die Taste <b>F</b>) dieses Blatt als Fenster, ohne die Seite zu verlassen.</p>{mob}</section>'
+            f'<div class="fbpage">{body}</div>')
+    f = OUT / mod["id"] / "formelblatt.html"
+    f.write_text(page("../", f"{fb['titel']}", mod, topnav, side, main, back=f"#{mod['id']}", bodyclass="fbseite"), encoding="utf-8")
+    print("HTML:", f.relative_to(ROOT))
+
+def fb_board(m):
+    if not m.get("fb"): return ""
+    return (f'<div class="ktrain"><a class="btn kgo" href="{m["id"]}/formelblatt.html">Formelblatt</a>'
+            f'<span class="kstat">{len(m["fb"]["toc"])} Themen, alle Formeln aus dem Modul zum Nachschlagen</span></div>')
+
 def ktrain(m):
     ids = [k["id"] for w in m["weeks"] for k in w.get("karten", [])]
     if not ids: return ""
@@ -306,7 +387,7 @@ def build_trainer(mod):
     data = json.dumps({"mod": mod["id"], "exam": mod.get("pruefung", ""), "weeks": weeks, "cards": cards}, ensure_ascii=False).replace("</", "<\\/")
     wnav = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", ""))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
-    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{wnav}</nav>{exam}<a class="btn kbtn on" href="lernkarten.html">Kurzfassung & Karten</a><button class="btn pdf">Als PDF speichern</button>'
+    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{wnav}</nav>{exam}<a class="btn kbtn on" href="lernkarten.html">Kurzfassung & Karten</a>{fb_btn(mod)}<button class="btn pdf">Als PDF speichern</button>'
     side = ('<div class="wk">Kurzfassung und Lernkarten</div><h3>Was willst du lernen?</h3>'
             '<ol><li><a href="#kurz"><b>1</b><span>Theorie kompakt</span></a></li><li><a href="#karten"><b>2</b><span>Lernkarten</span></a></li></ol>'
             '<div class="kt-sideh">Wochen</div><div id="kt-weeks" class="kt-weeks"></div>'
@@ -321,7 +402,7 @@ def build_trainer(mod):
             'Danach kommen sie in wachsenden Abständen wieder: nach 1, 3, 7, 14 Tagen und so weiter.</p><div class="mob" id="kt-mob"></div></section>'
             + (f'<div id="kurz" class="kurzwrap"><div class="lab">Theorie kompakt</div>{kurz}<p class="kt-leer" id="kt-leer" hidden>Wähle mindestens eine Woche aus.</p></div>' if kurz else "")
             + '<div id="karten" class="kartenwrap"><div class="lab">Lernkarten</div>' + (Q / "karten.html").read_text(encoding="utf-8") + '</div>'
-            + f'<script type="application/json" id="kdata">{data}</script><script>{(Q / "karten.js").read_text(encoding="utf-8")}</script>')
+            + fb_drawer(mod) + f'<script type="application/json" id="kdata">{data}</script><script>{(Q / "karten.js").read_text(encoding="utf-8")}</script>')
     f = OUT / mod["id"] / "lernkarten.html"
     f.write_text(page("../", f"Lernkarten {mod.get('name', '')}", mod, topnav, side, main, back=f"#{mod['id']}", bodyclass="trainer"), encoding="utf-8")
     print("HTML:", f.relative_to(ROOT))
@@ -346,7 +427,7 @@ def build_board(mods):
                 f'<div><small>bis zur Prüfung</small><strong>{esc(m.get("pruefung_text", ""))}</strong></div></div>' if m.get("pruefung") else "")
         main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
-                 f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div>{ktrain(m)}</section>'
+                 f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div>{ktrain(m)}{fb_board(m)}</section>'
                  f'<div class="wgrid">{cards}</div></section>')
     # Board: Thema des gewählten Moduls (app.js setzt body[data-mod])
     main += "".join(f'<style>@media screen{{body[data-mod="{m["id"]}"]{{--mod:{m.get("farbe")};--mod2:{m.get("farbe2", m.get("farbe"))};{m["theme"]}}}}}</style>'
@@ -368,7 +449,8 @@ if __name__ == "__main__":
     pdf = "--pdf" in sys.argv
     assets(); mods = load_modules()
     for m in mods:
+        render_fb(m)
         for w in m["weeks"]:
             if w["file"].exists(): build_week(m, w, pdf); render_kurz(m, w)
-        build_trainer(m)
+        build_trainer(m); build_fb_page(m)
     build_board(mods)
