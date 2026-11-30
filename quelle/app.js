@@ -94,7 +94,7 @@ if (secs.length) {
   const spy = () => { let i = 0; secs.forEach((s, k) => { if (s.getBoundingClientRect().top < 160) i = k; }); links.forEach((a, k) => a.classList.toggle('on', k === i)); };
   addEventListener('scroll', spy, {passive: true}); spy();
 }
-const on = document.querySelector('.weeks .on'); if (on) on.scrollIntoView({inline: 'center', block: 'nearest'});
+const on = document.querySelector('.weeks .on'); if (on) { const nav = on.parentElement; nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2; }   // nur die Wochenleiste scrollen, nicht die Seite
 }
 
 /* Prüfungs-Countdown in Tagen */

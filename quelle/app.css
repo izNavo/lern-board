@@ -100,6 +100,7 @@ dl.begriffe dt{font-weight:600;color:#fff}dl.begriffe dd{margin:0;color:var(--so
 .cases{margin-top:14px;border-top:1px solid var(--line)}
 .case{display:grid;grid-template-columns:140px minmax(0,auto) minmax(0,1fr);gap:6px 20px;align-items:center;padding:12px 0;border-bottom:1px dotted var(--line)}
 .case:last-child{border-bottom:0;padding-bottom:0}
+@media(min-width:601px) and (max-width:860px){.case{grid-template-columns:120px minmax(0,1fr)}.case .ce{grid-column:2}}
 .cl{font-weight:600;font-size:14px;color:#fff}.cm{background:var(--surf2);border-radius:8px;padding:5px 12px;overflow-x:auto}.ce{color:var(--soft);font-size:14.5px;line-height:1.55}
 /* Python */
 .py{border:1px solid var(--line);border-radius:14px;overflow:hidden}

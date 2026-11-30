@@ -57,17 +57,31 @@ async function abgleich() {
 
 /* ---------- Oberfläche ---------- */
 const css = document.createElement('style');
-css.textContent = `.ls-karte{position:fixed;right:18px;bottom:18px;z-index:60;width:min(330px,calc(100vw - 36px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.45);color:var(--ink);font-size:14px;line-height:1.45}
-.ls-karte b{display:block;font-size:15px;margin-bottom:3px}.ls-karte p{margin:0 0 8px;color:var(--soft)}
-.ls-karte form{display:flex;gap:8px}.ls-karte input{flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit}
+css.textContent = `@keyframes ls-rein{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes ls-puls{0%,100%{box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 0 color-mix(in srgb,var(--mod,#d29a92) 55%,transparent)}50%{box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 10px color-mix(in srgb,var(--mod,#d29a92) 0%,transparent)}}
+.ls-karte{position:fixed;right:20px;bottom:20px;z-index:60;width:min(410px,calc(100vw - 32px));background:linear-gradient(160deg,color-mix(in srgb,var(--mod,#d29a92) 16%,var(--panel)),var(--panel) 60%);border:2px solid var(--mod,#d29a92);border-radius:18px;padding:20px 22px 20px;color:var(--ink);font-size:15.5px;line-height:1.5;animation:ls-rein .45s ease-out,ls-puls 2.6s ease-in-out .6s infinite}
+.ls-karte b{display:flex;align-items:center;gap:10px;font-size:20px;margin:0 26px 8px 0;letter-spacing:-.01em}
+.ls-karte b::before{content:"☁";flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--mod,#d29a92);color:#1b1414;font-size:20px}
+.ls-karte p{margin:0 0 14px;color:var(--soft)}
+.ls-karte form{display:flex;gap:10px}.ls-karte input{flex:1;min-width:0;padding:12px 14px;border-radius:11px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-size:16px}
+.ls-karte input:focus{outline:2px solid var(--mod,#d29a92);outline-offset:1px}
 .ls-karte button,.ls-user button{border:1px solid var(--line);background:var(--surf2);color:var(--ink);border-radius:9px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}
-.ls-karte .go{background:var(--mod,#d29a92);border-color:transparent;color:#1b1414;font-weight:600}
-.ls-karte .x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--mute);font-size:18px;padding:2px 6px}
-.ls-pill{position:fixed;right:18px;bottom:18px;z-index:60;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.4)}
-.ls-pill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mod,#d29a92);margin-right:8px;vertical-align:1px}
-.ls-user{position:fixed;left:14px;bottom:14px;z-index:60;display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 6px 5px 12px;font-size:13px;color:var(--soft);box-shadow:0 8px 22px rgba(0,0,0,.35);max-width:calc(100vw - 28px)}
-.ls-user span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ls-user i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--s3,#3fd3e8)}
-.ls-user[data-s=laeuft] i{background:var(--s2,#f7bb45)}.ls-user[data-s=fehler] i{background:var(--s1,#e06a8a)}.ls-user button{padding:4px 10px;border-radius:99px;font-size:12.5px}
+.ls-karte .go{background:var(--mod,#d29a92);border-color:transparent;color:#1b1414;font-weight:700;font-size:16px;padding:12px 18px;border-radius:11px}.ls-karte .go:hover{filter:brightness(1.08)}
+.ls-karte .x{position:absolute;top:10px;right:12px;border:0;background:none;color:var(--mute);font-size:22px;padding:2px 8px}
+.ls-pill{position:fixed;right:20px;bottom:20px;z-index:60;border:2px solid transparent;background:var(--mod,#d29a92);color:#1b1414;font-weight:700;border-radius:99px;padding:13px 22px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;animation:ls-rein .35s ease-out,ls-puls 2.6s ease-in-out .5s infinite}
+.ls-pill::before{content:"☁";margin-right:9px;font-size:17px}
+@media (prefers-reduced-motion:reduce){.ls-karte,.ls-pill{animation:none;box-shadow:0 18px 50px rgba(0,0,0,.5)}}
+.ls-user{display:grid;gap:9px;margin-top:26px;padding:13px 14px;background:var(--surf);border:1px solid var(--line);border-radius:14px;font-size:14px;color:var(--soft)}
+.side:has(>.ls-user){display:flex;flex-direction:column}.side>*{flex-shrink:0}.side>.ls-user{margin-top:auto;position:sticky;bottom:0;box-shadow:0 -14px 22px var(--panel)}.side>:nth-last-child(2){margin-bottom:26px}
+html.ls-an .io small{display:none}main>.ls-user{max-width:440px;margin:34px 0 0}
+.ls-user .wer{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.ls-user .mail{color:var(--ink);font-weight:500;overflow-wrap:anywhere;line-height:1.35}
+.ls-user i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--s3,#3fd3e8)}
+.ls-user[data-s=laeuft] i{background:var(--s2,#f7bb45)}.ls-user[data-s=fehler] i{background:var(--s1,#e06a8a)}
+.ls-user button{width:100%;padding:8px 12px;border-radius:10px;font-size:14px}.ls-user button:hover{border-color:var(--mod,#d29a92)}
+@media(max-width:860px){.side>.ls-user{position:static;box-shadow:none}}
+@media(max-width:600px){.ls-karte{right:10px;left:10px;bottom:10px;width:auto;padding:16px 16px 16px;font-size:15px}.ls-karte b{font-size:18px}.ls-karte b::before{width:32px;height:32px;font-size:18px}.ls-karte p{margin-bottom:12px}
+ .ls-pill{right:12px;bottom:12px;padding:11px 18px;font-size:15px}}
 @media print{.ls-karte,.ls-pill,.ls-user{display:none!important}}.ls-karte[hidden],.ls-pill[hidden],.ls-user[hidden]{display:none!important}`;
 document.head.appendChild(css);
 const el = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
@@ -77,12 +91,18 @@ const karte = el('div', 'ls-karte', `<button class="x" title="Verkleinern" aria-
   <p>Melde dich mit deiner E-Mail an, dann hast du auf Handy, Laptop und PC denselben Stand. Kein Passwort nötig.</p>
   <form><input type="email" placeholder="deine@email.ch" autocomplete="email" required><button class="go">Anmelden</button></form>`);
 const pill = el('button', 'ls-pill', 'Lernstand speichern'); pill.type = 'button';
-const user = el('div', 'ls-user', '<i></i><span></span><button type="button">Logout</button>');
+const user = el('div', 'ls-user', '<div class="wer"><i></i><span>Angemeldet</span></div><div class="mail"></div><button type="button">Logout</button>');
+/* Angemeldet-Box: unten in der Seitenleiste, wo sie fehlt (Handy) am Ende der Seite */
+const platz = () => { const side = document.querySelector('.side'), main = document.querySelector('main');
+  if (side && getComputedStyle(side).display !== 'none') { if (user.parentNode !== side) side.appendChild(user); }
+  else if (main) { const f = main.querySelector(':scope > footer'); if (user.parentNode !== main || user.nextSibling !== f) main.insertBefore(user, f); } };
+platz(); addEventListener('resize', platz);
 
 function zeige(s) {
   const zu = ls.getItem(ZU) === '1';
+  document.documentElement.classList.toggle('ls-an', !!mail);
   karte.hidden = !!mail || zu; pill.hidden = !!mail || !zu; user.hidden = !mail;
-  if (mail) { user.querySelector('span').textContent = mail; user.dataset.s = s || 'ok';
+  if (mail) { const [a, d] = mail.split('@'); user.querySelector('.mail').innerHTML = esc(a) + '<wbr>@' + esc(d || ''); user.dataset.s = s || 'ok';
     user.title = s === 'fehler' ? 'Abgleich hat nicht geklappt (offline?)' : s === 'laeuft' ? 'Wird abgeglichen …' : 'Lernstand ist gespeichert'; }
 }
 karte.querySelector('.x').onclick = () => { raw.call(ls, ZU, '1'); zeige(); };
