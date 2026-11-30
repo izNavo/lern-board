@@ -199,7 +199,7 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     a = Q / "assets"
     katex = (a / "katex.css").read_text() if "katex" in main else ""
     ico = lambda n: "data:image/png;base64," + base64.b64encode((a / n).read_bytes()).decode()
-    rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8"),
+    rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8") + "\n" + (Q / "sync.js").read_text(encoding="utf-8"),
            "{{ICON32}}": ico("icon-32.png"), "{{ICON}}": ico("icon-96.png"), "{{R}}": r, "{{PAGETITLE}}": esc(title), "{{MOD}}": mod.get("farbe", "#e59ad6"), "{{MOD2}}": mod.get("farbe2", "#c4a8f0"),
            "{{TOPNAV}}": topnav, "{{THEME}}": (f"<style>@media screen{{:root{{{mod['theme']}}}}}</style>" if mod.get("theme") else "") + (f"<style>@media print{{:root{{{mod['druck']}}}}}</style>" if mod.get("druck") else ""), "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
     for k, v in rep.items(): tpl = tpl.replace(k, v)
@@ -331,7 +331,7 @@ def build_board(mods):
         f'<li><a href="#{m["id"]}"><i style="background:{m.get("farbe")}">{esc(m.get("kurz", m["id"][:2]).upper())}</i><span>{esc(m.get("name", m["id"]))}</span></a></li>' for m in mods)
     side += ('</ul><div class="io"><button class="btn" id="export">Status exportieren</button>'
              '<label class="btn">Status importieren<input type="file" id="import" accept=".json" hidden></label>'
-             '<small>Dein Status liegt nur in diesem Browser. Exportiere ihn als Sicherung oder für einen anderen Laptop.</small></div>')
+             '<small>Ohne Anmeldung liegt dein Status nur in diesem Browser. Melde dich unten rechts mit deiner E-Mail an, dann ist er auf allen Geräten gleich.</small></div>')
     main = ""
     for m in mods:
         cards = ""

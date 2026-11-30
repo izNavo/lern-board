@@ -159,7 +159,7 @@ details summary::before{content:"+ ";font-weight:600}details[open] summary::befo
  .top,.side,.mob,.stat{display:none!important}.panel{display:block}main{padding:0}body{font-size:11pt}
  .hero{margin:0;padding:0 0 18px;background:none}.topic{display:block;padding:0;border:0;break-before:page}.hero+.topic{break-before:auto}
  .topic>.lab{display:block;border:0;padding:0;margin:22px 0 6px;break-after:avoid}
- .box.erklaer{background:#efe8f4;color:#241b2b}.box.erklaer>.bt{color:#9a3f8a}
+ .box.erklaer{background:var(--surf2);color:var(--ink)}.box.erklaer>.bt{color:var(--druckmod,#9a3f8a)}
  .formel,.box,figure,.case,.py .code,.py .out img,.zahlen,dl.begriffe{break-inside:avoid}
 }
 
@@ -200,6 +200,89 @@ figure img:hover,.py .out img:hover{transform:scale(1.01)}
 .video .vhint{margin:0;padding:11px 20px 13px 80px;border-top:1px solid var(--line);font-size:14px;line-height:1.6;color:var(--soft)}
 @media (max-width:640px){.video a{padding:14px 16px;gap:12px}.video .vhint{padding:10px 16px 12px}}
 @media print{.video{break-inside:avoid}.video .ext{display:none}.video a::after{content:attr(href);display:block;font-size:9pt;color:var(--mute)}.video a{flex-wrap:wrap}.video a::after{flex-basis:100%;padding-left:60px}}
+
+/* Lernkarten: Frage vorne, Antwort per Klick */
+.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
+.karte{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;transition:border-color .15s}
+.karte:hover{border-color:var(--hover)}.karte[open]{border-color:var(--mod);background:var(--surf)}
+.karte summary{color:var(--ink);font-weight:600;font-size:15.5px;line-height:1.5;margin:0}
+.karte summary::before{color:var(--mod)}
+.karte .ka{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--soft);font-size:15px;line-height:1.65}
+.khint{font-size:13.5px;color:var(--mute);margin:10px 0 0}
+@media print{.karten{grid-template-columns:1fr 1fr}.karte{break-inside:avoid}.khint{display:none}}
+.khint a{color:var(--link)}
+/* Lernkarten-Trainer */
+.kt [hidden]{display:none!important}
+.kbtn.on{border-color:var(--mod);color:var(--mod)}
+.ktrain{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px}
+.ktrain .kgo,.kt-primary{background:var(--mod);border-color:var(--mod);color:#10141d;font-weight:600}
+.ktrain .kgo:hover,.kt-primary:hover{filter:brightness(1.08)}
+.kstat{font-size:14px;color:var(--soft)}
+.dot.kt-neu{background:var(--soft)}.dot.kt-lern{background:var(--mod)}
+.kt-weeks{display:grid;gap:6px}
+.kt-w{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:14.5px;line-height:1.35;color:var(--soft)}
+.kt-w:hover{background:var(--surf)}.kt-w:has(input:checked){background:var(--surf2);color:var(--ink)}
+.kt-w input{accent-color:var(--mod);margin-top:3px;flex:none}
+.kt-w b{color:var(--mod);font-weight:600}
+.kt-w small{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:12.5px;color:var(--soft)}
+.kt-w small .dot{width:8px;height:8px;margin-left:5px}.kt-w small .dot:first-child{margin-left:0}
+.kt-sidebtns{display:flex;gap:6px;margin-top:12px}
+.kt{max-width:820px;padding:0 0 20px}
+.kt-zahlen{margin-bottom:30px}
+.kt-opt{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--soft);font-size:15px;margin-bottom:22px}
+.kt-seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.kt-seg button{font:500 14px Inter,sans-serif;background:var(--surf);color:var(--soft);border:0;border-right:1px solid var(--line);padding:7px 15px;cursor:pointer}
+.kt-seg button:last-child{border-right:0}.kt-seg button.on{background:var(--mod);color:#10141d;font-weight:600}
+.kt-go{display:flex;gap:10px;flex-wrap:wrap}
+.kt-go .btn{padding:10px 20px;font-size:15px}.btn:disabled{opacity:.4;cursor:default;filter:none}
+.kt-info{color:var(--soft);font-size:15px;margin:14px 0 26px}
+.kt-how{border:1px solid var(--line);border-radius:14px;padding:6px 20px 12px;background:var(--panel)}
+.kt-reset{margin-top:22px}
+.kt-link{background:none;border:0;padding:0;color:var(--mute);font:14px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.kt-link:hover{color:var(--falle)}
+.kt-bar{display:flex;align-items:center;gap:14px;font-size:14.5px;color:var(--soft)}
+.kt-bar .btn{margin-left:auto}
+.kt-tag{font:600 12.5px Inter,sans-serif;padding:3px 11px;border-radius:99px;background:var(--surf2);color:var(--mod)}
+.kt-tag[data-t="Neu"]{background:var(--mod);color:#10141d}.kt-tag[data-t="Nochmal lernen"]{color:var(--falle)}
+.kt-card{margin:18px 0 20px;min-height:250px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px 34px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.kt-card>small{font-size:13px;color:var(--mute)}
+.kt-q{font:600 clamp(20px,2.4vw,25px)/1.4 Outfit,Inter,sans-serif;margin:14px 0 4px}
+.kt-a{margin-top:22px;padding-top:20px;border-top:1px dashed var(--line);font-size:17px;line-height:1.7;color:var(--ink)}
+.kt-act{min-height:76px}
+.kt-show{width:100%;padding:14px 20px;font-size:16px}
+kbd{font:500 11.5px "JetBrains Mono",monospace;border:1px solid currentColor;border-radius:5px;padding:1px 6px;opacity:.6;margin-left:8px}
+.kt-rate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kt-rate button{display:grid;gap:3px;justify-items:center;padding:12px 8px;border-radius:14px;border:1px solid var(--line);background:var(--surf);color:var(--ink);cursor:pointer;font:15px Inter,sans-serif}
+.kt-rate button:hover{border-color:var(--hover)}
+.kt-rate small{font-size:12.5px;color:var(--soft)}.kt-rate kbd{margin:2px 0 0}
+.kt-rate [data-r="0"] b{color:var(--falle)}.kt-rate [data-r="1"] b{color:var(--ki)}.kt-rate [data-r="2"] b{color:var(--warum)}.kt-rate [data-r="3"] b{color:var(--mod)}
+.kt-done{text-align:center;padding:60px 20px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.kt-done h2{font-size:30px;margin-bottom:10px}.kt-done p{color:var(--soft);max-width:52ch;margin:0 auto 22px}
+.trainer .mob .kt-w{background:var(--surf);border:1px solid var(--line)}
+@media(max-width:860px){.trainer .mob{display:grid;gap:6px}.trainer .mob a{display:none}}
+@media(max-width:600px){.kt-rate{grid-template-columns:1fr 1fr}.kt-card{padding:22px 20px}.kt-bar{flex-wrap:wrap}}
+@media(max-width:600px){.top .kbtn{padding:6px 11px;font-size:13px}}
+@media print{.kt,.ktrain,.kbtn{display:none}}
+/* Kurzfassung (Theorie kompakt) auf der Lernkarten-Seite */
+.kurzwrap,.kartenwrap{padding:48px 0 16px}
+.kurzwrap{border-bottom:1px solid var(--line)}
+.kurzwrap>.lab,.kartenwrap>.lab{display:inline-block;font:600 14.5px Outfit,sans-serif;color:var(--mod);border-top:2px solid var(--mod2);padding-top:6px;margin-bottom:22px}
+.kurz{margin-bottom:44px}
+.kurzkopf small{font-weight:600;color:var(--mod);font-size:13px}
+.kurzkopf h2{font-size:clamp(26px,3vw,32px);margin:4px 0 14px}
+.kern{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--mod);border-radius:12px;padding:14px 20px;max-width:80ch;margin:0 0 22px;font-size:16.5px}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px;align-items:start}
+.ks{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px 14px;font-size:15px;line-height:1.65}
+.ksh{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+.ksh b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--mod);color:#10141d;font:700 13px Outfit,sans-serif;flex:none}
+.ksh h3{font-size:18.5px}
+.ks p{margin:.65em 0}
+.ks table{font-size:14px;margin:10px 0}.ks th,.ks td{padding:7px 9px}.ks th{font-size:13px}
+.ks .box{padding:11px 16px;margin:10px 0;font-size:14.5px;line-height:1.6}.ks .box p{margin:.25em 0}
+.kt-sideh{font-size:13px;font-weight:600;color:var(--mod);margin:24px 0 8px}
+.kt-leer{color:var(--soft)}
+@media(max-width:600px){.kgrid{grid-template-columns:minmax(0,1fr)}.ks{padding:16px}}
+@media print{.kartenwrap{display:none}.kurzwrap{padding:0;border:0}.kgrid{display:block}.ks{break-inside:avoid;margin-bottom:10px}}
 </style>
 <style>:root{--mod:#d29a92;--mod2:#dcbc9f}</style><style>@media screen{:root{--bg:#151314;--panel:#1c1a1a;--surf:#252222;--surf2:#2f2b2b;--line:#423b3b;--ink:#f3efed;--soft:#d3cac7;--mute:#9b918e;--code:#0f0e0e;--topbg:rgba(21,19,20,.92);--glow1:rgba(210,154,146,.13);--glow2:rgba(220,188,159,.06);--erk1:#5e3c3a;--erk2:#6e5040;--hook:#d29a92;--warum:#8fb5ad;--ki:#d9b27c;--link:#9cc0b8;--hover:#c9b0aa;--falle:#e08a84;--kw:#e6a3a0;--nb:#8fc7bd}}</style>
 </head>
@@ -361,15 +444,37 @@ addEventListener('storage', e => { if (e.key === KEY) { try { st = JSON.parse(e.
 /* Export / Import */
 const ex = document.getElementById('export');
 if (ex) ex.onclick = () => {
-  const blob = new Blob([JSON.stringify(st, null, 1)], {type: 'application/json'});
+  const all = Object.assign({}, st);
+  try { const k = JSON.parse(localStorage.getItem('lernboard-karten-v1') || '{}'); if (k && Object.keys(k).length) all.__karten = k; } catch (e) {}
+  const blob = new Blob([JSON.stringify(all, null, 1)], {type: 'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = 'lernboard-status.json'; a.click();
 };
 const im = document.getElementById('import');
 if (im) im.onchange = async () => {
-  try { const d = JSON.parse(await im.files[0].text()); Object.assign(st, d); save(); paint(); alert('Status importiert.'); }
+  try {
+    const d = JSON.parse(await im.files[0].text());
+    if (d.__karten) {   // Lernkarten-Stand (Trainer) mit übernehmen
+      let k = {}; try { k = JSON.parse(localStorage.getItem('lernboard-karten-v1') || '{}') || {}; } catch (e) {}
+      try { localStorage.setItem('lernboard-karten-v1', JSON.stringify(Object.assign(k, d.__karten))); } catch (e) {}
+      delete d.__karten;
+    }
+    Object.assign(st, d); save(); paint(); karten(); alert('Status importiert.');
+  }
   catch (e) { alert('Diese Datei konnte nicht gelesen werden.'); }
 };
+
+/* Lernkarten auf dem Board: fällige und neue Karten pro Modul */
+function karten() {
+  let k = {}; try { k = JSON.parse(localStorage.getItem('lernboard-karten-v1') || '{}') || {}; } catch (e) {}
+  const d = new Date(), heute = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  document.querySelectorAll('.kstat[data-kids]').forEach(el => {
+    const ids = el.dataset.kids.split(',').filter(Boolean);
+    const neu = ids.filter(i => !k[i]).length, due = ids.filter(i => k[i] && k[i].d <= heute).length;
+    el.textContent = `${due} fällig · ${neu} neu · ${ids.length} Karten`;
+  });
+}
+karten();
 
 /* Modulwahl auf dem Board */
 const mods = [...document.querySelectorAll('.modsec')];
@@ -423,6 +528,108 @@ const on = document.querySelector('.weeks .on'); if (on) on.scrollIntoView({inli
   }));
   box.addEventListener('click', zu);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') zu(); });
+})();
+
+/* Lernstand speichern: gleicher Stand auf allen Geräten, Anmeldung nur mit E-Mail (ohne Passwort).
+   Ohne Anmeldung bleibt alles lokal im Browser. Synchronisiert werden alle localStorage-Einträge,
+   die mit "lernboard-" beginnen (Status, Lernkarten, Einstellungen). In der Datenbank liegt nur
+   ein Hash der E-Mail, nicht die Adresse selbst. */
+(() => {
+const API = 'https://wchukrhzaqktwbvzmgts.supabase.co/rest/v1/rpc/';
+const KEY = 'sb_publishable_rff0BTLSn4WcPm-xuMRKuQ_leL2RzBV';
+const MAIL = 'lernstand-mail', META = 'lernstand-zeit', ZU = 'lernstand-hinweis-zu', PRE = 'lernboard-';
+const ls = window.localStorage; if (!ls) return;
+const raw = Storage.prototype.setItem, rawDel = Storage.prototype.removeItem;
+const lies = (k, d) => { try { return JSON.parse(ls.getItem(k)) || d; } catch (e) { return d; } };
+const meta = () => lies(META, {});
+const setMeta = m => { try { raw.call(ls, META, JSON.stringify(m)); } catch (e) {} };
+let mail = ls.getItem(MAIL) || '', timer = null, busy = false, nochmal = false;
+
+const rpc = (fn, body) => fetch(API + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.status === 204 ? null : r.json(); });
+
+/* Jede lokale Änderung merken und kurz danach hochladen */
+const merke = k => { if (!k || !k.startsWith(PRE)) return; const m = meta(); m[k] = Date.now(); setMeta(m); if (mail) { clearTimeout(timer); timer = setTimeout(abgleich, 1200); } };
+Storage.prototype.setItem = function (k, v) { raw.call(this, k, v); if (this === ls) merke(k); };
+Storage.prototype.removeItem = function (k) { rawDel.call(this, k); if (this === ls) merke(k); };
+
+/* Zusammenführen: pro Eintrag gewinnt die neuere Änderung. Beim ersten Mal auf einem Gerät werden beide Stände vereint. */
+async function abgleich() {
+  if (!mail) return; if (busy) { nochmal = true; return; } busy = true; zeige('laeuft');
+  try {
+    const w = await rpc('lernstand_laden', { mail }) || {}, wv = w.v || {}, wt = w.t || {};
+    const m = meta(), neu = { v: {}, t: {} }, geaendert = [];
+    const keys = new Set([...Object.keys(wv), ...Object.keys(m)]);
+    for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.startsWith(PRE)) keys.add(k); }
+    let hoch = false;
+    keys.forEach(k => {
+      const lt = m[k] || 0, ct = wt[k] || 0, lv = ls.getItem(k), cv = wv[k] === undefined ? null : wv[k];
+      if (ct > lt && lt === 0 && lv !== null && cv !== null && lv !== cv) {
+        let mv = null; try { const L = JSON.parse(lv), C = JSON.parse(cv);
+          if (L && C && typeof L === 'object' && typeof C === 'object' && !Array.isArray(L)) mv = JSON.stringify(Object.assign({}, L, C)); } catch (e) {}
+        if (mv !== null) { const jetzt = Date.now(); raw.call(ls, k, mv); m[k] = jetzt; neu.v[k] = mv; neu.t[k] = jetzt; geaendert.push([k, mv]); hoch = true; return; }
+      }
+      if (ct > lt) {                                     // Wolke ist neuer: lokal übernehmen
+        if (cv === null) rawDel.call(ls, k); else raw.call(ls, k, cv);
+        m[k] = ct; if (cv !== null) neu.v[k] = cv; neu.t[k] = ct;
+        if (cv !== lv) geaendert.push([k, cv]);
+      } else {                                           // lokal ist neuer oder gleich
+        if (lv !== null) neu.v[k] = lv; neu.t[k] = lt || ct || 1;
+        if (lt > ct || !ct || (lv !== null && cv === null)) hoch = true;
+      }
+    });
+    setMeta(m);
+    if (hoch) await rpc('lernstand_speichern', { mail, daten: neu });
+    geaendert.forEach(([k, v]) => dispatchEvent(new StorageEvent('storage', { key: k, newValue: v })));
+    if (geaendert.length && typeof window.karten === 'function') window.karten();
+    zeige('ok');
+  } catch (e) { console.warn('Lernstand:', e); zeige('fehler'); }
+  busy = false; if (nochmal) { nochmal = false; abgleich(); }
+}
+
+/* ---------- Oberfläche ---------- */
+const css = document.createElement('style');
+css.textContent = `.ls-karte{position:fixed;right:18px;bottom:18px;z-index:60;width:min(330px,calc(100vw - 36px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.45);color:var(--ink);font-size:14px;line-height:1.45}
+.ls-karte b{display:block;font-size:15px;margin-bottom:3px}.ls-karte p{margin:0 0 8px;color:var(--soft)}
+.ls-karte form{display:flex;gap:8px}.ls-karte input{flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit}
+.ls-karte button,.ls-user button{border:1px solid var(--line);background:var(--surf2);color:var(--ink);border-radius:9px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.ls-karte .go{background:var(--mod,#d29a92);border-color:transparent;color:#1b1414;font-weight:600}
+.ls-karte .x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--mute);font-size:18px;padding:2px 6px}
+.ls-pill{position:fixed;right:18px;bottom:18px;z-index:60;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.ls-pill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mod,#d29a92);margin-right:8px;vertical-align:1px}
+.ls-user{position:fixed;left:14px;bottom:14px;z-index:60;display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 6px 5px 12px;font-size:13px;color:var(--soft);box-shadow:0 8px 22px rgba(0,0,0,.35);max-width:calc(100vw - 28px)}
+.ls-user span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ls-user i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--s3,#3fd3e8)}
+.ls-user[data-s=laeuft] i{background:var(--s2,#f7bb45)}.ls-user[data-s=fehler] i{background:var(--s1,#e06a8a)}.ls-user button{padding:4px 10px;border-radius:99px;font-size:12.5px}
+@media print{.ls-karte,.ls-pill,.ls-user{display:none!important}}.ls-karte[hidden],.ls-pill[hidden],.ls-user[hidden]{display:none!important}`;
+document.head.appendChild(css);
+const el = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; document.body.appendChild(e); return e; };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const karte = el('div', 'ls-karte', `<button class="x" title="Verkleinern" aria-label="Verkleinern">×</button><b>Lernstand speichern</b>
+  <p>Melde dich mit deiner E-Mail an, dann hast du auf Handy, Laptop und PC denselben Stand. Kein Passwort nötig.</p>
+  <form><input type="email" placeholder="deine@email.ch" autocomplete="email" required><button class="go">Anmelden</button></form>`);
+const pill = el('button', 'ls-pill', 'Lernstand speichern'); pill.type = 'button';
+const user = el('div', 'ls-user', '<i></i><span></span><button type="button">Logout</button>');
+
+function zeige(s) {
+  const zu = ls.getItem(ZU) === '1';
+  karte.hidden = !!mail || zu; pill.hidden = !!mail || !zu; user.hidden = !mail;
+  if (mail) { user.querySelector('span').textContent = mail; user.dataset.s = s || 'ok';
+    user.title = s === 'fehler' ? 'Abgleich hat nicht geklappt (offline?)' : s === 'laeuft' ? 'Wird abgeglichen …' : 'Lernstand ist gespeichert'; }
+}
+karte.querySelector('.x').onclick = () => { raw.call(ls, ZU, '1'); zeige(); };
+pill.onclick = () => { rawDel.call(ls, ZU); zeige(); karte.querySelector('input').focus(); };
+karte.querySelector('form').onsubmit = e => {
+  e.preventDefault(); const v = karte.querySelector('input').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return;
+  mail = v; raw.call(ls, MAIL, v); setMeta({}); zeige('laeuft'); abgleich();   // neues Konto auf diesem Gerät: Stände vereinen
+};
+user.querySelector('button').onclick = () => { if (!confirm('Abmelden? Dein Lernstand bleibt gespeichert und auch auf diesem Gerät erhalten.')) return;
+  mail = ''; rawDel.call(ls, MAIL); zeige(); };
+
+zeige(mail ? 'laeuft' : '');
+if (mail) abgleich();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && mail) abgleich(); });
 })();
 </script>
 </body></html>
