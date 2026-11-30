@@ -329,8 +329,7 @@ def build_trainer(mod):
 def build_board(mods):
     side = '<div class="wk">Module</div><h3>Deine Lernskripte</h3><ul class="mods">' + "".join(
         f'<li><a href="#{m["id"]}"><i style="background:{m.get("farbe")}">{esc(m.get("kurz", m["id"][:2]).upper())}</i><span>{esc(m.get("name", m["id"]))}</span></a></li>' for m in mods)
-    side += ('</ul><div class="io"><button class="btn" id="export">Status exportieren</button>'
-             '<label class="btn">Status importieren<input type="file" id="import" accept=".json" hidden></label>'
+    side += ('</ul><div class="io">'
              '<small>Ohne Anmeldung liegt dein Status nur in diesem Browser. Melde dich unten rechts mit deiner E-Mail an, dann ist er auf allen Geräten gleich.</small></div>')
     main = ""
     for m in mods:

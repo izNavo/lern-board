@@ -37,28 +37,6 @@ document.querySelectorAll('.stat[data-id]').forEach(el => {
 paint();
 addEventListener('storage', e => { if (e.key === KEY) { try { st = JSON.parse(e.newValue || '{}'); } catch (x) {} paint(); } });
 
-/* Export / Import */
-const ex = document.getElementById('export');
-if (ex) ex.onclick = () => {
-  const all = Object.assign({}, st);
-  try { const k = JSON.parse(localStorage.getItem('lernboard-karten-v1') || '{}'); if (k && Object.keys(k).length) all.__karten = k; } catch (e) {}
-  const blob = new Blob([JSON.stringify(all, null, 1)], {type: 'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'lernboard-status.json'; a.click();
-};
-const im = document.getElementById('import');
-if (im) im.onchange = async () => {
-  try {
-    const d = JSON.parse(await im.files[0].text());
-    if (d.__karten) {   // Lernkarten-Stand (Trainer) mit übernehmen
-      let k = {}; try { k = JSON.parse(localStorage.getItem('lernboard-karten-v1') || '{}') || {}; } catch (e) {}
-      try { localStorage.setItem('lernboard-karten-v1', JSON.stringify(Object.assign(k, d.__karten))); } catch (e) {}
-      delete d.__karten;
-    }
-    Object.assign(st, d); save(); paint(); karten(); alert('Status importiert.');
-  }
-  catch (e) { alert('Diese Datei konnte nicht gelesen werden.'); }
-};
 
 /* Lernkarten auf dem Board: fällige und neue Karten pro Modul */
 function karten() {

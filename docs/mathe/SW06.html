@@ -148,7 +148,7 @@ details summary::before{content:"+ ";font-weight:600}details[open] summary::befo
 .trow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
 .trow a{text-decoration:none;font-size:15px;line-height:1.35}.trow a:hover{color:#fff;text-decoration:underline}
 .io{display:grid;gap:8px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
-.io .btn{text-align:center}.io small{color:var(--mute);font-size:12.5px;line-height:1.45}
+html.ls-an .io{display:none}.io small{color:var(--mute);font-size:12.5px;line-height:1.45}
 @media(max-width:1180px){.topic{grid-template-columns:minmax(0,1fr)}.topic>*,.topic>.lab{grid-column:1}.topic>.lab{border:0;padding:0;margin-top:30px;margin-bottom:-22px}}
 @media(max-width:860px){.panel{grid-template-columns:minmax(0,1fr)}.side{display:none}.mob{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.mob a{font-size:14px;text-decoration:none;background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:5px 12px}.brand span,.modname{display:none}.top{padding:0 14px;gap:10px}.board .side{display:block;position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}}
 @media(max-width:860px){.top{flex-wrap:wrap;height:auto;min-height:62px;padding:8px 14px 6px;row-gap:6px}.top .brand{margin-right:auto}.top .weeks{order:9;flex:1 0 100%;margin:0 -14px;padding:0 14px 2px;scroll-padding-inline:14px}html:has(.top .weeks){--top:100px}}
@@ -456,28 +456,6 @@ document.querySelectorAll('.stat[data-id]').forEach(el => {
 paint();
 addEventListener('storage', e => { if (e.key === KEY) { try { st = JSON.parse(e.newValue || '{}'); } catch (x) {} paint(); } });
 
-/* Export / Import */
-const ex = document.getElementById('export');
-if (ex) ex.onclick = () => {
-  const all = Object.assign({}, st);
-  try { const k = JSON.parse(localStorage.getItem('lernboard-karten-v1') || '{}'); if (k && Object.keys(k).length) all.__karten = k; } catch (e) {}
-  const blob = new Blob([JSON.stringify(all, null, 1)], {type: 'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = 'lernboard-status.json'; a.click();
-};
-const im = document.getElementById('import');
-if (im) im.onchange = async () => {
-  try {
-    const d = JSON.parse(await im.files[0].text());
-    if (d.__karten) {   // Lernkarten-Stand (Trainer) mit übernehmen
-      let k = {}; try { k = JSON.parse(localStorage.getItem('lernboard-karten-v1') || '{}') || {}; } catch (e) {}
-      try { localStorage.setItem('lernboard-karten-v1', JSON.stringify(Object.assign(k, d.__karten))); } catch (e) {}
-      delete d.__karten;
-    }
-    Object.assign(st, d); save(); paint(); karten(); alert('Status importiert.');
-  }
-  catch (e) { alert('Diese Datei konnte nicht gelesen werden.'); }
-};
 
 /* Lernkarten auf dem Board: fällige und neue Karten pro Modul */
 function karten() {

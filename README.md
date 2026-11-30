@@ -8,7 +8,7 @@ Interaktive Lernskripte für das Studium, mit Lernstatus pro Thema.
 
 Der Status wird nur in deinem Browser gespeichert (localStorage), nicht in den Dateien. Wenn du eine neue Version herunterlädst oder per `git pull` aktualisierst, bleiben deine Markierungen bestehen. Jedes Thema hat eine feste ID (`modul/woche/thema`).
 
-Sicherung oder Laptop-Wechsel: auf dem Board **Status exportieren** und auf dem anderen Gerät **Status importieren**.
+Gleicher Stand auf mehreren Geräten: unten rechts mit der E-Mail anmelden (**Lernstand speichern**, ohne Passwort). Der Stand liegt dann zusätzlich in Supabase (`quelle/sync.js`).
 
 Hinweis: Der Status gilt pro Browser und Adresse. Öffnest du das Board einmal lokal und einmal über GitHub Pages, sind das zwei getrennte Speicher. Mit Export/Import überträgst du ihn.
 
@@ -48,7 +48,7 @@ Jeder Block endet mit `:::`.
 
 ## Lernkarten-Trainer
 
-Hat ein Modul `::: karten`-Blöcke, baut `build.py` zusätzlich `docs/<modul>/lernkarten.html`: Wochen auswählen, neue Karten lernen (zweimal „Gut“, dann in die Wiederholung), danach Wiederholung in Fächern mit 1, 3, 7, 14, 30 und 60 Tagen Abstand, gedeckelt auf den Tag vor der Prüfung. „Frei üben“ und „Nur schwierige“ ändern den Plan nicht. Liegt neben einer Woche eine `SWxx.kurz.md` (Abschnitte mit `##`, Tabellen und Boxen wie `merke`/`falle`, oben optional `kern:`), erscheint sie auf derselben Seite oben als „Theorie kompakt“. Der Kartenstand liegt im Browser (`lernboard-karten-v1`) und wird mit „Status exportieren“ mitgesichert. Die Karten-ID hängt am Fragetext: Wird eine Frage umformuliert, gilt sie als neue Karte.
+Hat ein Modul `::: karten`-Blöcke, baut `build.py` zusätzlich `docs/<modul>/lernkarten.html`: Wochen auswählen, neue Karten lernen (zweimal „Gut“, dann in die Wiederholung), danach Wiederholung in Fächern mit 1, 3, 7, 14, 30 und 60 Tagen Abstand, gedeckelt auf den Tag vor der Prüfung. „Frei üben“ und „Nur schwierige“ ändern den Plan nicht. Liegt neben einer Woche eine `SWxx.kurz.md` (Abschnitte mit `##`, Tabellen und Boxen wie `merke`/`falle`, oben optional `kern:`), erscheint sie auf derselben Seite oben als „Theorie kompakt“. Der Kartenstand liegt im Browser (`lernboard-karten-v1`) und wird nach der Anmeldung mit den anderen Geräten abgeglichen. Die Karten-ID hängt am Fragetext: Wird eine Frage umformuliert, gilt sie als neue Karte.
 
 ## GitHub Pages
 
