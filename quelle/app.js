@@ -151,3 +151,61 @@ if (fb) {
   });
 }
 }
+
+/* Lerngerüst-Checkliste: Häkchen pro Kompetenzfrage, gespeichert (und synchronisiert) als lernboard-check-v1 */
+{
+const K = 'lernboard-check-v1'; let ck = {};
+const lade = () => { try { ck = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { ck = {}; } };
+const malen = () => {
+  document.querySelectorAll('[data-lg]').forEach(i => { i.checked = !!ck[i.dataset.lg]; });
+  document.querySelectorAll('.lg').forEach(d => { const a = [...d.querySelectorAll('[data-lg]')], n = a.filter(i => i.checked).length;
+    d.querySelector('[data-lgn]').textContent = `${n} von ${a.length} sitzen`; d.classList.toggle('fertig', a.length > 0 && n === a.length); });
+};
+if (document.querySelector('[data-lg]')) {
+  lade(); malen();
+  document.addEventListener('change', e => { const i = e.target.closest && e.target.closest('[data-lg]'); if (!i) return;
+    lade(); if (i.checked) ck[i.dataset.lg] = 1; else delete ck[i.dataset.lg];
+    try { localStorage.setItem(K, JSON.stringify(ck)); } catch (x) {} malen(); });
+  addEventListener('storage', e => { if (e.key === K) { lade(); malen(); } });
+}
+}
+
+/* Prüfungstraining: Single/Multiple Choice, Zahl, Lückentext, Zuordnung. Gelöste Fragen: lernboard-quiz-v1 */
+{
+const K = 'lernboard-quiz-v1'; let qs = {};
+const lade = () => { try { qs = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { qs = {}; } };
+const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+const zahl = t => parseFloat(String(t).replace(/[\s’'´]/g, '').replace('−', '-').replace(',', '.'));
+const zaehlen = () => document.querySelectorAll('.quiz').forEach(z => { const a = [...z.querySelectorAll('.q')], n = a.filter(q => qs[q.dataset.q]).length;
+  a.forEach(q => q.classList.toggle('geloest', !!qs[q.dataset.q])); z.querySelector('[data-quizn]').textContent = `${n} von ${a.length} gelöst`; });
+function pruefe(q, zeigen) {
+  const t = q.dataset.typ; let ok = true;
+  if (t === 'sc' || t === 'mc') q.querySelectorAll('.qo').forEach(o => {
+    const inp = o.querySelector('input'), soll = o.dataset.ok === '1'; if (zeigen) inp.checked = soll; const ist = inp.checked;
+    if (soll !== ist) ok = false;
+    o.classList.toggle('richtig', soll && ist); o.classList.toggle('falsch', !soll && ist); o.classList.toggle('fehlt', false); });
+  if (t === 'zahl') { const i = q.querySelector('.qin'); if (zeigen) i.value = i.dataset.loes;
+    const v = zahl(i.value), l = zahl(i.dataset.loes), tol = Math.abs(zahl(i.dataset.tol)) || 0;
+    ok = !isNaN(v) && Math.abs(v - l) <= tol + 1e-9; i.classList.toggle('richtig', ok); i.classList.toggle('falsch', !ok); }
+  if (t === 'luecke') q.querySelectorAll('.qgap').forEach(i => { const alt = JSON.parse(i.dataset.alt); if (zeigen) i.value = alt[0];
+    const g = alt.some(a => norm(a) === norm(i.value) || (!isNaN(zahl(a)) && /^[-−\d\s.,’']+$/.test(i.value.trim()) && Math.abs(zahl(a) - zahl(i.value)) < 1e-9));
+    if (!g) ok = false; i.classList.toggle('richtig', g); i.classList.toggle('falsch', !g); });
+  if (t === 'zuordnung') q.querySelectorAll('.qsel').forEach(s => { if (zeigen) s.value = s.dataset.loes;
+    const g = s.value === s.dataset.loes; if (!g) ok = false; s.classList.toggle('richtig', g); s.classList.toggle('falsch', !g); });
+  const r = q.querySelector('.qres');
+  r.textContent = zeigen ? 'Das ist die Lösung.' : ok ? 'Richtig!' : 'Noch nicht ganz. Versuch es nochmal oder lass dir die Lösung zeigen.';
+  r.className = 'qres ' + (zeigen ? '' : ok ? 'ok' : 'nok');
+  if (ok || zeigen) q.querySelector('.qe').hidden = false;
+  if (ok && !zeigen) { lade(); qs[q.dataset.q] = 1; try { localStorage.setItem(K, JSON.stringify(qs)); } catch (x) {} }
+  zaehlen();
+}
+if (document.querySelector('.quiz')) {
+  lade(); zaehlen();
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.qcheck, .qlos'); if (!b) return;
+    pruefe(b.closest('.q'), b.classList.contains('qlos'));
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('qin')) { e.preventDefault(); pruefe(e.target.closest('.q'), false); } });
+  addEventListener('storage', e => { if (e.key === K) { lade(); zaehlen(); } });
+}
+}

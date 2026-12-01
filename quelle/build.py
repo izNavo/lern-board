@@ -101,7 +101,85 @@ def render_math():
 LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke", "falle": "Prüfungsfalle",
          "ki": "KI richtig anweisen", "erklaer": "In 30 Sekunden erklärt", "formel": "Formeln", "warum": "Was passiert hier?",
          "python": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
-         "begriffe": "Fachbegriffe", "video": "Video (optional)", "karten": "Lernkarten"}
+         "begriffe": "Fachbegriffe", "video": "Video (optional)", "karten": "Lernkarten",
+         "lerngeruest": "Lerngerüst der Prüfung", "quiz": "Prüfungstraining"}
+CUR = ""    # "modul/woche" der Seite, die gerade gebaut wird (IDs für Checkliste und Quiz)
+
+def code_html(code):
+    return f'<pre class="hl qcode">{highlight(code.strip(), PythonLexer(), HtmlFormatter(nowrap=True)).rstrip()}</pre>'
+
+def lerngeruest(title, body):
+    """Kompetenzfragen aus dem Lerngerüst: '(a) Frage :: #anker' pro Zeile. Häkchen speichert app.js (lernboard-check-v1)."""
+    rows = []
+    for l in body.strip().split("\n"):
+        if not l.strip(): continue
+        q, _, ref = l.partition("::")
+        m = re.match(r"\s*\((\w+)\)\s*(.*)", q)
+        key, txt = (m.group(1), m.group(2)) if m else (str(len(rows) + 1), q.strip())
+        ref = ref.strip()
+        link = f'<a class="lg-go" href="{esc(ref)}">ansehen</a>' if ref else ""
+        rows.append(f'<li><label><input type="checkbox" data-lg="{CUR}/{key}"><span><b>({key})</b> {inl(txt)}</span></label>{link}</li>')
+    return (f'<details class="lg" open><summary><span class="lg-t">{esc(title)}</span><span class="lg-n" data-lgn></span></summary>'
+            f'<p class="lg-i">Diese Fragen stehen so im offiziellen Lerngerüst. Hake ab, was du ohne Unterlagen erklären kannst.</p><ol>{"".join(rows)}</ol></details>')
+
+def quiz(title, body):
+    """Prüfungstraining. Fragen beginnen mit '? typ | Frage'. Typen: sc, mc, zahl (| Lösung | Toleranz), luecke ([[Antwort|Alternative]]), zuordnung (= links :: rechts).
+    Optionen: '+ richtig' / '- falsch'. Erklärung: '> Text'. Code: Zeilen zwischen ``` werden als Python angezeigt."""
+    qs, cur, incode = [], None, False
+    for l in body.strip().split("\n"):
+        if l.startswith("? "):
+            head = [x.strip() for x in l[2:].split("|")]
+            fr = "|".join(l[2:].split("|")[1:]).strip() if head[0] == "luecke" else (head[1] if len(head) > 1 else "")
+            cur = {"typ": head[0], "frage": [fr], "args": head[2:], "opt": [], "paare": [], "erkl": []}
+            qs.append(cur); continue
+        if cur is None: continue
+        if l.strip() == "```":
+            incode = not incode; cur["frage"].append("@@CODE@@" if incode else "@@/CODE@@"); continue
+        if incode: cur["frage"].append(l); continue
+        if l[:2] in ("+ ", "- "): cur["opt"].append((l[0] == "+", l[2:].strip()))
+        elif l.startswith("= "): a, _, b = l[2:].partition("::"); cur["paare"].append((a.strip(), b.strip()))
+        elif l.startswith("> "): cur["erkl"].append(l[2:])
+        elif l.strip(): cur["frage"].append(l)
+    out = []
+    for i, q in enumerate(qs):
+        # Fragetext mit Code-Blöcken
+        parts, txt, code, inc = [], [], [], False
+        for l in q["frage"]:
+            if l == "@@CODE@@":
+                if txt: parts.append(mdb("\n".join(txt))); txt = []
+                inc = True; continue
+            if l == "@@/CODE@@":
+                parts.append(code_html("\n".join(code))); code = []; inc = False; continue
+            (code if inc else txt).append(l)
+        if txt: parts.append(mdb("\n".join(txt)))
+        frage = "".join(parts)
+        t = q["typ"]; qid = f"{CUR}/{slug(title)}-{i + 1}"
+        lab = {"sc": "Single Choice", "mc": "Multiple Choice · alle richtigen wählen", "zahl": "Zahl eintragen", "luecke": "Lückentext", "zuordnung": "Zuordnen"}.get(t, t)
+        if t in ("sc", "mc"):
+            typ = "radio" if t == "sc" else "checkbox"
+            ans = "".join(f'<label class="qo" data-ok="{int(ok)}"><input type="{typ}" name="q{hashlib.md5(qid.encode()).hexdigest()[:8]}"><span>{inl(o)}</span></label>' for ok, o in q["opt"])
+        elif t == "zahl":
+            loes, tol = q["args"][0], (q["args"][1] if len(q["args"]) > 1 else "0")
+            einheit = q["args"][2] if len(q["args"]) > 2 else ""
+            ans = f'<div class="qz"><input class="qin" inputmode="decimal" autocomplete="off" data-loes="{esc(loes)}" data-tol="{esc(tol)}" placeholder="Zahl"><span>{esc(einheit)}</span></div>'
+        elif t == "luecke":
+            def gap(m):
+                alts = [a.strip() for a in m.group(1).split("|")]
+                w = max(len(a) for a in alts)
+                return f'<input class="qin qgap" autocomplete="off" size="{max(4, w + 1)}" data-alt="{esc(json.dumps(alts, ensure_ascii=False))}">'
+            frage = re.sub(r"\[\[(.+?)\]\]", gap, frage); ans = ""
+        elif t == "zuordnung":
+            rechts = sorted({b for _, b in q["paare"]}, key=lambda x: x.lower())
+            opts = '<option value="">wählen …</option>' + "".join(f'<option value="{esc(b)}">{esc(re.sub(r"<[^>]+>", "", inl(b)))}</option>' for b in rechts)
+            ans = '<div class="qmap">' + "".join(f'<div class="qrow"><span>{inl(a)}</span><select class="qsel" data-loes="{esc(b)}">{opts}</select></div>' for a, b in q["paare"]) + "</div>"
+        else:
+            raise ValueError(f"quiz: unbekannter Typ {t}")
+        erkl = mdb("\n".join(q["erkl"])) if q["erkl"] else ""
+        out.append(f'<div class="q" data-q="{qid}" data-typ="{t}"><div class="qh"><b>{i + 1}</b><small>{lab}</small></div><div class="qf">{frage}</div>{ans}'
+                   f'<div class="qa"><button type="button" class="btn qcheck">Prüfen</button><button type="button" class="qlos">Lösung zeigen</button><span class="qres"></span></div>'
+                   f'<div class="qe" hidden>{erkl}</div></div>')
+    return (f'<div class="quiz"><div class="quizh"><span>{esc(title)}</span><span class="quizn" data-quizn></span></div>{"".join(out)}</div>')
+
 md = lambda t: markdown.markdown(t.strip(), extensions=["tables", "sane_lists"])
 mdb = lambda t: markdown.markdown(t.strip(), extensions=["tables", "sane_lists", "nl2br"])
 SENT = re.compile(r"(?<! z\.)(?<! d\.)(?<! h\.)(?<=[a-zäöüß0-9)%“\]*]\.) (?=[A-ZÄÖÜ*„])")
@@ -167,6 +245,8 @@ def block(kind, title, body):
         return ('<div class="karten">' + "".join(f'<details class="karte"><summary>{q}</summary><div class="ka">{a}</div></details>' for _, q, a in rows)
                 + '</div><p class="khint">Zuerst selbst beantworten, dann Karte aufklappen. '
                   '<a href="lernkarten.html">Im Lernmodus üben</a>: neue Karten lernen und in wachsenden Abständen wiederholen.</p>')
+    if kind == "lerngeruest": return lerngeruest(title or "Kann ich das?", body)
+    if kind == "quiz": return quiz(title or "Prüfungstraining", body)
     if kind == "begriffe":
         rows = [l.split("::", 1) for l in body.strip().split("\n") if "::" in l]
         return '<dl class="begriffe">' + "".join(f"<dt>{inl(a)}</dt><dd>{inl(b)}</dd>" for a, b in rows) + "</dl>"
@@ -206,8 +286,9 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     return tpl
 
 def build_week(mod, wk, pdf):
-    global MATH, NS, ACC, FIG, KARTEN
+    global MATH, NS, ACC, FIG, KARTEN, CUR
     MATH, NS, ACC, KARTEN = [], {"plt": plt}, mod.get("farbe"), []
+    CUR = f"{mod['id']}/{wk['id']}"
     FIG = dict(kv.split("=", 1) for kv in mod.get("grafik", "").split())
     meta, _, body = wk["file"].read_text(encoding="utf-8").partition("\n---\n")
     meta = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.splitlines() if ":" in l)}
@@ -427,6 +508,7 @@ def build_board(mods):
                 f'<div><small>bis zur Prüfung</small><strong>{esc(m.get("pruefung_text", ""))}</strong></div></div>' if m.get("pruefung") else "")
         main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
+                 + (f'<p class="pinfo">{inl(m["pruefung_info"])}</p>' if m.get("pruefung_info") else "") +
                  f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div>{ktrain(m)}{fb_board(m)}</section>'
                  f'<div class="wgrid">{cards}</div></section>')
     # Board: Thema des gewählten Moduls (app.js setzt body[data-mod])
