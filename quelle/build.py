@@ -177,8 +177,9 @@ def quiz(title, body):
         else:
             raise ValueError(f"quiz: unbekannter Typ {t}")
         erkl = mdb("\n".join(q["erkl"])) if q["erkl"] else ""
+        erkb = '<button type="button" class="qerk">Erklärung</button>' if erkl else ""
         out.append(f'<div class="q" data-q="{qid}" data-typ="{t}"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{tagh}</div><div class="qf">{frage}</div>{ans}'
-                   f'<div class="qa"><button type="button" class="btn qcheck">Prüfen</button><button type="button" class="qlos">Lösung zeigen</button><span class="qres"></span></div>'
+                   f'<div class="qa"><button type="button" class="btn qcheck">Prüfen</button>{erkb}<button type="button" class="qlos">Lösung zeigen</button><span class="qres"></span></div>'
                    f'<div class="qe" hidden>{erkl}</div></div>')
     return (f'<div class="quiz"><div class="quizh"><span>{esc(title)}</span><span class="quizn" data-quizn></span></div>{"".join(out)}</div>')
 

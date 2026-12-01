@@ -388,6 +388,7 @@ html.fb-offen{overflow:hidden}
 .topic.pp-an .pp-uhr{font-size:24px}
 @media print{.topic.pp-vor .pp ~ *{display:revert}}
 @media (max-width:600px){.topic.pp-an .pp-zeit small{display:none}.topic.pp-an .pp{padding:6px 12px}}
+.qerk{border:1px solid var(--line);background:var(--surf);color:var(--soft);font:inherit;font-size:14px;font-weight:600;border-radius:20px;padding:6px 14px;cursor:pointer}.qerk:hover{border-color:var(--mod);color:var(--ink)}
 </style>
 <style>:root{--mod:#e59ad6;--mod2:#c4a8f0}</style>
 </head>
@@ -846,20 +847,56 @@ if (document.querySelector('[data-lg]')) {
 }
 }
 
-/* Prüfungstraining: Single/Multiple Choice, Zahl, Lückentext, Zuordnung. Gelöste Fragen: lernboard-quiz-v1 */
+/* Prüfungstraining: Single/Multiple Choice, Zahl, Lückentext, Zuordnung.
+   Antworten pro Frage: lernboard-antwort-v1 = {frage-id: {a: Antwort, ok: 0/1, l: 1 wenn Lösung gezeigt}} (synchronisiert, wenn angemeldet).
+   Daraus wird der Status des Themas automatisch gesetzt: begonnen = Noch nicht, ab 75 % richtig = Teilweise, alles richtig = Sitzt. */
 {
-const K = 'lernboard-quiz-v1'; let qs = {};
-const lade = () => { try { qs = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { qs = {}; } };
+const K = 'lernboard-antwort-v1', ALT = 'lernboard-quiz-v1', SK = 'lernboard-status-v1'; let an = {};
+const jl = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+const lade = () => { an = jl(K); };
+const sichern = () => { try { localStorage.setItem(K, JSON.stringify(an)); } catch (x) {} };
 const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
 const zahl = t => parseFloat(String(t).replace(/[\s’'´]/g, '').replace('−', '-').replace(',', '.'));
-const zaehlen = () => document.querySelectorAll('.quiz').forEach(z => { const a = [...z.querySelectorAll('.q')], n = a.filter(q => qs[q.dataset.q]).length;
-  a.forEach(q => q.classList.toggle('geloest', !!qs[q.dataset.q])); z.querySelector('[data-quizn]').textContent = `${n} von ${a.length} gelöst`; });
-function pruefe(q, zeigen) {
+const exam = q => { const s = q.closest('.topic'); return !!(s && s.classList.contains('pp-an')); };
+
+/* Antwort lesen und wieder einsetzen */
+function lies(q) {
+  const t = q.dataset.typ;
+  if (t === 'sc' || t === 'mc') return [...q.querySelectorAll('.qo input')].map((i, n) => i.checked ? n : -1).filter(n => n >= 0);
+  if (t === 'zahl') return q.querySelector('.qin').value;
+  if (t === 'luecke') return [...q.querySelectorAll('.qgap')].map(i => i.value);
+  if (t === 'zuordnung') return [...q.querySelectorAll('.qsel')].map(s => s.value);
+}
+function setze(q, a) {
+  const t = q.dataset.typ; if (a == null) return;
+  if (t === 'sc' || t === 'mc') q.querySelectorAll('.qo input').forEach((i, n) => i.checked = a.includes(n));
+  if (t === 'zahl') q.querySelector('.qin').value = a;
+  if (t === 'luecke') q.querySelectorAll('.qgap').forEach((i, n) => i.value = a[n] || '');
+  if (t === 'zuordnung') q.querySelectorAll('.qsel').forEach((s, n) => s.value = a[n] || '');
+}
+const leer = a => a == null || (Array.isArray(a) ? !a.some(x => x !== '' && x != null) : String(a).trim() === '');
+
+/* Status des Themas aus den Antworten ableiten */
+function status(sec) {
+  const stat = sec && sec.querySelector('.stat[data-id]'); if (!stat) return;
+  const qq = [...sec.querySelectorAll('.q')]; if (!qq.length) return;
+  const e = qq.map(q => an[q.dataset.q]).filter(Boolean); if (!e.some(x => 'ok' in x)) return;
+  const r = e.filter(x => x.ok === 1).length / qq.length, v = r === 1 ? 3 : r >= 0.75 ? 2 : 1;
+  const st = jl(SK); if (st[stat.dataset.id] === v) return;
+  st[stat.dataset.id] = v; const neu = JSON.stringify(st);
+  try { localStorage.setItem(SK, neu); } catch (x) {}
+  dispatchEvent(new StorageEvent('storage', { key: SK, newValue: neu }));
+}
+const zaehlen = () => document.querySelectorAll('.quiz').forEach(z => { const a = [...z.querySelectorAll('.q')], n = a.filter(q => (an[q.dataset.q] || {}).ok === 1).length;
+  a.forEach(q => q.classList.toggle('geloest', (an[q.dataset.q] || {}).ok === 1)); z.querySelector('[data-quizn]').textContent = `${n} von ${a.length} richtig`; });
+
+/* Prüfen. zeigen = Lösung einsetzen, still = nur markieren (beim Laden), nichts speichern */
+function pruefe(q, zeigen, still) {
   const t = q.dataset.typ; let ok = true;
   if (t === 'sc' || t === 'mc') q.querySelectorAll('.qo').forEach(o => {
     const inp = o.querySelector('input'), soll = o.dataset.ok === '1'; if (zeigen) inp.checked = soll; const ist = inp.checked;
     if (soll !== ist) ok = false;
-    o.classList.toggle('richtig', soll && ist); o.classList.toggle('falsch', !soll && ist); o.classList.toggle('fehlt', false); });
+    o.classList.toggle('richtig', soll && ist); o.classList.toggle('falsch', !soll && ist); });
   if (t === 'zahl') { const i = q.querySelector('.qin'); if (zeigen) i.value = i.dataset.loes;
     const v = zahl(i.value), l = zahl(i.dataset.loes), tol = Math.abs(zahl(i.dataset.tol)) || 0;
     ok = !isNaN(v) && Math.abs(v - l) <= tol + 1e-9; i.classList.toggle('richtig', ok); i.classList.toggle('falsch', !ok); }
@@ -868,28 +905,52 @@ function pruefe(q, zeigen) {
     if (!g) ok = false; i.classList.toggle('richtig', g); i.classList.toggle('falsch', !g); });
   if (t === 'zuordnung') q.querySelectorAll('.qsel').forEach(s => { if (zeigen) s.value = s.dataset.loes;
     const g = s.value === s.dataset.loes; if (!g) ok = false; s.classList.toggle('richtig', g); s.classList.toggle('falsch', !g); });
+  const e = an[q.dataset.q] || {}, gez = zeigen || e.l === 1;
   const r = q.querySelector('.qres');
-  r.textContent = zeigen ? 'Das ist die Lösung.' : ok ? 'Richtig!' : 'Noch nicht ganz. Versuch es nochmal oder lass dir die Lösung zeigen.';
-  r.className = 'qres ' + (zeigen ? '' : ok ? 'ok' : 'nok');
-  if (ok || zeigen) q.querySelector('.qe').hidden = false;
-  if (ok && !zeigen) { lade(); qs[q.dataset.q] = 1; try { localStorage.setItem(K, JSON.stringify(qs)); } catch (x) {} }
-  zaehlen(); return ok;
+  r.textContent = zeigen ? 'Das ist die Lösung. Die Frage zählt erst, wenn du sie später selbst richtig löst.'
+    : gez && ok ? 'Stimmt, aber mit Lösung. Ändere die Antwort und löse sie später nochmals selbst.'
+    : ok ? 'Richtig!' : 'Noch nicht ganz. Versuch es nochmal, schau dir die Erklärung an oder lass dir die Lösung zeigen.';
+  r.className = 'qres ' + (zeigen || gez ? '' : ok ? 'ok' : 'nok');
+  if (zeigen && !still) q.querySelector('.qe').hidden = false;
+  if (!still) {
+    lade(); an[q.dataset.q] = { a: lies(q), ok: ok && !gez ? 1 : 0, ...(gez ? { l: 1 } : {}) }; sichern();
+    status(q.closest('.topic'));
+  }
+  zaehlen(); return ok && !gez;
 }
-/* Probeprüfung: ::: probe startet eine Uhr; Abgeben prüft alle Aufgaben des Themas, jede Aufgabe zählt gleich viel. Stand nur lokal (probe-…) */
+/* Erklärung ein- und ausblenden */
+function erklaer(q) { const e = q.querySelector('.qe'), b = q.querySelector('.qerk'); e.hidden = !e.hidden; b.textContent = e.hidden ? 'Erklärung' : 'Erklärung ausblenden'; }
+
+/* Gespeicherte Antworten beim Laden einsetzen (alte gelöst-Liste übernehmen) */
+function einsetzen() {
+  lade();
+  const alt = jl(ALT); let neu = false;
+  Object.keys(alt).forEach(id => { if (!an[id]) { an[id] = { ok: 1 }; neu = true; } });
+  if (neu) sichern();
+  document.querySelectorAll('.q').forEach(q => { const e = an[q.dataset.q]; if (!e) return;
+    if ('a' in e) setze(q, e.a);
+    if ('ok' in e && !exam(q) && 'a' in e && !leer(e.a)) pruefe(q, false, true); });
+  zaehlen();
+}
+
+/* Probeprüfung: ::: probe startet eine Uhr; Abgeben prüft alle Aufgaben des Themas, jede Aufgabe zählt gleich viel.
+   Stand unter lernboard-probe-…, damit er mit der Anmeldung synchronisiert wird. */
 document.querySelectorAll('[data-pp]').forEach(pp => {
-  const sec = pp.closest('.topic'), id = 'probe-' + location.pathname.split('/').pop() + '-' + (sec.querySelector('h2') || {}).id;
+  const sec = pp.closest('.topic'), id = 'lernboard-probe-' + location.pathname.split('/').pop().replace('.html', '') + '-' + (sec.querySelector('h2') || {}).id;
   const uhr = pp.querySelector('.pp-uhr'), st = pp.querySelector('.pp-start'), ab = pp.querySelector('.pp-ab'), neu = pp.querySelector('.pp-neu'), erg = pp.querySelector('.pp-erg');
   const dauer = (+pp.dataset.min || 90) * 60000; let tick = null;
   const oben = () => { const h = document.querySelector('header.top'); pp.style.top = ((h && getComputedStyle(h).position !== 'static' ? h.offsetHeight : 0) + 6) + 'px'; };
   oben(); addEventListener('resize', oben);
-  const get = () => { try { return JSON.parse(localStorage.getItem(id) || '{}') || {}; } catch (e) { return {}; } };
+  const get = () => jl(id);
   const set = v => { try { localStorage.setItem(id, JSON.stringify(v)); } catch (e) {} };
   const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  const leeren = () => sec.querySelectorAll('.q').forEach(q => {
+  const leeren = () => { lade(); sec.querySelectorAll('.q').forEach(q => {
+    delete an[q.dataset.q];
     q.querySelectorAll('input').forEach(i => { if (i.type === 'radio' || i.type === 'checkbox') i.checked = false; else i.value = ''; });
     q.querySelectorAll('select').forEach(x => x.value = '');
     q.querySelectorAll('.richtig,.falsch').forEach(x => x.classList.remove('richtig', 'falsch'));
-    const r = q.querySelector('.qres'); r.textContent = ''; r.className = 'qres'; q.querySelector('.qe').hidden = true; });
+    const r = q.querySelector('.qres'); r.textContent = ''; r.className = 'qres'; q.querySelector('.qe').hidden = true; const eb = q.querySelector('.qerk'); if (eb) eb.textContent = 'Erklärung'; });
+    sichern(); zaehlen(); };
   const zeige = () => {
     const v = get(), lauf = v.start && !v.ab;
     sec.classList.toggle('pp-vor', !v.start); sec.classList.toggle('pp-an', !!lauf);
@@ -902,6 +963,7 @@ document.querySelectorAll('[data-pp]').forEach(pp => {
   };
   function abgeben(auto) {
     const v = get(); if (!v.start || v.ab) return;
+    sec.classList.remove('pp-an');
     let pkt = 0, max = 0; const zeilen = [];
     sec.querySelectorAll('.quiz').forEach(z => { const a = [...z.querySelectorAll('.q')], n = a.filter(q => pruefe(q, false)).length;
       const p = a.length ? n / a.length : 0; pkt += p; max += 1;
@@ -910,21 +972,28 @@ document.querySelectorAll('[data-pp]').forEach(pp => {
     const zeit = Math.min(dauer, Date.now() - v.start);
     const html = `<div class="pp-note ${ok ? 'ok' : 'nok'}"><b>${proz} %</b><span>${(Math.round(pkt * 10) / 10).toString().replace('.', ',')} von ${max} Punkten · ${ok ? 'bestanden' : 'noch nicht bestanden'} (Grenze rund 55 %)</span></div>`
       + (auto ? '<p class="pp-hin">Die Zeit ist abgelaufen, die Prüfung wurde automatisch abgegeben.</p>' : '')
-      + `<p class="pp-hin">Gebraucht: ${fmt(zeit)} von ${fmt(dauer)}. Unten siehst du bei jeder Teilaufgabe, was richtig war. Mit „Lösung zeigen“ erscheint die Erklärung.</p><ol class="pp-liste">${zeilen.join('')}</ol>`;
+      + `<p class="pp-hin">Gebraucht: ${fmt(zeit)} von ${fmt(dauer)}. Unten siehst du bei jeder Teilaufgabe, was richtig war. Mit „Erklärung“ siehst du den Lösungsweg. Falsche Teilaufgaben kannst du direkt verbessern, der Status oben passt sich an.</p><ol class="pp-liste">${zeilen.join('')}</ol>`;
     set({ start: v.start, ab: true, html, zeit }); zeige(); pp.scrollIntoView({ block: 'start' });
   }
   st.addEventListener('click', () => { leeren(); set({ start: Date.now() }); zeige(); });
   ab.addEventListener('click', () => { if (confirm('Prüfung jetzt abgeben und auswerten?')) abgeben(false); });
   neu.addEventListener('click', () => { leeren(); set({}); zeige(); pp.scrollIntoView({ block: 'start' }); });
   zeige();
+  addEventListener('storage', e => { if (e.key === id) zeige(); });
 });
+
 if (document.querySelector('.quiz')) {
-  lade(); zaehlen();
+  einsetzen();
   document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('.qcheck, .qlos'); if (!b) return;
-    pruefe(b.closest('.q'), b.classList.contains('qlos'));
+    const b = e.target.closest && e.target.closest('.qcheck, .qlos, .qerk'); if (!b) return;
+    const q = b.closest('.q');
+    if (b.classList.contains('qerk')) erklaer(q); else pruefe(q, b.classList.contains('qlos'));
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('qin')) { e.preventDefault(); pruefe(e.target.closest('.q'), false); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('qin')) { e.preventDefault(); if (!exam(e.target.closest('.q'))) pruefe(e.target.closest('.q'), false); } });
+  /* Jede Eingabe sofort speichern (auch während der Probeprüfung). Wer die Antwort ändert, löst die Frage wieder selbst. */
+  const merk = e => { const q = e.target.closest && e.target.closest('.q'); if (!q) return;
+    lade(); const alt = an[q.dataset.q] || {}; an[q.dataset.q] = { ...alt, a: lies(q) }; delete an[q.dataset.q].l; sichern(); };
+  document.addEventListener('input', merk); document.addEventListener('change', merk);
   addEventListener('storage', e => { if (e.key === K) { lade(); zaehlen(); } });
 }
 }
