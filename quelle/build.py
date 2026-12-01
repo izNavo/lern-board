@@ -102,7 +102,7 @@ LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke"
          "ki": "KI richtig anweisen", "erklaer": "In 30 Sekunden erklärt", "formel": "Formeln", "warum": "Was passiert hier?",
          "python": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
          "begriffe": "Fachbegriffe", "video": "Video (optional)", "karten": "Lernkarten",
-         "lerngeruest": "Lerngerüst der Prüfung", "quiz": "Prüfungstraining", "probe": "Prüfungsmodus"}
+         "lerngeruest": "Lerngerüst der Prüfung", "quiz": "Übungen", "probe": "Prüfungsmodus"}
 CUR = ""    # "modul/woche" der Seite, die gerade gebaut wird (IDs für Checkliste und Quiz)
 
 def code_html(code):
@@ -153,8 +153,9 @@ def quiz(title, body):
             (code if inc else txt).append(l)
         if txt: parts.append(mdb("\n".join(txt)))
         frage = "".join(parts)
-        tm = re.match(r"(\w+)\s*(?:\((\w+)\))?", q["typ"]); t, tag = tm.group(1), tm.group(2)
+        tm = re.match(r"(\w+)\s*(?:\((\w+)\))?\s*(?:\[([^\]]+)\])?", q["typ"]); t, tag, lvl = tm.group(1), tm.group(2), tm.group(3)
         qid = f"{CUR}/{slug(title)}-{i + 1}"
+        lvlh = f'<span class="qlvl">{esc(lvl)}</span>' if lvl else ""
         tagh = f'<span class="qtag" title="Kompetenzfrage aus dem Lerngerüst">Lerngerüst ({tag})</span>' if tag else ""
         lab = {"sc": "Single Choice", "mc": "Multiple Choice · alle richtigen wählen", "zahl": "Zahl eintragen", "luecke": "Lückentext", "zuordnung": "Zuordnen"}.get(t, t)
         if t in ("sc", "mc"):
@@ -178,7 +179,7 @@ def quiz(title, body):
             raise ValueError(f"quiz: unbekannter Typ {t}")
         erkl = mdb("\n".join(q["erkl"])) if q["erkl"] else ""
         erkb = '<button type="button" class="qerk">Erklärung</button>' if erkl else ""
-        out.append(f'<div class="q" data-q="{qid}" data-typ="{t}"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{tagh}</div><div class="qf">{frage}</div>{ans}'
+        out.append(f'<div class="q" data-q="{qid}" data-typ="{t}"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{lvlh}{tagh}</div><div class="qf">{frage}</div>{ans}'
                    f'<div class="qa"><button type="button" class="btn qcheck">Prüfen</button>{erkb}<button type="button" class="qlos">Lösung zeigen</button><span class="qres"></span></div>'
                    f'<div class="qe" hidden>{erkl}</div></div>')
     return (f'<div class="quiz"><div class="quizh"><span>{esc(title)}</span><span class="quizn" data-quizn></span></div>{"".join(out)}</div>')
