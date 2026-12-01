@@ -997,14 +997,14 @@ const exam = q => { const s = q.closest('.topic'); return !!(s && s.classList.co
 /* Antwort lesen und wieder einsetzen */
 function lies(q) {
   const t = q.dataset.typ;
-  if (t === 'sc' || t === 'mc') return [...q.querySelectorAll('.qo input')].map((i, n) => i.checked ? n : -1).filter(n => n >= 0);
+  if (t === 'sc' || t === 'mc') return [...q.querySelectorAll('.qo')].filter(o => o.querySelector('input').checked).map(o => +o.dataset.i);
   if (t === 'zahl') return q.querySelector('.qin').value;
   if (t === 'luecke') return [...q.querySelectorAll('.qgap')].map(i => i.value);
   if (t === 'zuordnung') return [...q.querySelectorAll('.qsel')].map(s => s.value);
 }
 function setze(q, a) {
   const t = q.dataset.typ; if (a == null) return;
-  if (t === 'sc' || t === 'mc') q.querySelectorAll('.qo input').forEach((i, n) => i.checked = a.includes(n));
+  if (t === 'sc' || t === 'mc') q.querySelectorAll('.qo').forEach(o => o.querySelector('input').checked = a.includes(+o.dataset.i));
   if (t === 'zahl') q.querySelector('.qin').value = a;
   if (t === 'luecke') q.querySelectorAll('.qgap').forEach((i, n) => i.value = a[n] || '');
   if (t === 'zuordnung') q.querySelectorAll('.qsel').forEach((s, n) => s.value = a[n] || '');
@@ -1207,7 +1207,7 @@ css.textContent = `@keyframes ls-rein{from{opacity:0;transform:translateY(24px) 
 .ls-pill::before{content:"☁";margin-right:9px;font-size:17px}
 @media (prefers-reduced-motion:reduce){.ls-karte,.ls-pill{animation:none;box-shadow:0 18px 50px rgba(0,0,0,.5)}}
 .ls-user{display:flex;align-items:center;gap:7px;margin-top:20px;padding:6px 2px 0;border-top:1px solid var(--line);font-size:12px;color:var(--mute);min-width:0}
-.side:has(>.ls-user){display:flex;flex-direction:column}.side>*{flex-shrink:0}.side>.ls-user{margin-top:auto;position:sticky;bottom:0;background:var(--panel);padding-bottom:4px}.side>:nth-last-child(2){margin-bottom:26px}
+.side:has(>.ls-user){display:flex;flex-direction:column}.side>*{flex-shrink:0}.side>.ls-user{margin:auto -18px -30px -22px;position:sticky;bottom:-30px;background:var(--panel);padding:9px 18px 11px 22px}.side>:nth-last-child(2){margin-bottom:26px}
 html.ls-an .io small{display:none}main>.ls-user{max-width:440px;margin:28px 0 0}
 .ls-user .mail{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft)}
 .ls-user i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--s3,#3fd3e8)}

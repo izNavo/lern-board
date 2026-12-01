@@ -10,7 +10,7 @@ Struktur:
 
 Benötigt: pip install markdown matplotlib pandas pygments ; npm i katex@0.16.9 (KATEX_DIR) ; PDF: Node + playwright.
 """
-import sys, re, io, json, base64, subprocess, contextlib, html, os, pathlib, shutil, unicodedata, hashlib
+import sys, re, io, json, random, base64, subprocess, contextlib, html, os, pathlib, shutil, unicodedata, hashlib
 import markdown
 from pygments import highlight
 from pygments.lexers import PythonLexer
@@ -160,7 +160,9 @@ def quiz(title, body):
         lab = {"sc": "Single Choice", "mc": "Multiple Choice · alle richtigen wählen", "zahl": "Zahl eintragen", "luecke": "Lückentext", "zuordnung": "Zuordnen"}.get(t, t)
         if t in ("sc", "mc"):
             typ = "radio" if t == "sc" else "checkbox"
-            ans = "".join(f'<label class="qo" data-ok="{int(ok)}"><input type="{typ}" name="q{hashlib.md5(qid.encode()).hexdigest()[:8]}"><span>{inl(o)}</span></label>' for ok, o in q["opt"])
+            # Antworten pro Frage fest gemischt (gleiche Reihenfolge bei jedem Build); data-i = Originalposition für gespeicherte Antworten
+            opts = list(enumerate(q["opt"])); random.Random(hashlib.md5(qid.encode()).hexdigest()).shuffle(opts)
+            ans = "".join(f'<label class="qo" data-ok="{int(ok)}" data-i="{n}"><input type="{typ}" name="q{hashlib.md5(qid.encode()).hexdigest()[:8]}"><span>{inl(o)}</span></label>' for n, (ok, o) in opts)
         elif t == "zahl":
             loes, tol = q["args"][0], (q["args"][1] if len(q["args"]) > 1 else "0")
             einheit = q["args"][2] if len(q["args"]) > 2 else ""

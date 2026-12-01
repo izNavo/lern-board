@@ -185,14 +185,14 @@ const exam = q => { const s = q.closest('.topic'); return !!(s && s.classList.co
 /* Antwort lesen und wieder einsetzen */
 function lies(q) {
   const t = q.dataset.typ;
-  if (t === 'sc' || t === 'mc') return [...q.querySelectorAll('.qo input')].map((i, n) => i.checked ? n : -1).filter(n => n >= 0);
+  if (t === 'sc' || t === 'mc') return [...q.querySelectorAll('.qo')].filter(o => o.querySelector('input').checked).map(o => +o.dataset.i);
   if (t === 'zahl') return q.querySelector('.qin').value;
   if (t === 'luecke') return [...q.querySelectorAll('.qgap')].map(i => i.value);
   if (t === 'zuordnung') return [...q.querySelectorAll('.qsel')].map(s => s.value);
 }
 function setze(q, a) {
   const t = q.dataset.typ; if (a == null) return;
-  if (t === 'sc' || t === 'mc') q.querySelectorAll('.qo input').forEach((i, n) => i.checked = a.includes(n));
+  if (t === 'sc' || t === 'mc') q.querySelectorAll('.qo').forEach(o => o.querySelector('input').checked = a.includes(+o.dataset.i));
   if (t === 'zahl') q.querySelector('.qin').value = a;
   if (t === 'luecke') q.querySelectorAll('.qgap').forEach((i, n) => i.value = a[n] || '');
   if (t === 'zuordnung') q.querySelectorAll('.qsel').forEach((s, n) => s.value = a[n] || '');

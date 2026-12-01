@@ -72,7 +72,7 @@ css.textContent = `@keyframes ls-rein{from{opacity:0;transform:translateY(24px) 
 .ls-pill::before{content:"☁";margin-right:9px;font-size:17px}
 @media (prefers-reduced-motion:reduce){.ls-karte,.ls-pill{animation:none;box-shadow:0 18px 50px rgba(0,0,0,.5)}}
 .ls-user{display:flex;align-items:center;gap:7px;margin-top:20px;padding:6px 2px 0;border-top:1px solid var(--line);font-size:12px;color:var(--mute);min-width:0}
-.side:has(>.ls-user){display:flex;flex-direction:column}.side>*{flex-shrink:0}.side>.ls-user{margin-top:auto;position:sticky;bottom:0;background:var(--panel);padding-bottom:4px}.side>:nth-last-child(2){margin-bottom:26px}
+.side:has(>.ls-user){display:flex;flex-direction:column}.side>*{flex-shrink:0}.side>.ls-user{margin:auto -18px -30px -22px;position:sticky;bottom:-30px;background:var(--panel);padding:9px 18px 11px 22px}.side>:nth-last-child(2){margin-bottom:26px}
 html.ls-an .io small{display:none}main>.ls-user{max-width:440px;margin:28px 0 0}
 .ls-user .mail{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft)}
 .ls-user i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--s3,#3fd3e8)}
