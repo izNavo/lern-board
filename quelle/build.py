@@ -227,7 +227,7 @@ def block(kind, title, body):
         h = f'<div class="formel"><h4>{esc(title)}</h4>{md(chr(10).join(main))}'
         if cases:
             h += '<div class="cases">' + "".join(
-                f'<div class="case"><span class="cl">{inl(c[0])}</span><span class="cm">{c[1].strip()}</span><span class="ce">{inl(c[2]) if len(c) > 2 else ""}</span></div>'
+                f'<div class="case"><span class="cl">{inl(c[0])}</span><span class="cm">{inl(c[1]) if "`" in c[1] else c[1].strip()}</span><span class="ce">{inl(c[2]) if len(c) > 2 else ""}</span></div>'
                 for c in cases) + "</div>"
         return h + "</div>"
     if kind == "video":
