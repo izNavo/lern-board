@@ -6,6 +6,9 @@ farbe2: #8ccfe6
 pruefung: 2027-02-03T13:30
 pruefung_text: Mi, 3. Februar 2027 · 13:30–15:00
 pruefung_kurz: 03.02.2027 · 13:30
+pruefung_info: **1,5 Stunden schriftlich**, Mi 3. Februar 2027, 13:30–15:00. Stoff: SW01 bis SW10. Laut Einführungsfolien ist nur Dauer und Form festgelegt. Erwartet werden vor allem Erklär- und Fallfragen (begründen, beurteilen, Massnahmen ableiten), dazu Rechnungen wie Lohnabrechnung, Arbeitszeit, Liquiditätsplan, PERT, TCO und NPV, Verfügbarkeit und MRP. Hilfsmittel und Bestehensgrenze bitte in der Prüfungsvorbereitung am 17. Dezember erfragen. Das Training rechnet mit 60 %.
+lerngeruest_hinweis: Diese Lernziele stehen so in den Vorlesungsfolien. Hake ab, was du ohne Unterlagen erklären kannst.
+lerngeruest_tag: Lernziel
 theme: --bg:#10141d;--panel:#151b27;--surf:#1c2433;--surf2:#252f42;--line:#344159;--ink:#eef2f9;--soft:#c3ccdc;--mute:#8d98ad;--code:#0c1018;--topbg:rgba(16,20,29,.92);--glow1:rgba(111,163,242,.15);--glow2:rgba(140,207,230,.07);--erk1:#284a7e;--erk2:#24607a;--hook:#6fa3f2;--warum:#7cc9b8;--ki:#e6bf72;--link:#8ccfe6;--hover:#a9bfe3;--falle:#ef8a8f;--kw:#8fb6f5;--nb:#8ccfe6
 druck: --druckmod:#2a5ea8;--hook:#2a5ea8;--surf:#f2f6fc;--surf2:#e6eef9;--line:#d6e0ee;--ink:#1a2333;--soft:#4b5870;--mute:#6c7890;--mod:#2a5ea8;--mod2:#9dbde8;--code:#f2f6fc;--warum:#2c8a7a;--link:#2a6f8f
 grafik: bg=#151b27 ink=#eef2f9 soft=#c3ccdc edge=#66748e grid=#263044 legend=#1c2433 line=#344159 f1=#1c2433 f2=#26324a f3=#33446a c2=#8ccfe6 c3=#7cc9b8 c4=#e6bf72
@@ -20,3 +23,4 @@ SW07 | Liquiditätsmanagement
 SW08 | IT-Budgetierung
 SW09 | BI, Kennzahlen, Verfügbarkeit
 SW10 | MRP und Controlling in Odoo
+Probe | Probeprüfung

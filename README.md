@@ -45,6 +45,21 @@ Jeder Block endet mit `:::`.
 | `::: aufgabe Stufe` | Aufgabe, `---`, Lösung |
 | `::: karten` | Lernkarten, Zeilen `Frage :: Antwort`. Erscheinen in der Woche zum Aufklappen und im Trainer `docs/<modul>/lernkarten.html` |
 | `::: video Titel` | optionales YouTube-Video als Link-Karte, Zeilen `url:`, `kanal:`, `dauer:`, optional `hinweis:` |
+| `::: lerngeruest Titel` | Checkliste oben auf der Seite, Zeilen `(a) Frage :: #anker`. Hinweistext und Etikett pro Modul mit `lerngeruest_hinweis:` und `lerngeruest_tag:` in `modul.txt` |
+| `::: quiz Titel` | Übungsfragen mit Auswertung, siehe unten. Ein Thema mit Fragen bekommt seinen Status automatisch (Teilweise ab 75 %, Sitzt bei 100 %) |
+| `::: probe 90 60` | Probeprüfung: Minuten und Bestehensgrenze in Prozent (ohne Angabe 55). Die Quiz-Blöcke darunter erscheinen erst nach dem Start |
+
+### Quizfragen
+
+Jede Frage beginnt mit `? typ (Lernziel) [Stufe] | Frage`, `(…)` und `[…]` sind optional. Danach `> Erklärung`.
+
+| Typ | Format |
+|---|---|
+| `sc`, `mc` | Optionen `+ richtig`, `- falsch` |
+| `zahl` | `? zahl \| Frage \| Lösung \| Toleranz \| Einheit` |
+| `luecke` | Lücken im Fragetext als `[[Antwort\|Alternative]]` |
+| `zuordnung` | Zeilen `= links :: rechts` |
+| `text` | Freitext, selbst bewertet: `> ` Musterlösung, `* ` Bewertungspunkte. Zählt als gelöst, wenn man sich mit „richtig“ bewertet. In der Probeprüfung nach dem Abgeben bewerten |
 
 ## Lernkarten-Trainer
 

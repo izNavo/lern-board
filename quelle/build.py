@@ -104,6 +104,8 @@ LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke"
          "begriffe": "Fachbegriffe", "video": "Video (optional)", "karten": "Lernkarten",
          "lerngeruest": "Lerngerüst der Prüfung", "quiz": "Übungen", "probe": "Prüfungsmodus"}
 CUR = ""    # "modul/woche" der Seite, die gerade gebaut wird (IDs für Checkliste und Quiz)
+LG_HINT = "Diese Fragen stehen so im offiziellen Lerngerüst. Hake ab, was du ohne Unterlagen erklären kannst."  # pro Modul: lerngeruest_hinweis
+LG_TAG = "Lerngerüst"  # pro Modul: lerngeruest_tag (Beschriftung der Frage-Tags)
 
 def code_html(code):
     return f'<pre class="hl qcode">{highlight(code.strip(), PythonLexer(), HtmlFormatter(nowrap=True)).rstrip()}</pre>'
@@ -120,23 +122,25 @@ def lerngeruest(title, body):
         link = f'<a class="lg-go" href="{esc(ref)}">ansehen</a>' if ref else ""
         rows.append(f'<li><label><input type="checkbox" data-lg="{CUR}/{key}"><span><b>({key})</b> {inl(txt)}</span></label>{link}</li>')
     return (f'<details class="lg" open><summary><span class="lg-t">{esc(title)}</span><span class="lg-n" data-lgn></span></summary>'
-            f'<p class="lg-i">Diese Fragen stehen so im offiziellen Lerngerüst. Hake ab, was du ohne Unterlagen erklären kannst.</p><ol>{"".join(rows)}</ol></details>')
+            f'<p class="lg-i">{inl(LG_HINT)}</p><ol>{"".join(rows)}</ol></details>')
 
 def quiz(title, body):
-    """Prüfungstraining. Fragen beginnen mit '? typ | Frage'. Typen: sc, mc, zahl (| Lösung | Toleranz), luecke ([[Antwort|Alternative]]), zuordnung (= links :: rechts).
+    """Prüfungstraining. Fragen beginnen mit '? typ | Frage'. Typen: sc, mc, zahl (| Lösung | Toleranz), luecke ([[Antwort|Alternative]]), zuordnung (= links :: rechts),
+    text (Freitext: '> Musterlösung', '* Bewertungspunkt'; die Lernenden vergleichen und bewerten selbst: richtig, teilweise, noch nicht).
     Optionen: '+ richtig' / '- falsch'. Erklärung: '> Text'. Code: Zeilen zwischen ``` werden als Python angezeigt."""
     qs, cur, incode = [], None, False
     for l in body.strip().split("\n"):
         if l.startswith("? "):
             head = [x.strip() for x in l[2:].split("|")]
             fr = "|".join(l[2:].split("|")[1:]).strip() if head[0].split()[0] == "luecke" else (head[1] if len(head) > 1 else "")
-            cur = {"typ": head[0], "frage": [fr], "args": head[2:], "opt": [], "paare": [], "erkl": []}
+            cur = {"typ": head[0], "frage": [fr], "args": head[2:], "opt": [], "paare": [], "erkl": [], "krit": []}
             qs.append(cur); continue
         if cur is None: continue
         if l.strip() == "```":
             incode = not incode; cur["frage"].append("@@CODE@@" if incode else "@@/CODE@@"); continue
         if incode: cur["frage"].append(l); continue
-        if l[:2] in ("+ ", "- "): cur["opt"].append((l[0] == "+", l[2:].strip()))
+        if l.startswith("* ") and cur["typ"].split()[0] == "text": cur["krit"].append(l[2:].strip())
+        elif l[:2] in ("+ ", "- "): cur["opt"].append((l[0] == "+", l[2:].strip()))
         elif l.startswith("= "): a, _, b = l[2:].partition("::"); cur["paare"].append((a.strip(), b.strip()))
         elif l.startswith("> "): cur["erkl"].append(l[2:])
         elif l.strip(): cur["frage"].append(l)
@@ -156,8 +160,8 @@ def quiz(title, body):
         tm = re.match(r"(\w+)\s*(?:\((\w+)\))?\s*(?:\[([^\]]+)\])?", q["typ"]); t, tag, lvl = tm.group(1), tm.group(2), tm.group(3)
         qid = f"{CUR}/{slug(title)}-{i + 1}"
         lvlh = f'<span class="qlvl">{esc(lvl)}</span>' if lvl else ""
-        tagh = f'<span class="qtag" title="Kompetenzfrage aus dem Lerngerüst">Lerngerüst ({tag})</span>' if tag else ""
-        lab = {"sc": "Single Choice", "mc": "Multiple Choice · alle richtigen wählen", "zahl": "Zahl eintragen", "luecke": "Lückentext", "zuordnung": "Zuordnen"}.get(t, t)
+        tagh = f'<span class="qtag" title="Bezug zur Checkliste oben auf der Seite">{esc(LG_TAG)} ({tag})</span>' if tag else ""
+        lab = {"sc": "Single Choice", "mc": "Multiple Choice · alle richtigen wählen", "zahl": "Zahl eintragen", "luecke": "Lückentext", "zuordnung": "Zuordnen", "text": "Freitext · selbst bewerten"}.get(t, t)
         if t in ("sc", "mc"):
             typ = "radio" if t == "sc" else "checkbox"
             # Antworten pro Frage fest gemischt (gleiche Reihenfolge bei jedem Build); data-i = Originalposition für gespeicherte Antworten
@@ -177,9 +181,20 @@ def quiz(title, body):
             rechts = sorted({b for _, b in q["paare"]}, key=lambda x: x.lower())
             opts = '<option value="">wählen …</option>' + "".join(f'<option value="{esc(b)}">{esc(re.sub(r"<[^>]+>", "", inl(b)))}</option>' for b in rechts)
             ans = '<div class="qmap">' + "".join(f'<div class="qrow"><span>{inl(a)}</span><select class="qsel" data-loes="{esc(b)}">{opts}</select></div>' for a, b in q["paare"]) + "</div>"
+        elif t == "text":
+            ans = '<textarea class="qtx" rows="4" placeholder="Deine Antwort: in Stichworten oder ganzen Sätzen, wie an der Prüfung"></textarea>'
         else:
             raise ValueError(f"quiz: unbekannter Typ {t}")
         erkl = mdb("\n".join(q["erkl"])) if q["erkl"] else ""
+        if t == "text":
+            if not erkl: raise ValueError(f"quiz {qid}: Freitext ohne Musterlösung")
+            krit = ('<div class="qkrit"><b>Darauf kommt es an</b><ul>' + "".join(f"<li>{inl(k)}</li>" for k in q["krit"]) + "</ul></div>") if q["krit"] else ""
+            rate = ('<div class="qrate"><span>Vergleiche ehrlich. Deine Antwort war</span><button type="button" data-s="1">richtig</button>'
+                    '<button type="button" data-s="0.5">teilweise richtig</button><button type="button" data-s="0">noch nicht richtig</button></div>')
+            out.append(f'<div class="q" data-q="{qid}" data-typ="text"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{lvlh}{tagh}</div><div class="qf">{frage}</div>{ans}'
+                       f'<div class="qa"><button type="button" class="btn qcheck">Mit Musterlösung vergleichen</button><span class="qres"></span></div>'
+                       f'<div class="qe" hidden><div class="qmuster"><b>Musterlösung</b>{erkl}</div>{krit}{rate}</div></div>')
+            continue
         erkb = '<button type="button" class="qerk">Erklärung</button>' if erkl else ""
         out.append(f'<div class="q" data-q="{qid}" data-typ="{t}"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{lvlh}{tagh}</div><div class="qf">{frage}</div>{ans}'
                    f'<div class="qa"><button type="button" class="btn qcheck">Prüfen</button>{erkb}<button type="button" class="qlos">Lösung zeigen</button><span class="qres"></span></div>'
@@ -255,8 +270,8 @@ def block(kind, title, body):
     if kind == "quiz": return quiz(title or "Prüfungstraining", body)
     if kind == "probe":
         # Prüfungsmodus: Zeit, Abgeben, Auswertung über alle Quiz-Blöcke dieses Themas (app.js)
-        mins = int(title or 90)
-        return (f'<div class="pp" data-pp data-min="{mins}"><div class="pp-zeit"><small>Zeit</small><b class="pp-uhr">{mins}:00</b></div>'
+        tt = (title or "90").split(); mins = int(tt[0]); grenze = int(tt[1]) if len(tt) > 1 else 55
+        return (f'<div class="pp" data-pp data-min="{mins}" data-grenze="{grenze}"><div class="pp-zeit"><small>Zeit</small><b class="pp-uhr">{mins}:00</b></div>'
                 f'<div class="pp-txt">{mdb(body.strip()) if body.strip() else ""}</div>'
                 '<div class="pp-btns"><button type="button" class="btn pp-start">Prüfung starten</button>'
                 '<button type="button" class="btn pp-ab" hidden>Abgeben und auswerten</button>'
@@ -300,9 +315,11 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     return tpl
 
 def build_week(mod, wk, pdf):
-    global MATH, NS, ACC, FIG, KARTEN, CUR
+    global MATH, NS, ACC, FIG, KARTEN, CUR, LG_HINT, LG_TAG
     MATH, NS, ACC, KARTEN = [], {"plt": plt}, mod.get("farbe"), []
     CUR = f"{mod['id']}/{wk['id']}"
+    LG_TAG = mod.get("lerngeruest_tag", "Lerngerüst")
+    LG_HINT = mod.get("lerngeruest_hinweis", "Diese Fragen stehen so im offiziellen Lerngerüst. Hake ab, was du ohne Unterlagen erklären kannst.")
     FIG = dict(kv.split("=", 1) for kv in mod.get("grafik", "").split())
     meta, _, body = wk["file"].read_text(encoding="utf-8").partition("\n---\n")
     meta = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.splitlines() if ":" in l)}
