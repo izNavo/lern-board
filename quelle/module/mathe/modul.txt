@@ -21,3 +21,4 @@ SW08 | Lokale Extrema und Wendepunkte
 SW09 | Globale Extrema
 SW10 | Räuber-Beute und Weltmodell
 SW11 | Anwenden und Repetieren
+Probe | Probeprüfung

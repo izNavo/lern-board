@@ -102,7 +102,7 @@ LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke"
          "ki": "KI richtig anweisen", "erklaer": "In 30 Sekunden erklärt", "formel": "Formeln", "warum": "Was passiert hier?",
          "python": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
          "begriffe": "Fachbegriffe", "video": "Video (optional)", "karten": "Lernkarten",
-         "lerngeruest": "Lerngerüst der Prüfung", "quiz": "Prüfungstraining"}
+         "lerngeruest": "Lerngerüst der Prüfung", "quiz": "Prüfungstraining", "probe": "Prüfungsmodus"}
 CUR = ""    # "modul/woche" der Seite, die gerade gebaut wird (IDs für Checkliste und Quiz)
 
 def code_html(code):
@@ -129,7 +129,7 @@ def quiz(title, body):
     for l in body.strip().split("\n"):
         if l.startswith("? "):
             head = [x.strip() for x in l[2:].split("|")]
-            fr = "|".join(l[2:].split("|")[1:]).strip() if head[0] == "luecke" else (head[1] if len(head) > 1 else "")
+            fr = "|".join(l[2:].split("|")[1:]).strip() if head[0].split()[0] == "luecke" else (head[1] if len(head) > 1 else "")
             cur = {"typ": head[0], "frage": [fr], "args": head[2:], "opt": [], "paare": [], "erkl": []}
             qs.append(cur); continue
         if cur is None: continue
@@ -153,7 +153,9 @@ def quiz(title, body):
             (code if inc else txt).append(l)
         if txt: parts.append(mdb("\n".join(txt)))
         frage = "".join(parts)
-        t = q["typ"]; qid = f"{CUR}/{slug(title)}-{i + 1}"
+        tm = re.match(r"(\w+)\s*(?:\((\w+)\))?", q["typ"]); t, tag = tm.group(1), tm.group(2)
+        qid = f"{CUR}/{slug(title)}-{i + 1}"
+        tagh = f'<span class="qtag" title="Kompetenzfrage aus dem Lerngerüst">Lerngerüst ({tag})</span>' if tag else ""
         lab = {"sc": "Single Choice", "mc": "Multiple Choice · alle richtigen wählen", "zahl": "Zahl eintragen", "luecke": "Lückentext", "zuordnung": "Zuordnen"}.get(t, t)
         if t in ("sc", "mc"):
             typ = "radio" if t == "sc" else "checkbox"
@@ -175,7 +177,7 @@ def quiz(title, body):
         else:
             raise ValueError(f"quiz: unbekannter Typ {t}")
         erkl = mdb("\n".join(q["erkl"])) if q["erkl"] else ""
-        out.append(f'<div class="q" data-q="{qid}" data-typ="{t}"><div class="qh"><b>{i + 1}</b><small>{lab}</small></div><div class="qf">{frage}</div>{ans}'
+        out.append(f'<div class="q" data-q="{qid}" data-typ="{t}"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{tagh}</div><div class="qf">{frage}</div>{ans}'
                    f'<div class="qa"><button type="button" class="btn qcheck">Prüfen</button><button type="button" class="qlos">Lösung zeigen</button><span class="qres"></span></div>'
                    f'<div class="qe" hidden>{erkl}</div></div>')
     return (f'<div class="quiz"><div class="quizh"><span>{esc(title)}</span><span class="quizn" data-quizn></span></div>{"".join(out)}</div>')
@@ -247,6 +249,14 @@ def block(kind, title, body):
                   '<a href="lernkarten.html">Im Lernmodus üben</a>: neue Karten lernen und in wachsenden Abständen wiederholen.</p>')
     if kind == "lerngeruest": return lerngeruest(title or "Kann ich das?", body)
     if kind == "quiz": return quiz(title or "Prüfungstraining", body)
+    if kind == "probe":
+        # Prüfungsmodus: Zeit, Abgeben, Auswertung über alle Quiz-Blöcke dieses Themas (app.js)
+        mins = int(title or 90)
+        return (f'<div class="pp" data-pp data-min="{mins}"><div class="pp-zeit"><small>Zeit</small><b class="pp-uhr">{mins}:00</b></div>'
+                f'<div class="pp-txt">{mdb(body.strip()) if body.strip() else ""}</div>'
+                '<div class="pp-btns"><button type="button" class="btn pp-start">Prüfung starten</button>'
+                '<button type="button" class="btn pp-ab" hidden>Abgeben und auswerten</button>'
+                '<button type="button" class="pp-neu" hidden>Neu beginnen</button></div><div class="pp-erg" hidden></div></div>')
     if kind == "begriffe":
         rows = [l.split("::", 1) for l in body.strip().split("\n") if "::" in l]
         return '<dl class="begriffe">' + "".join(f"<dt>{inl(a)}</dt><dd>{inl(b)}</dd>" for a, b in rows) + "</dl>"

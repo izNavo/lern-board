@@ -197,8 +197,51 @@ function pruefe(q, zeigen) {
   r.className = 'qres ' + (zeigen ? '' : ok ? 'ok' : 'nok');
   if (ok || zeigen) q.querySelector('.qe').hidden = false;
   if (ok && !zeigen) { lade(); qs[q.dataset.q] = 1; try { localStorage.setItem(K, JSON.stringify(qs)); } catch (x) {} }
-  zaehlen();
+  zaehlen(); return ok;
 }
+/* Probeprüfung: ::: probe startet eine Uhr; Abgeben prüft alle Aufgaben des Themas, jede Aufgabe zählt gleich viel. Stand nur lokal (probe-…) */
+document.querySelectorAll('[data-pp]').forEach(pp => {
+  const sec = pp.closest('.topic'), id = 'probe-' + location.pathname.split('/').pop() + '-' + (sec.querySelector('h2') || {}).id;
+  const uhr = pp.querySelector('.pp-uhr'), st = pp.querySelector('.pp-start'), ab = pp.querySelector('.pp-ab'), neu = pp.querySelector('.pp-neu'), erg = pp.querySelector('.pp-erg');
+  const dauer = (+pp.dataset.min || 90) * 60000; let tick = null;
+  const oben = () => { const h = document.querySelector('header.top'); pp.style.top = ((h && getComputedStyle(h).position !== 'static' ? h.offsetHeight : 0) + 6) + 'px'; };
+  oben(); addEventListener('resize', oben);
+  const get = () => { try { return JSON.parse(localStorage.getItem(id) || '{}') || {}; } catch (e) { return {}; } };
+  const set = v => { try { localStorage.setItem(id, JSON.stringify(v)); } catch (e) {} };
+  const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const leeren = () => sec.querySelectorAll('.q').forEach(q => {
+    q.querySelectorAll('input').forEach(i => { if (i.type === 'radio' || i.type === 'checkbox') i.checked = false; else i.value = ''; });
+    q.querySelectorAll('select').forEach(x => x.value = '');
+    q.querySelectorAll('.richtig,.falsch').forEach(x => x.classList.remove('richtig', 'falsch'));
+    const r = q.querySelector('.qres'); r.textContent = ''; r.className = 'qres'; q.querySelector('.qe').hidden = true; });
+  const zeige = () => {
+    const v = get(), lauf = v.start && !v.ab;
+    sec.classList.toggle('pp-vor', !v.start); sec.classList.toggle('pp-an', !!lauf);
+    st.hidden = !!v.start; ab.hidden = !lauf; neu.hidden = !v.ab; erg.hidden = !v.ab;
+    if (v.ab && v.html) erg.innerHTML = v.html;
+    clearInterval(tick);
+    if (lauf) { const f = () => { const rest = v.start + dauer - Date.now(); uhr.textContent = fmt(rest); pp.classList.toggle('knapp', rest < 600000);
+        if (rest <= 0) abgeben(true); }; f(); tick = setInterval(f, 1000); }
+    else uhr.textContent = v.ab ? fmt(v.zeit || 0) : fmt(dauer);
+  };
+  function abgeben(auto) {
+    const v = get(); if (!v.start || v.ab) return;
+    let pkt = 0, max = 0; const zeilen = [];
+    sec.querySelectorAll('.quiz').forEach(z => { const a = [...z.querySelectorAll('.q')], n = a.filter(q => pruefe(q, false)).length;
+      const p = a.length ? n / a.length : 0; pkt += p; max += 1;
+      zeilen.push(`<li><span>${z.querySelector('.quizh span').textContent}</span><b>${n}/${a.length}</b></li>`); });
+    const proz = max ? Math.round(pkt / max * 100) : 0, ok = proz >= 55;
+    const zeit = Math.min(dauer, Date.now() - v.start);
+    const html = `<div class="pp-note ${ok ? 'ok' : 'nok'}"><b>${proz} %</b><span>${(Math.round(pkt * 10) / 10).toString().replace('.', ',')} von ${max} Punkten · ${ok ? 'bestanden' : 'noch nicht bestanden'} (Grenze rund 55 %)</span></div>`
+      + (auto ? '<p class="pp-hin">Die Zeit ist abgelaufen, die Prüfung wurde automatisch abgegeben.</p>' : '')
+      + `<p class="pp-hin">Gebraucht: ${fmt(zeit)} von ${fmt(dauer)}. Unten siehst du bei jeder Teilaufgabe, was richtig war. Mit „Lösung zeigen“ erscheint die Erklärung.</p><ol class="pp-liste">${zeilen.join('')}</ol>`;
+    set({ start: v.start, ab: true, html, zeit }); zeige(); pp.scrollIntoView({ block: 'start' });
+  }
+  st.addEventListener('click', () => { leeren(); set({ start: Date.now() }); zeige(); });
+  ab.addEventListener('click', () => { if (confirm('Prüfung jetzt abgeben und auswerten?')) abgeben(false); });
+  neu.addEventListener('click', () => { leeren(); set({}); zeige(); pp.scrollIntoView({ block: 'start' }); });
+  zeige();
+});
 if (document.querySelector('.quiz')) {
   lade(); zaehlen();
   document.addEventListener('click', e => {
