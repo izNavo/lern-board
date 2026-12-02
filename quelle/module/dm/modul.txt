@@ -1,0 +1,23 @@
+name: Digital Management
+kurz: DM
+reihenfolge: 4
+farbe: #5bbfb5
+farbe2: #8fd1c8
+pruefung_info: **90 Minuten schriftlich vor Ort**, Einzelarbeit, 100 % der Modulnote (Leistungsnachweis LN1). **Keine Hilfsmittel.** Diverse Aufgabentypen, alle Inhalte der Lernschritte L01 bis L10 sind prüfungsrelevant. Laut Beispielaufgaben gibt es Begriffs- und Wissensfragen (z. B. zu ECR und VMI), Lückentabellen und Zuordnungen (z. B. Prinzipal-Agent), Erklärfragen mit eigenem Beispiel (z. B. Preisdifferenzierung) und Thesen, die du analysieren und beurteilen musst. Prüfungstermin und Bestehensgrenze stehen noch nicht fest, das Training rechnet mit 60 %.
+lerngeruest_hinweis: Diese Lernziele leiten sich aus den Folien, dem Semesterplan und der offiziellen Liste „Wichtige Begriffe“ jeder Lektion ab. Hake ab, was du ohne Unterlagen definieren, abgrenzen und an einem Beispiel erklären kannst.
+lerngeruest_tag: Lernziel
+theme: --bg:#0e1615;--panel:#131d1c;--surf:#192625;--surf2:#21302e;--line:#2f433f;--ink:#edf5f3;--soft:#c1d3cf;--mute:#8aa19c;--code:#0a1110;--topbg:rgba(14,22,21,.92);--glow1:rgba(91,191,181,.13);--glow2:rgba(143,209,200,.06);--erk1:#1d544f;--erk2:#235566;--hook:#5bbfb5;--warum:#86bfe0;--ki:#e6bf72;--link:#8fd1c8;--hover:#acdcd5;--falle:#ef8a8f;--kw:#7fcfc5;--nb:#8fd1c8
+druck: --druckmod:#1d7a71;--hook:#1d7a71;--surf:#eff8f6;--surf2:#e0f0ed;--line:#cfe3df;--ink:#16241f;--soft:#465a55;--mute:#687c77;--mod:#1d7a71;--mod2:#93cfc6;--code:#eff8f6;--warum:#2a6f8f;--link:#1d6f78
+grafik: bg=#131d1c ink=#edf5f3 soft=#c1d3cf edge=#62807a grid=#22302e legend=#192625 line=#2f433f f1=#192625 f2=#21332f f3=#2b4a44 c2=#86bfe0 c3=#8fd1c8 c4=#e6bf72
+---
+SW01 | Wertschöpfung durch Informationssysteme
+SW02 | Plattformökonomie
+SW03 | Ökonomie und Arbeitswelt
+SW04 | Supply Chain und ECR
+SW05 | Handelsmanagement
+SW06 | Organisationstheorien
+SW07 | Organisation und Organisationsgestaltung
+SW08 | E-Commerce
+SW09 | Wissensmanagement
+SW10 | Teamarbeit und CSCW
+Probe | Probeprüfung
