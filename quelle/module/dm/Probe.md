@@ -1,0 +1,489 @@
+titel: Probeprüfung: zweimal die ganze Digital-Management-Prüfung am Stück
+untertitel: Zwei komplette Prüfungen wie am 27. Januar: je 10 Aufgaben aus SW01 bis SW10, 90 Minuten, ohne Hilfsmittel. Begriffe definieren und abgrenzen, zuordnen, Fälle analysieren und Thesen beurteilen. Nach dem Abgeben siehst du alle Musterlösungen und bewertest deine Freitexte selbst.
+---
+
+::: warum
+Die Wochen-Trainings prüfen ein Thema nach dem anderen. An der Prüfung kommt alles gemischt, unter Zeitdruck und ohne Unterlagen. Genau das übst du hier. Mach Probeprüfung A, wenn du alle Wochen einmal durch hast. Schau dir danach die schwachen Aufgaben an, wiederhole die passenden Wochen und mach ein paar Tage später Probeprüfung B.
+:::
+
+::: merke
+**So läuft es:** 10 Aufgaben, eine pro Lernschritt, rund 9 Minuten pro Aufgabe. Etwa die Hälfte der Fragen sind **Begriffsfragen** (definieren, abgrenzen, zuordnen, Lücken füllen), die andere Hälfte **Fall- und Erklärfragen** (anwenden, begründen, beurteilen). Schreib die Freitexte in ganzen Sätzen und mit den Fachbegriffen der Folien, aber knapp. Auswahl-, Zuordnungs- und Lückenfragen werden sofort ausgewertet, Freitexte bewertest du nach dem Abgeben selbst mit den Bewertungspunkten. Sei streng: „richtig“ nur, wenn alle Punkte drin sind. Das Training rechnet mit einer Bestehensgrenze von **60 %**.
+:::
+
+# Probeprüfung A {#a}
+
+::: probe 90 60
+**Probeprüfung A**: 10 Aufgaben, 90 Minuten, keine Hilfsmittel. Die Aufgaben erscheinen, sobald du startest. Musterlösungen siehst du erst nach dem Abgeben. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
+:::
+
+### Aufgabe 1 · Prinzipal und Agent
+
+Eine Hausverwaltung beauftragt eine Malerfirma, alle Wohnungen einer Überbauung neu zu streichen. Die Verwaltung kann weder die Qualität der Farbe noch die Sorgfalt der Arbeit selbst beurteilen. Bezahlt wird pro Stunde.
+
+::: quiz A1 · Prinzipal und Agent
+? text | Wer ist hier Prinzipal, wer Agent? Erkläre mit zwei Fachbegriffen, welches Problem die Stundenvergütung erzeugt.
+> **Prinzipal** ist die Hausverwaltung (Auftraggeberin), **Agent** die Malerfirma (Auftragnehmerin).
+> Es besteht eine **Informationsasymmetrie**: Die Malerfirma weiss mehr über Material und Arbeitseinsatz. Nach Vertragsabschluss kann sie unbeobachtet billigere Farbe verwenden oder langsamer arbeiten (**hidden action**, **Moral Hazard**). Die Stundenvergütung belohnt sogar längeres Arbeiten.
+* Rollen richtig verteilt
+* Informationsasymmetrie genannt
+* hidden action oder Moral Hazard mit Bezug zur Stundenvergütung
+? zuordnung | Ordne die Massnahmen der Hausverwaltung den Lösungsansätzen zu.
+= Die Verwaltung verlangt Referenzen und schaut sich frühere Objekte an. :: Screening
+= Die Malerfirma zeigt ein Qualitätszertifikat. :: Signaling
+= Ein Bauleiter kontrolliert die Arbeiten stichprobenweise. :: Monitoring
+= Die Firma erhält einen Pauschalpreis mit Bonus bei Abnahme ohne Mängel. :: Anreizsysteme
+> Screening und Signaling wirken vor Vertragsabschluss (Prinzipal prüft selbst oder Agent zeigt seine Qualität), Monitoring und Anreizsysteme danach.
+? sc | Die Malerfirma verschweigt beim Angebot, dass sie im Sommer kaum Personal hat. Welches verborgene Merkmal liegt laut Folie vor, und wann wirkt es?
++ hidden characteristics, vor Vertragsabschluss (Adverse Selection)
+- hidden action, nach Vertragsabschluss (Moral Hazard)
+- hidden intention, nach Vertragsabschluss (Moral Hazard)
+- Cream Skimming, vor Vertragsabschluss
+> Eigenschaften des Agenten, die der Prinzipal vor dem Vertrag nicht kennt, sind hidden characteristics und führen zu Adverse Selection.
+:::
+
+### Aufgabe 2 · Plattformarbeit
+
+Eine Velokurier-App vermittelt Lieferungen an formell selbständige Fahrerinnen und Fahrer. Die App teilt Aufträge zu, gibt die Route vor, misst die Lieferzeiten und blendet Ranglisten der schnellsten Fahrer ein.
+
+::: quiz A2 · Plattformarbeit
+? text | Definiere Plattformarbeit und grenze sie von der Plattformökonomie ab.
+> **Plattformarbeit** ist eine Beschäftigungsform, bei der eine Online-Plattform Organisationen oder Einzelpersonen Zugang zu anderen verschafft, um Probleme zu lösen oder Dienstleistungen **gegen Bezahlung** anzubieten.
+> Die **Plattformökonomie** ist breiter und umfasst alle Geschäfte über digitale Plattformen, auch Waren (eBay), Unterkünfte (Airbnb) oder Finanzierung (Kickstarter). Plattformarbeit liegt nur vor, wenn **bezahlte Arbeit** gehandelt wird.
+* Definition mit bezahlter Arbeit über eine Online-Plattform
+* Plattformökonomie als Oberbegriff mit Beispiel
+? mc | Welche Begriffe beschreiben den Fall richtig?
++ Algorithmisches Management: Die App übernimmt Zuteilung und Kontrolle.
++ Gamification: Ranglisten spornen die Leistung an.
++ Selbstdisziplinierung: Die Fahrer treiben sich wegen der Statistiken selbst an.
+- Digitales Nudging: Die Fahrer erhalten einen Bonus pro Lieferung.
+- Outsourcing: Die Aufträge gehen an einen bekannten, ausgewählten Partner.
+> Ein Bonus ist ein finanzieller Anreiz, Nudging arbeitet ohne Geld. Outsourcing richtet sich an einen bekannten Partner, nicht an eine Crowd.
+? text | These: „Die App macht die Fahrer frei, weil kein Chef mehr da ist.“ Beurteile die These.
+> **Pro:** zeitliche und örtliche Souveränität (Login, Schichtwahl), kein Vorgesetzter vor Ort.
+> **Contra:** Die Kontrolle verschwindet nicht, sondern wird **in die Technik verlagert**: Tracking, Ranglisten und Push-Nachrichten führen zu **Selbstdisziplinierung**, der Algorithmus ist unbekannt (**Informationsasymmetrie**), es fehlt eine Ansprechperson (**soziale Entfremdung**).
+> **Fazit:** Die These greift zu kurz. Formale Freiheit steht faktischer Kontrolle gegenüber.
+* mindestens ein Pro-Argument
+* Verlagerung der Kontrolle in die Technik
+* zwei Fachbegriffe (Selbstdisziplinierung, Informationsasymmetrie, Entfremdung)
+* begründetes Fazit
+:::
+
+### Aufgabe 3 · Netzeffekte und Lock-in
+
+Ein Spital nutzt seit zwölf Jahren ein stark angepasstes Klinikinformationssystem. Ein neuer Anbieter ist günstiger und moderner, trotzdem wechselt kein Spital in der Region zuerst.
+
+::: quiz A3 · Netzeffekte und Lock-in
+? text | Erkläre mit den Begriffen Lock-in-Effekt und Switching Costs, warum das Spital nicht wechselt. Nenne zwei Arten von Switching Costs.
+> Das System bildet die Prozesse ab und wurde über Jahre angepasst. Ein Wechsel verursacht hohe **Switching Costs** (Ursache), das Spital ist darum an den Anbieter gebunden (**Lock-in**, Folge).
+> Arten: **technisch und Daten** (Migration, proprietäre Formate), **Wissen und Training** (Umschulung), **vertraglich** (Laufzeit, Strafzahlung), **Integration und Ökosystem** (verknüpfte Module).
+* Switching Costs als Ursache, Lock-in als Folge
+* zwei Arten richtig
+? sc | Dass kein Spital zuerst wechselt, obwohl alle profitieren würden, nennt man …
++ Pinguineffekt
+- Excess momentum
+- Happy Engineering
+- Lockout-Effekt
+> Niemand will als Erster ins Wasser springen. Die Folge kann excess inertia sein: Der bessere Standard setzt sich nicht durch.
+? luecke | Steigt der Nutzen, weil man mit mehr Nutzern direkt kommunizieren kann, spricht man von [[direkten]] Netzeffekten. Steigt er, weil mehr Komplementärgüter entstehen, von [[indirekten]] Netzeffekten. Märkte, die schnell zu einem Anbieter kippen, heissen [[tippy]].
+> Beispiel direkt: WhatsApp. Beispiel indirekt: mehr Apps für ein Betriebssystem.
+:::
+
+### Aufgabe 4 · Supply Chain und ECR
+
+Ein Getränkehersteller beliefert eine Detailhandelskette. Die Kette hat häufig leere Regale, gleichzeitig schwanken die Bestellungen beim Hersteller viel stärker als der Abverkauf im Laden.
+
+::: quiz A4 · Supply Chain und ECR
+? text | Wie heisst das beschriebene Schwankungsphänomen? Erkläre es und nenne zwei Ursachen.
+> **Bullwhip-Effekt**: Kleine Nachfrageschwankungen beim Endkunden schaukeln sich stromaufwärts immer stärker auf, weil jede Stufe nur die Bestellungen ihrer Nachbarstufe kennt.
+> Ursachen: **Auftragsbündelung**, **Preisschwankungen** mit Vorratskäufen (forward buying), **Rationierung**.
+* Begriff und Mechanismus
+* zwei Ursachen
+? sc | Hersteller und Kette vereinbaren Vendor Managed Inventory. Wer bestimmt danach Bestellmengen und Zeitpunkte?
++ der Hersteller als Lieferant, auf Basis der Abverkaufsdaten des Händlers
+- die Filialleitung der Kette
+- der Spediteur
+- ein externes Category-Management-Team
+> VMI ist lieferantengesteuerte Bestandsführung. Es bekämpft zugleich den Bullwhip-Effekt, weil der Lieferant echte Abverkaufsdaten sieht.
+? zuordnung | Ordne die ECR-Begriffe zu.
+= Efficient Unit Loads :: standardisierte Ladungsträger für volle Transporteinheiten
+= Roll Cage Sequencing :: Rollcontainer in Einräumreihenfolge beladen
+= Cross-Docking :: Umschlag ohne Einlagerung im Distributionszentrum
+= Category Management :: Warengruppen als Geschäftsfelder nach Konsumentenbedürfnissen
+> Die ersten drei gehören zur Supply Side, Category Management ist die Demand Side von ECR.
+:::
+
+### Aufgabe 5 · Handelsmanagement
+
+Ein Supermarkt baut seine Filiale um. Die Kunden sollen an möglichst vielen Abteilungen vorbeigehen, Markenartikel sollen gut gesehen werden, und ein Chipshersteller bezahlt für die Aufnahme seiner neuen Sorte ins Regal.
+
+::: quiz A5 · Handelsmanagement
+? text | Was unterscheidet Zwangslauf von Individuallauf? Welcher passt zum Ziel des Supermarkts, und welches Risiko für das Kundenwohlbefinden hat er?
+> **Zwangslauf**: vorgegebene Route durch möglichst viele Zonen, mehr Kontakte mit dem Sortiment und **Impulskäufe**. **Individuallauf**: freie Bewegung, schnell zum Gesuchten.
+> Der Supermarkt will Kontakte erhöhen, also **Zwangslauf**. Risiko: **gefühlter Zwang** bei eiligen Kunden.
+* beide Begriffe richtig abgegrenzt
+* Zwangslauf gewählt mit Begründung
+* Risiko genannt
+? luecke | Markenartikel gehören in die [[Sichtzone]], denn „eye-level is buy-level“. Die einmalige Zahlung des Chipsherstellers für den Regalplatz heisst [[Slotting Allowance|Slotting Allowances]]. Bleibt die neue Sorte unter den Zielen, zahlt er eine [[Failure Fee]].
+> Pay-to-stay Fees dagegen zahlt ein Hersteller, damit ein etabliertes Produkt gelistet bleibt.
+? text | Was unterscheidet Shrinkflation von Skimpflation? Gib je ein Beispiel aus dem Supermarkt.
+> Beides sind **versteckte Preiserhöhungen** bei gleichem Preis. **Shrinkflation**: Die **Menge** sinkt (Chipstüte mit weniger Inhalt). **Skimpflation**: Die **Qualität** sinkt (Butter durch Pflanzenfett ersetzt, weniger Personal).
+* versteckte Preiserhöhung
+* Menge vs. Qualität mit Beispielen
+:::
+
+### Aufgabe 6 · Organisationstheorien
+
+Ein Callcenter misst jede Minute, gibt Gesprächsskripte vor und bezahlt nur nach Anzahl Anrufe. Die Leitung wundert sich, dass die Teams trotzdem eigene Regeln entwickeln und sich gegenseitig bremsen.
+
+::: quiz A6 · Organisationstheorien
+? text | Welche klassische Organisationstheorie prägt das Callcenter, und welche erklärt das Verhalten der Teams? Vergleiche die beiden nach dem Menschenbild.
+> Das Callcenter folgt dem **Tayloristischen Ansatz** (Scientific Management): Der Mensch gilt als leistungsunwillig und nur durch Geld motivierbar, darum Messung, Vorgaben und Stücklohn.
+> Das Verhalten der Teams erklärt der **Human-Relations-Ansatz**: Der Mensch ist ein **soziales Wesen**. Es entsteht eine **informale Organisation** mit eigenen Normen, z. B. Leistungszurückhaltung wie in den Hawthorne-Studien.
+* Taylor richtig zugeordnet mit Menschenbild
+* Human Relations mit sozialem Menschenbild
+* informale Organisation oder Hawthorne-Befund
+? zuordnung | Ordne die Begriffe zu.
+= Effektivität :: die richtigen Dinge tun (Zielerreichung)
+= Effizienz :: die Dinge richtig tun (Wirtschaftlichkeit)
+= Linking Pin :: verbindet als Mitglied zweier Gruppen die Ebenen
+= Holakratie :: Organisation aus Rollen und Kreisen
+> Link (Holakratie) und Linking Pin (System überlappender Gruppen) nicht verwechseln.
+? sc | Wofür steht VUCA?
++ Volatilität, Unsicherheit, Komplexität, Ambiguität
+- Vision, Umsetzung, Controlling, Anpassung
+- Verantwortung, Unternehmertum, Kooperation, Agilität
+- Volatilität, Unabhängigkeit, Kreativität, Automatisierung
+> Die VUCA-Welt führt zur agilen Organisation.
+:::
+
+### Aufgabe 7 · Organisation gestalten
+
+Ein Maschinenbauer mit einem einzigen Produkt hat drei Geschäftsbereiche zugekauft und verkauft nun Maschinen, Ersatzteile und Software. Die Zahlen sind schlecht, die Geschäftsleitung plant eine Reorganisation.
+
+::: quiz A7 · Organisation gestalten
+? text | Erkläre die Fit-Hypothese und leite ab, welche Struktur nach der Diversifikation passt.
+> Die **Fit-Hypothese** besagt, dass eine Struktur nur **effektiv** ist, wenn sie zu ihren **Kontextbedingungen** passt (System-Umwelt-Fit extern, Intra-System-Fit intern).
+> Mit einem Produkt passte die **funktionale Organisation** (Verrichtungsprinzip). Nach der **Diversifikation** passt eine **divisionale Organisation** nach Sparten (Objektprinzip): structure follows strategy (Intra-System-Fit).
+* Fit-Hypothese definiert
+* funktional → divisional mit Strategiebezug
+? text | Die schlechten Zahlen sind für den Wandel Segen und Fluch zugleich. Erläutere je einen Grund.
+> **Segen:** Die **Dringlichkeit** ist offensichtlich, Gewohnheiten verlieren ihre Kraft, und die Führung kann unpopuläre Schritte **legitimieren**.
+> **Fluch:** Es fehlen **Ressourcen** für Investitionen in den Wandel (Schulung, IT), und **Angst** um die Stelle lässt Mitarbeitende am Bekannten festhalten.
+* ein begünstigender Grund
+* ein erschwerender Grund
+? text | Bilde ein Beispiel für eine heimliche Spielregel in diesem Unternehmen (offizielle Regel, heimliche Spielregel, Problem).
+> **Offiziell:** Jede Sparte wird am Jahresbudget gemessen, das sich am Verbrauch des Vorjahres orientiert. **Heimlich:** „Gib im Dezember alles aus, sonst wird gekürzt.“ **Problem:** Verschwendung, Sparsamkeit wird bestraft.
+> Auch richtig: andere Beispiele, solange die drei Teile logisch zusammenhängen.
+* offizielle Regel
+* daraus folgende heimliche Spielregel
+* Problem für das Unternehmen
+:::
+
+### Aufgabe 8 · E-Commerce
+
+Ein Bergführerverband will seine Tourenbeschreibungen online kostenpflichtig anbieten. Der Shop hat 40’000 Besuche pro Monat und eine Conversion Rate von 1,5 %, der durchschnittliche Warenkorb beträgt 24 Franken.
+
+::: quiz A8 · E-Commerce
+? text | Definiere Preisdifferenzierung, erkläre, warum sie für Online-Güter gut geeignet ist, und gib für zwei Formen ein konkretes Beispiel aus dem Fall.
+> **Preisdifferenzierung**: unterschiedliche Preise für dieselbe oder ähnliche Leistung bei verschiedenen Kundengruppen, um deren **Zahlungsbereitschaft** abzuschöpfen.
+> **Online geeignet**: Grenzkosten fast null, Versionierung ohne Mehrkosten, Daten zeigen die Zahlungsbereitschaft, personalisierte Zugänge, Preise schnell änderbar.
+> Beispiele: **qualitativ** (Basis mit Text, Premium mit GPS-Tracks und Kartenarchiv), **personenbezogen** (Rabatt für Verbandsmitglieder), **mengenbezogen** (Jahresabo günstiger als Einzeltouren), **zeitbezogen** (ältere Touren gratis).
+* Definition mit Zahlungsbereitschaft
+* zwei Gründe für Online-Güter
+* zwei Formen mit passendem Beispiel
+? zahl | Wie hoch ist der monatliche Umsatz? | 14400 | 1 | CHF
+> Käufe: 40’000 × 1,5 % = 600. Umsatz: 600 × 24 = **14’400 Franken**.
+? zuordnung | Welcher Dark Pattern ist das?
+= Das Abo ist mit einem Klick abgeschlossen, kündigen geht nur per Brief. :: Roach Motel
+= „Nein danke, ich gehe lieber unvorbereitet auf Tour.“ :: Confirmshaming
+= Eine Versicherung ist im Warenkorb schon angekreuzt. :: Sneak into Basket
+= Die Bearbeitungsgebühr erscheint erst im letzten Schritt. :: Hidden Costs
+> Dark Patterns sind unfaire Design-Tricks, die zu ungewollten Handlungen verleiten.
+:::
+
+### Aufgabe 9 · Wissensmanagement
+
+Die langjährige Leiterin der Disposition eines Transportunternehmens geht in einem halben Jahr in Pension. Sie kennt alle Spezialkunden und weiss „aus dem Gefühl“, welche Tour bei welchem Wetter klappt.
+
+::: quiz A9 · Wissensmanagement
+? text | Welche Art von Wissen hat die Leiterin vor allem? Grenze sie von der anderen Art ab und erkläre, warum es „sticky“ ist.
+> Vor allem **implizites Wissen**: Erfahrungswissen und Können, unbewusst und an die Person gebunden.
+> **Explizites Wissen** lässt sich in Texten, Formeln oder Datenbanken festhalten und sprachlich weitergeben.
+> **Sticky**: Implizites Wissen klebt an der Person, lässt sich kaum erfassen und nur über gemeinsame Praxis weitergeben. Geht sie, geht es verloren.
+* implizites Wissen erkannt
+* Abgrenzung zu explizitem Wissen
+* sticky erklärt
+? text | Begründe, warum sie eine Schlüsselperson ist, und nenne zwei Massnahmen gegen den Wissensverlust.
+> Kriterien: **exklusives Wissen**, **Vernetzung** und Kundenbeziehungen, **mangelnde Ersetzbarkeit**, **kritische Auswirkungen** bei Ausfall.
+> Massnahmen: Tandem oder Doppelbesetzung mit einer Nachfolgerin, kritische Abläufe dokumentieren, Übergabe- und Offboarding-Interviews.
+* zwei Kriterien
+* zwei Massnahmen
+? luecke | Zeichen werden nach Regeln zu [[Daten]], mit Kontext und Bedeutung zu [[Information|Informationen]] und vernetzt mit Erfahrung zu [[Wissen]].
+> Beispiel: „1200 km“ sind Daten, „Reichweite des Lastwagens 1200 km“ ist Information, „damit schaffen wir die Tour ohne Laden“ ist Wissen.
+:::
+
+### Aufgabe 10 · Teamarbeit und CSCW
+
+Ein hybrides Projektteam streitet seit Wochen darüber, ob zuerst die App oder die Website gebaut wird. Die Projektleiterin will den Streit per E-Mail klären.
+
+::: quiz A10 · Teamarbeit und CSCW
+? text | Beurteile die Medienwahl der Projektleiterin mit der Media Richness Theory.
+> Die Theorie sagt: Ein Medium ist effektiv, wenn seine **Reichhaltigkeit** zur Aufgabe passt. Bei **Unsicherheit** (fehlende Fakten) genügen wenig reichhaltige Medien, bei **Mehrdeutigkeit** (verschiedene Interpretationen) braucht es reichhaltige Medien.
+> Der Streit ist **mehrdeutig**, E-Mail ist zu arm (wenig Feedback, wenige Hinweisreize). Besser: Face-to-Face oder Video.
+* Reichhaltigkeit und Passung
+* Unsicherheit vs. Mehrdeutigkeit
+* Fall richtig beurteilt mit Alternative
+? zuordnung | Ordne die Begriffe zu.
+= Kooperation :: gemeinsames Material, aber Individualziele
+= Kollaboration :: gemeinsames Gruppenziel mit verstärktem Gruppenfokus
+= Koordination :: Management von Abhängigkeiten zwischen Aktivitäten
+= Awareness :: Wissen über die Aktivitäten der anderen
+> Kollaboration umfasst Kommunikation, Koordination und Kooperation.
+? sc | Was ist laut Google Project Aristotle der wichtigste Faktor erfolgreicher Teams?
++ psychologische Sicherheit
+- Verlässlichkeit
+- Fachwissen der Mitglieder
+- Teamgrösse
+> Reihenfolge: psychologische Sicherheit, Verlässlichkeit, Struktur und Klarheit, Sinnhaftigkeit, Wirkung.
+:::
+
+# Probeprüfung B {#b}
+
+::: probe 90 60
+**Probeprüfung B**: 10 Aufgaben, 90 Minuten, keine Hilfsmittel. Mach sie erst, wenn du A ausgewertet und die schwachen Wochen wiederholt hast.
+:::
+
+### Aufgabe 1 · Wertschöpfung und Wettbewerb
+
+Ein Online-Buchhändler denkt darüber nach, wo ein neues Informationssystem den grössten Nutzen bringt. Gleichzeitig drängen Marktplätze und E-Books in seinen Markt.
+
+::: quiz B1 · Wertschöpfung und Wettbewerb
+? zuordnung | In welche Aktivität von Porters Wertkette gehört die Anwendung?
+= Lagerverwaltung für den Wareneingang :: Eingangslogistik
+= Versandsteuerung zu den Kunden :: Ausgangslogistik
+= Personalisierte Buchempfehlungen :: Marketing und Vertrieb
+= Self-Service-Portal für Rücksendungen :: Kundendienst
+> Primär: Eingangslogistik, Operationen, Ausgangslogistik, Marketing und Vertrieb, Kundendienst. Unterstützend: Infrastruktur, Personal, Technologieentwicklung, Beschaffung.
+? text | Analysiere mit drei der fünf Wettbewerbskräfte nach Porter, wie das Internet die Lage des Buchhändlers verändert.
+> **Bedrohung durch neue Anbieter**: Tiefe Eintrittsbarrieren, Marktplätze treten leicht ein.
+> **Substitute**: E-Books und Hörbücher ersetzen das gedruckte Buch.
+> **Verhandlungsmacht der Abnehmer**: Preisvergleiche machen Kunden mächtiger.
+> **Rivalität**: steigt, der Wettbewerb verlagert sich auf den Preis. Folge: Druck auf Margen.
+* drei Kräfte korrekt benannt
+* je mit Bezug zum Fall
+* Wirkung auf Gewinnpotenzial
+? text | Grenze Transaktionskosten von Opportunitätskosten ab, je mit Beispiel aus dem Buchhandel.
+> **Transaktionskosten**: Kosten für Koordination und Kontrolle eines Austauschs, ex ante (Suche, Verhandlung) und ex post (Überwachung, Durchsetzung). Beispiel: Verhandlung der Konditionen mit einem Verlag.
+> **Opportunitätskosten**: entgangener Nutzen der besten nicht gewählten Alternative, kein Geldabfluss. Beispiel: Die Zeit für die Verhandlungen fehlt für das Marketing.
+* Transaktionskosten mit ex ante/ex post und Beispiel
+* Opportunitätskosten als entgangener Nutzen mit Beispiel
+:::
+
+### Aufgabe 2 · Crowdsourcing und Plattformregulierung
+
+Ein Sportartikelhersteller lässt über eine Plattform Ideen für ein neues Velozubehör sammeln. Parallel prüft ein Kurierdienst, ob seine Fahrer wirklich selbständig sind.
+
+::: quiz B2 · Crowdsourcing und Plattformregulierung
+? text | Definiere Crowdsourcing, grenze es von Outsourcing ab und nenne zwei Mehrwerte für den Hersteller.
+> **Crowdsourcing**: Auslagerung einer Aufgabe an eine **unbestimmte, unbekannte Gruppe** über einen **offenen Aufruf**, meist über eine Internet-Plattform.
+> **Outsourcing**: Auslagerung an einen **bekannten, ausgewählten Partner** mit Vertrag.
+> Mehrwerte: an die Masse gelangen, globale Suche, konkurrierende Lösungen, kumulative Beiträge, flexibler Fremdbezug.
+* Definition mit unbestimmter Gruppe und offenem Aufruf
+* Abgrenzung zum bekannten Partner
+* zwei Mehrwerte
+? zuordnung | Welcher Begriff passt?
+= formell selbständig, aber weisungsgebunden für nur eine Plattform :: Scheinselbständigkeit
+= Plattform muss beweisen, dass keine Anstellung vorliegt :: Beweislastumkehr
+= Plattformeinkommen wird nicht versteuert :: Virtuelle Schwarzarbeit
+= Kombination von abhängiger und selbständiger Arbeit :: Erwerbshybridisierung
+> Beweislastumkehr ist das Mittel der EU-Richtlinie gegen Scheinselbständigkeit.
+? text | Was bedeutet Dekommodifizierung der Arbeit, und warum erleben Plattformarbeitende in den USA ihre Arbeit eher als Autonomiegewinn als in Deutschland?
+> **Dekommodifizierung**: Existenz und Wohlergehen hängen nicht vollständig vom Verkauf der Arbeitskraft ab, dank Sozialversicherungen und Arbeitsrecht.
+> In Deutschland ist sie stark, Plattformarbeit ist eher **Nebeneinkommen**. In den USA ist sie schwach, Plattformarbeit ist oft **Haupteinkommen** und wird mangels Alternativen als Autonomiegewinn erlebt.
+* Definition
+* Vergleich der beiden Länder mit Begründung
+:::
+
+### Aufgabe 3 · Softwareökonomie und Arbeitswelt
+
+Eine Gemeinde überlegt, ihre Büros auf Open-Source-Software umzustellen. Ein Politiker meint: „Mit KI brauchen wir bald ohnehin die Hälfte der Angestellten nicht mehr.“
+
+::: quiz B3 · Softwareökonomie und Arbeitswelt
+? text | Nenne drei Gründe, warum sich die Softwareindustrie von anderen Branchen unterscheidet.
+> 1. **Kostenstruktur**: hohe Fixkosten für die erste Kopie, fast keine variablen Kosten.
+> 2. **Internationalisierung**: weltweiter Vertrieb in Sekunden, Heimvorteil spielt kaum eine Rolle.
+> 3. **Netzeffekte**: Märkte kippen oft zu einem Anbieter (Winner takes it all).
+* drei korrekte Gründe
+? text | Was bedeutet Happy Engineering, und welches Problem sehen Kooths et al. darin?
+> **Happy Engineering**: Open-Source-Entwickler arbeiten vor allem an Projekten nach ihren **eigenen Vorlieben**.
+> Problem: **Entwicklerorientierung ist nicht Kundenorientierung**. Ohne Preise lässt sich Konsumentensouveränität nicht durchsetzen, Ressourcen fliessen in Programme, die niemand braucht.
+* Definition
+* Problem Entwickler- statt Kundenorientierung
+? text | Beurteile die Aussage des Politikers mit den Kernbotschaften der Vorlesung.
+> **Zu pauschal**: Automatisierung verändert die **Gesamtbeschäftigung bisher kaum**, aber die **Struktur**: Verschiebung von Routine- zu komplexen Aufgaben, neue Anforderungen.
+> Es gibt **Verlierer**: Personen mit Routinetätigkeiten und Geringqualifizierte. Darum braucht es **Reskilling**.
+* Gesamtbeschäftigung vs. Struktur
+* Verlierer benannt
+* Massnahme Reskilling
+:::
+
+### Aufgabe 4 · Logistik und Lieferanten
+
+Eine Bäckereikette mit 60 kleinen Filialen in der Innenstadt bezieht Waren von vielen Herstellern. Pro Filiale und Hersteller sind die Mengen klein.
+
+::: quiz B4 · Logistik und Lieferanten
+? text | Welches Cross-Docking-Verfahren passt? Grenze es vom anderen Verfahren ab.
+> **Zweistufiges Cross-Docking**: Artikelreine Ganzpaletten werden **im Terminal** aufgebrochen und filialbezogen kommissioniert. Passt, weil die Mengen pro Filiale für eigene Paletten zu klein sind.
+> **Einstufig**: Der **Hersteller** kommissioniert filialrein, das Terminal schlägt nur um. Sinnvoll bei grossen Mengen je Filiale.
+* zweistufig gewählt mit Begründung
+* einstufig korrekt abgegrenzt
+? luecke | Efficient Administration nutzt die [[EAN|GTIN]] als einheitliche Artikelnummer und [[EDI]] für den elektronischen Austausch von Bestellungen und Rechnungen. Das Ziel von ECR ist, die [[Konsumentenzufriedenheit|Kundenzufriedenheit]] zu maximieren und die Kosten der ganzen Kette zu minimieren.
+> ECR heisst effiziente Reaktion auf die Kundennachfrage, durch Kooperation von Hersteller und Händler.
+? text | Ein Mehllieferant erfüllt die Hygienevorgaben noch nicht, ein anderer ist seit Jahren zuverlässig. Grenze Lieferantenentwicklung von Lieferantenintegration ab und ordne die beiden zu.
+> **Lieferantenentwicklung**: gezielte, **einseitige** Förderung eines Lieferanten, der die Anforderungen **noch nicht** erfüllt (Schulung). Passt zum ersten.
+> **Lieferantenintegration**: enge, **beidseitige** Einbindung eines **bereits qualifizierten** Lieferanten in die eigenen Prozesse (gemeinsame Planung, EDI). Passt zum zweiten.
+* Entwicklung einseitig, noch nicht qualifiziert
+* Integration beidseitig, schon qualifiziert
+* richtige Zuordnung
+:::
+
+### Aufgabe 5 · Laden und Preis
+
+Ein Elektronikhändler setzt in der Filiale digitale Preisschilder, einen intelligenten Spiegel für Kopfhörer und Bildschirme an jeder Wand ein. Der Fernseher im Prospekt ist stark verbilligt.
+
+::: quiz B5 · Laden und Preis
+? zuordnung | Ordne die Begriffe zu.
+= stark verbilligter, häufig verglichener Artikel für das Preisimage :: Eckartikel
+= kritische Kontaktpunkte, die das Zufriedenheitsurteil prägen :: Moments of Truth
+= gezielte Inhalte in Echtzeit an bestimmte Filialen :: Narrowcasting
+= Pasta und Tomatensauce nebeneinander :: Verbundplatzierung
+> Eckartikel nutzen, dass Kunden nur wenige Preise kennen. Verdient wird an anderen Artikeln.
+? text | Warum setzt der Händler digitale Preisschilder ein, und welche Kritik gibt es aus Kundensicht?
+> **Gründe**: Preise per Klick in allen Filialen ändern, tiefere Personalkosten, **Dynamic Pricing** im Laden je nach Nachfrage.
+> **Kritik**: Preisänderungen sind weniger sichtbar, Preise schlechter vergleichbar, Gefühl der Manipulation, wenn bei hoher Nachfrage erhöht wird.
+* zwei Gründe
+* Kritik aus Kundensicht
+? text | Grenze Erlebnisorientierung von Versorgungsorientierung ab und begründe, welche zum Elektronikhändler passt.
+> **Versorgungsorientierung**: schnelle, effiziente Bedarfsdeckung, funktionale Gestaltung. **Erlebnisorientierung**: Neben Grund- und Funktionsnutzen ist das **Erlebnis** kaufrelevant (Spass, Abwechslung, Interaktion).
+> Mit Spiegel und Bildschirmen setzt der Händler auf **Erlebnisorientierung**, z. B. Hands-on-Stationen zum Ausprobieren.
+* beide Konzepte abgegrenzt
+* begründete Zuordnung
+:::
+
+### Aufgabe 6 · Führung und agile Organisation
+
+Ein Softwarehaus schafft die klassischen Abteilungsleitungen ab und organisiert sich in Rollen und Kreisen. Ein Teil der Belegschaft ist froh, ein anderer verunsichert.
+
+::: quiz B6 · Führung und agile Organisation
+? text | Erkläre „Führung zur Selbstführung“ nach Sprenger und nenne die drei Bedingungen, unter denen Selbstführung sinnvoll ist.
+> **Führung zur Selbstführung**: Die Führung entwickelt Mitarbeitende so, dass sie möglichst **ohne Führung** auskommen, statt sie mit Incentives zu motivieren.
+> Bedingungen: Mitarbeitende sind **bereit und entwickelt**, die Aufgabe ist **nicht dringlich** und **wenig strukturiert**.
+* Definition
+* drei Bedingungen
+? text | Was bedeutet Entgrenzung der Unternehmung? Gib zwei Beispiele und grenze vertikale von horizontaler Kooperation ab.
+> **Entgrenzung**: Die Grenzen der Unternehmung werden undeutlicher, Mitglieder und Nichtmitglieder sind schwer zu unterscheiden. Beispiele: Freelancer, Telearbeit, Kunden in der Produktentwicklung.
+> **Vertikal**: Partner auf verschiedenen Wertschöpfungsstufen. **Horizontal**: Partner auf derselben Stufe, oft Konkurrenten.
+* Definition mit zwei Beispielen
+* vertikal vs. horizontal richtig
+? sc | Welches Merkmal gehört zum Bürokratieansatz von Max Weber?
++ Aktenmässigkeit und unpersönliche Regeln
+- teilautonome Gruppen mit Wir-Gefühl
+- Rollen und Kreise statt Stellen
+- Führung zur Selbstführung
+> Weitere Merkmale: Spezialisierung, Hierarchie, Dienstweg, Laufbahn.
+:::
+
+### Aufgabe 7 · Kultur, IT-Organisation und Teamentwicklung
+
+In einer Versicherung bauen die Fachabteilungen eigene Cloud-Tools, ohne die IT zu fragen. Die neue CIO will die IT „vom Lieferanten zum Treiber“ machen.
+
+::: quiz B7 · Kultur, IT-Organisation und Teamentwicklung
+? text | Was ist Schatten-IT, warum entsteht sie, und wie sollte die CIO damit umgehen?
+> **Schatten-IT**: autonome Beschaffung, Entwicklung und Betrieb von Informationssystemen durch Fachbereiche **ohne Einbindung der IT-Abteilung**.
+> **Ursache**: mangelhafte Abstimmung von Fachbereich und IT, eigene Lösung ist schneller, verstärkt durch Cloud-Services.
+> **Umgang**: kein Verbot, sondern den Fachbereich als Akteur akzeptieren und die dezentrale IT gezielt managen (Regeln, Beratung, Sicherheit).
+* Definition
+* Ursache
+* Umgang ohne Verbot
+? zuordnung | Ordne die Begriffe zu.
+= Plan – Build – Run :: altes, statisches Paradigma der IT
+= Innovate – Design – Transform :: neues Paradigma der IT
+= Peter-Prinzip :: Aufstieg bis zur Stufe der eigenen Unfähigkeit
+= Fail Fast :: früh und günstig scheitern, um schnell zu lernen
+> Die IT soll vom Effizienz-Lieferanten zum Treiber der Transformation werden.
+? text | Erkläre das Kulturmodell nach Schein mit je einem Beispiel aus der Versicherung.
+> 1. **Artefakte** (sichtbar): Sprache, Logos, Tools, z. B. Kleidervorschrift oder eingesetzte Software.
+> 2. **Werte und Normen**: was als wichtig gilt, z. B. Sicherheit und Genauigkeit.
+> 3. **Grundannahmen** (unbewusst): z. B. „Fehler darf man nicht machen“.
+> Wandel muss bis zu den Grundannahmen wirken.
+* drei Ebenen richtig
+* je ein passendes Beispiel
+:::
+
+### Aufgabe 8 · Geschäftsmodelle und Retouren
+
+Ein Modehändler verschickt Boxen mit fünf vorausgewählten Kleidungsstücken nach einem Stilfragebogen. Die Retourenquote ist hoch.
+
+::: quiz B8 · Geschäftsmodelle und Retouren
+? text | Wie heisst das Geschäftsmodell? Beschreibe es mit den drei Komponenten eines Geschäftsmodells.
+> **Curated Commerce**. **Nutzenversprechen**: Vorauswahl, Stilberatung, weniger Choice Overload, Zeitersparnis. **Architektur der Wertschöpfung**: Algorithmen und Stilberater, personalintensiv. **Ertragsmodell**: Kunden mit höherer Zahlungsbereitschaft, die Bequemlichkeit schätzen.
+* Curated Commerce erkannt
+* drei Komponenten richtig gefüllt
+? text | Unterscheide präventives von kurativem Retourenmanagement, je mit Beispiel für diesen Händler.
+> **Präventiv**: Retouren vermeiden, bevor sie entstehen, z. B. genauere Stilfragebögen, Grössenberater, Bewertungen der Kunden.
+> **Kurativ**: entstandene Retouren effizient abwickeln, z. B. schnelle Prüfung, Aufbereitung und Wiederverkauf.
+* präventiv mit Beispiel
+* kurativ mit Beispiel
+? zuordnung | Ordne die Begriffe zu.
+= E-Commerce :: Kauf und Verkauf über elektronische Kanäle als Teil des E-Business
+= Mass Customization :: Kunden konfigurieren ihr Produkt in Massenproduktion
+= Auswahlparadoxon :: zu viele Optionen führen zu keiner Entscheidung
+= Distanzprinzip :: Kontakt ohne persönliche Begegnung
+> E-Business umfasst alle Geschäftsprozesse, E-Commerce nur Kauf und Verkauf.
+:::
+
+### Aufgabe 9 · Lernende Organisation
+
+Ein Spital will aus Behandlungsfehlern lernen und neue Forschung schneller in den Alltag bringen.
+
+::: quiz B9 · Lernende Organisation
+? text | Erkläre Senges lernende Organisation und nenne die fünf Disziplinen.
+> Eine **lernende Organisation** erweitert kontinuierlich ihre Fähigkeit, ihre Zukunft zu gestalten. Sie ist Prozess und Kultur, keine feste Struktur.
+> Disziplinen: **Personal Mastery**, **mentale Modelle**, **gemeinsame Vision**, **Teamlernen**, **Systemdenken**.
+* Definition
+* fünf Disziplinen
+? text | Erkläre die absorptive Kapazität mit ihren drei Komponenten am Beispiel des Spitals.
+> Die **absorptive Kapazität** ist die Fähigkeit, **externes Wissen** zu erkennen, zu erwerben, zu integrieren und anzuwenden.
+> **Akquisition**: Studien und Kongresse verfolgen. **Integration**: interdisziplinäre Teams, Austauschroutinen. **Exploitation**: neue Behandlung als Pilot einführen und ausrollen.
+* Definition mit externem Wissen
+* drei Komponenten mit Beispiel
+? sc | Ein Chefarzt lehnt neue Methoden ab, weil „wir das seit 20 Jahren so machen“. Welcher Begriff passt?
++ Lockout-Effekt
+- Lock-in-Effekt
+- kollektives Vergessen
+- Intrapreneurship
+> Lockout: Man kann neues externes Wissen nicht aufnehmen, weil man am bestehenden festhält. Lock-in ist die Bindung an einen Anbieter.
+:::
+
+### Aufgabe 10 · Teams und Konflikte
+
+Ein Team arbeitet in drei Ländern und teils zu unterschiedlichen Zeiten. Seit einer Umstrukturierung gibt es Streit um Zuständigkeiten, eigentlich geht es aber um gegenseitigen Respekt.
+
+::: quiz B10 · Teams und Konflikte
+? text | Unterscheide Sach- von Beziehungskonflikten und ordne den Fall ein.
+> **Sachkonflikt**: über Ziele, Aufgaben, Lösungen. **Beziehungskonflikt**: über Vertrauen, Respekt, Macht.
+> Hier tarnt sich ein **Beziehungskonflikt als Sachkonflikt**. Ohne Vertrauen auf der Beziehungsebene blockiert das Team auch in Sachfragen.
+* beide Begriffe abgegrenzt
+* Fall als getarnter Beziehungskonflikt erkannt
+? zuordnung | Welches Tool passt in welches Feld der Raum-Zeit-Matrix?
+= gleiche Zeit, gleicher Ort :: Meeting mit Whiteboard
+= gleiche Zeit, verschiedener Ort :: Videokonferenz
+= verschiedene Zeit, gleicher Ort :: Schichtübergabebuch
+= verschiedene Zeit, verschiedener Ort :: Wiki
+> Die Matrix hilft, die Anforderungen an Kooperationssysteme zu bestimmen.
+? text | Grenze Media Richness Theory und Social Presence Theory ab.
+> **Media Richness**: Passt die **Reichhaltigkeit** eines Mediums zur **Aufgabe** (Unsicherheit oder Mehrdeutigkeit)? Aufgabenorientiert.
+> **Social Presence**: Wie stark vermittelt ein Medium das **Gefühl der Anwesenheit**? Beziehungsorientiert, bei interpersonellen Aufgaben braucht es hohe soziale Präsenz.
+* Media Richness aufgabenorientiert
+* Social Presence beziehungsorientiert
+:::
