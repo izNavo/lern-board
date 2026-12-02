@@ -3,10 +3,10 @@ kurz: DM
 reihenfolge: 4
 farbe: #5bbfb5
 farbe2: #8fd1c8
-pruefung: 2027-01-27T09:30
-pruefung_text: Mi, 27. Januar 2027 · 09:30–11:00
-pruefung_kurz: 27.01.2027 · 09:30
-pruefung_info: **90 Minuten schriftlich vor Ort**, Mi 27. Januar 2027, 09:30–11:00, Einzelarbeit, 100 % der Modulnote (Leistungsnachweis LN1). **Keine Hilfsmittel.** Diverse Aufgabentypen, alle Inhalte der Lernschritte L01 bis L10 sind prüfungsrelevant. Laut Beispielaufgaben gibt es Begriffs- und Wissensfragen (z. B. zu ECR und VMI), Lückentabellen und Zuordnungen (z. B. Prinzipal-Agent), Erklärfragen mit eigenem Beispiel (z. B. Preisdifferenzierung) und Thesen, die du analysieren und beurteilen musst. Die Bestehensgrenze steht noch nicht fest, das Training rechnet mit 60 %.
+pruefung: 2027-01-21T09:30
+pruefung_text: Do, 21. Januar 2027 · 09:30–10:30
+pruefung_kurz: 21.01.2027 · 09:30
+pruefung_info: **Do, 21. Januar 2027, 09:30–10:30, schriftlich vor Ort**, Einzelarbeit, 100 % der Modulnote (Leistungsnachweis LN1). **Keine Hilfsmittel.** Diverse Aufgabentypen, alle Inhalte der Lernschritte L01 bis L10 sind prüfungsrelevant. Laut Beispielaufgaben gibt es Begriffs- und Wissensfragen (z. B. zu ECR und VMI), Lückentabellen und Zuordnungen (z. B. Prinzipal-Agent), Erklärfragen mit eigenem Beispiel (z. B. Preisdifferenzierung) und Thesen, die du analysieren und beurteilen musst. Der Leistungsnachweis nennt 90 Minuten, der Termin ist mit 60 Minuten angesetzt: Plane mit 60 Minuten. Die Bestehensgrenze steht noch nicht fest, das Training rechnet mit 60 %.
 lerngeruest_hinweis: Diese Lernziele leiten sich aus den Folien, dem Semesterplan und der offiziellen Liste „Wichtige Begriffe“ jeder Lektion ab. Hake ab, was du ohne Unterlagen definieren, abgrenzen und an einem Beispiel erklären kannst.
 lerngeruest_tag: Lernziel
 theme: --bg:#0e1615;--panel:#131d1c;--surf:#192625;--surf2:#21302e;--line:#2f433f;--ink:#edf5f3;--soft:#c1d3cf;--mute:#8aa19c;--code:#0a1110;--topbg:rgba(14,22,21,.92);--glow1:rgba(91,191,181,.13);--glow2:rgba(143,209,200,.06);--erk1:#1d544f;--erk2:#235566;--hook:#5bbfb5;--warum:#86bfe0;--ki:#e6bf72;--link:#8fd1c8;--hover:#acdcd5;--falle:#ef8a8f;--kw:#7fcfc5;--nb:#8fd1c8
