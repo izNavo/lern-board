@@ -1,5 +1,5 @@
 titel: Probeprüfung: zweimal die ganze Digital-Management-Prüfung am Stück
-untertitel: Zwei komplette Prüfungen wie am 21. Januar 2027: je 10 Aufgaben aus SW01 bis SW10, 60 Minuten, ohne Hilfsmittel. Begriffe definieren und abgrenzen, zuordnen, Fälle analysieren und Thesen beurteilen. Nach dem Abgeben siehst du alle Musterlösungen und bewertest deine Freitexte selbst.
+untertitel: Zwei komplette Prüfungen wie am 27. Januar 2027: je 10 Aufgaben aus SW01 bis SW10, 90 Minuten, ohne Hilfsmittel. Begriffe definieren und abgrenzen, zuordnen, Fälle analysieren und Thesen beurteilen. Nach dem Abgeben siehst du alle Musterlösungen und bewertest deine Freitexte selbst.
 ---
 
 ::: warum
@@ -7,13 +7,13 @@ Die Wochen-Trainings prüfen ein Thema nach dem anderen. An der Prüfung kommt a
 :::
 
 ::: merke
-**So läuft es:** 10 Aufgaben, eine pro Lernschritt, rund 6 Minuten pro Aufgabe. Etwa die Hälfte der Fragen sind **Begriffsfragen** (definieren, abgrenzen, zuordnen, Lücken füllen), die andere Hälfte **Fall- und Erklärfragen** (anwenden, begründen, beurteilen). Schreib die Freitexte in ganzen Sätzen und mit den Fachbegriffen der Folien, aber knapp. Auswahl-, Zuordnungs- und Lückenfragen werden sofort ausgewertet, Freitexte bewertest du nach dem Abgeben selbst mit den Bewertungspunkten. Sei streng: „richtig“ nur, wenn alle Punkte drin sind. Das Training rechnet mit einer Bestehensgrenze von **60 %**.
+**So läuft es:** 10 Aufgaben, eine pro Lernschritt, rund 9 Minuten pro Aufgabe. Etwa die Hälfte der Fragen sind **Begriffsfragen** (definieren, abgrenzen, zuordnen, Lücken füllen), die andere Hälfte **Fall- und Erklärfragen** (anwenden, begründen, beurteilen). Schreib die Freitexte in ganzen Sätzen und mit den Fachbegriffen der Folien, aber knapp. Auswahl-, Zuordnungs- und Lückenfragen werden sofort ausgewertet, Freitexte bewertest du nach dem Abgeben selbst mit den Bewertungspunkten. Sei streng: „richtig“ nur, wenn alle Punkte drin sind. Das Training rechnet mit einer Bestehensgrenze von **60 %**.
 :::
 
 # Probeprüfung A {#a}
 
-::: probe 60 60
-**Probeprüfung A**: 10 Aufgaben, 60 Minuten, keine Hilfsmittel. Die Aufgaben erscheinen, sobald du startest. Musterlösungen siehst du erst nach dem Abgeben. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
+::: probe 90 60
+**Probeprüfung A**: 10 Aufgaben, 90 Minuten, keine Hilfsmittel. Die Aufgaben erscheinen, sobald du startest. Musterlösungen siehst du erst nach dem Abgeben. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
 :::
 
 ### Aufgabe 1 · Prinzipal und Agent
@@ -249,8 +249,8 @@ Ein hybrides Projektteam streitet seit Wochen darüber, ob zuerst die App oder d
 
 # Probeprüfung B {#b}
 
-::: probe 60 60
-**Probeprüfung B**: 10 Aufgaben, 60 Minuten, keine Hilfsmittel. Mach sie erst, wenn du A ausgewertet und die schwachen Wochen wiederholt hast.
+::: probe 90 60
+**Probeprüfung B**: 10 Aufgaben, 90 Minuten, keine Hilfsmittel. Mach sie erst, wenn du A ausgewertet und die schwachen Wochen wiederholt hast.
 :::
 
 ### Aufgabe 1 · Wertschöpfung und Wettbewerb
