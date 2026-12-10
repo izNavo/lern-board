@@ -1,5 +1,5 @@
 titel: Probeprüfung: zweimal die ganze ERP-Prüfung am Stück
-untertitel: Zwei komplette Prüfungen wie am 3. Februar: je 9 Aufgaben aus SW01 bis SW10, 90 Minuten. Erklären, beurteilen und rechnen gemischt. Nach dem Abgeben siehst du alle Musterlösungen und bewertest deine Freitexte selbst.
+untertitel: Zwei komplette Prüfungen wie am 3. Februar: je 10 Aufgaben aus SW01 bis SW13, 90 Minuten. Erklären, beurteilen und rechnen gemischt. Nach dem Abgeben siehst du alle Musterlösungen und bewertest deine Freitexte selbst.
 ---
 
 ::: warum
@@ -7,13 +7,13 @@ Die Wochen-Trainings prüfen ein Thema nach dem anderen. An der Prüfung kommt a
 :::
 
 ::: merke
-**So läuft es:** 9 Aufgaben, rund 10 Minuten pro Aufgabe. Schreib die Freitexte wie an der Prüfung in ganzen Sätzen und mit Fachbegriffen, aber knapp: Was ist das Problem, warum, was folgt daraus? Rechnungen werden sofort ausgewertet, Freitexte bewertest du nach dem Abgeben selbst mit den Bewertungspunkten. Sei dabei streng: „richtig“ nur, wenn alle Punkte drin sind. Das Training rechnet mit einer Bestehensgrenze von **60 %**. Die offiziellen Hilfsmittel und die Grenze klärst du in der Prüfungsvorbereitung am 17. Dezember.
+**So läuft es:** 10 Aufgaben, rund 9 Minuten pro Aufgabe. Schreib die Freitexte wie an der Prüfung in ganzen Sätzen und mit Fachbegriffen, aber knapp: Was ist das Problem, warum, was folgt daraus? Rechnungen werden sofort ausgewertet, Freitexte bewertest du nach dem Abgeben selbst mit den Bewertungspunkten. Sei dabei streng: „richtig“ nur, wenn alle Punkte drin sind. Das Training rechnet mit einer Bestehensgrenze von **60 %**. Die offiziellen Hilfsmittel und die Grenze klärst du in der Prüfungsvorbereitung am 17. Dezember.
 :::
 
 # Probeprüfung A {#a}
 
 ::: probe 90 60
-**Probeprüfung A**: 9 Aufgaben, 90 Minuten. Die Aufgaben erscheinen, sobald du startest. Musterlösungen siehst du erst nach dem Abgeben. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
+**Probeprüfung A**: 10 Aufgaben, 90 Minuten. Die Aufgaben erscheinen, sobald du startest. Musterlösungen siehst du erst nach dem Abgeben. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
 :::
 
 ### Aufgabe 1 · ERP-Grundlagen
@@ -224,10 +224,26 @@ Für 200 Sets in Woche 12 (heute Woche 0) braucht es pro Set 2 Sensoren (Lager 8
 * Forecast oder Bestellbezug prüfen
 :::
 
+### Aufgabe 10 · Cashflow und KI im ERP
+
+Ein Eventtechnik-Verleiher hat zu Beginn des Monats 60 (in TCHF) flüssige Mittel. Im Monat: Kundenzahlungen 310, Löhne 140, Lieferanten 95, Miete 25, Kauf neuer Lichtanlagen 90, Verkauf alter Anlagen 15, Kreditaufnahme 30, Kredittilgung 20. Die Geschäftsleitung überlegt zudem, einen KI-Agenten für die Kreditorenbuchhaltung einzuführen.
+
+::: quiz A10 · Cashflow und KI im ERP
+? zahl | Wie hoch ist der Free Cashflow? | -25 | 0 | TCHF
+> Operativ 310 − 140 − 95 − 25 = **+50**. Investiv −90 + 15 = −75. Free Cashflow 50 + (−75) = **−25**.
+? zahl | Wie hoch sind die flüssigen Mittel am Ende des Monats? | 45 | 0 | TCHF
+> Finanziell +30 − 20 = +10. Veränderung 50 − 75 + 10 = −15, Endbestand 60 − 15 = **45**.
+? text | Der Agent soll eingehende Rechnungen selbst buchen und bezahlen. Lege fest, was er darf und was ein Mensch freigeben muss, und begründe mit zwei Gestaltungsprinzipien.
+> Der Agent darf Rechnungen **lesen**, Kontierung **vorschlagen** und bei erfolgreichem 3-Way-Match bis zu einer **Betragsgrenze** selbst buchen. **Zahlungsfreigaben** über der Grenze, Rechnungen ohne Bestellbezug und jede **Änderung von Bankdaten** gehen an einen Menschen.
+> Prinzipien: **Autonomie nach Risiko staffeln** (Betragsgrenzen, Ausnahmen an Menschen) und **Agenten wie Mitarbeitende führen** (Rolle, Berechtigung, Limite, Protokoll). Dazu: KI schlägt vor, Regeln buchen.
+* Grenze Agent vs. Mensch konkret
+* zwei Prinzipien richtig
+:::
+
 # Probeprüfung B {#b}
 
 ::: probe 90 60
-**Probeprüfung B**: 9 Aufgaben, 90 Minuten. Mach sie erst, wenn du A ausgewertet und die schwachen Wochen wiederholt hast.
+**Probeprüfung B**: 10 Aufgaben, 90 Minuten. Mach sie erst, wenn du A ausgewertet und die schwachen Wochen wiederholt hast.
 :::
 
 ### Aufgabe 1 · IT-Strategie und ERP-Einführung
@@ -429,4 +445,25 @@ Ein Produkt braucht drei Teile von verschiedenen Lieferanten: A (96 % rechtzeiti
 * Status über Gebunden begründet
 * Ursache klären
 * konkrete Massnahme mit Freigabe
+:::
+
+### Aufgabe 10 · KI im ERP und Liquiditätskrise
+
+Eine Modellbank hat 40 flüssige Mittel, 110 langfristige Kredite, 125 Kundeneinlagen und 25 Eigenkapital (in Mio. CHF). Ein Händler will für die Disposition „KI einführen, weil unsere Stammdaten chaotisch sind“.
+
+::: quiz B10 · KI im ERP und Liquiditätskrise
+? zahl | Kunden wollen 55 abziehen. Wie viel Liquidität fehlt der Bank? | 15 | 0 | Mio. CHF
+> 55 − 40 = **15**. Die Kredite sind Vermögen, aber nicht sofort Geld.
+? sc | Was geschieht mit dem Eigenkapital, wenn die Bank 40 auszahlt?
++ Es bleibt bei 25, weil flüssige Mittel und Einlagen gleich stark sinken
+- Es sinkt um 40
+- Es steigt, weil die Schulden kleiner werden
+- Es sinkt auf null
+> Ein Liquiditätsengpass ist noch kein Verlust. Verluste entstehen erst bei Notverkäufen von Krediten unter Wert.
+? text | Beurteile die Aussage des Händlers mit der Datenpyramide und der Arbeitsteilung zwischen KI und MRP.
+> **Falsch gedacht.** Jede Stufe der Datenpyramide setzt die darunterliegende voraus: Ohne saubere Stammdaten misst das Reporting falsch, die Prognose lernt aus falschen Daten, und ein Agent handelt falsch. Schlechte Daten machen KI nur schneller falsch.
+> **Arbeitsteilung:** KI (ML) verbessert die Prognose des unabhängigen Bedarfs, der MRP-Lauf rechnet deterministisch mit Stückliste, Bestand, Lieferzeit und Losgrösse. Stimmen diese Stammdaten nicht, ist jeder Vorschlag falsch. Zuerst bereinigen (KI darf Dubletten und Auffälligkeiten vorschlagen, der Fachbereich entscheidet), dann KI.
+* Datenpyramide: Daten vor KI
+* ML für Prognose, MRP rechnet
+* KI hilft beim Bereinigen, Mensch entscheidet
 :::
