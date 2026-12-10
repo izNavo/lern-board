@@ -115,7 +115,7 @@ for t in range(0, 4):
 print(x)
 ```
 > Schritte mit den Raten bei $t = 0, 1, 2, 3$: $0 + 6 + 12 + 18 = 36$, also 86.
-? sc | Warum liefert der Code weniger als die exakte Rechnung?
+? sc | Der Code gibt 86 Stück aus, exakt sind es $50 + \int_0^4 6t\,dt = 98$. Warum liefert der Code weniger?
 + Er nimmt in jedem Schritt die Rate am linken Rand. Weil die Rate steigt, ist sie dort zu klein.
 - Python rundet die Zwischenergebnisse ab.
 - `range(0, 4)` lässt den Startwert weg.
@@ -127,7 +127,7 @@ print(x)
 
 ### Aufgabe 5 · Graphen lesen
 
-Die Abbildung zeigt den Graphen der **Ableitung** $f'$, nicht von $f$ selbst.
+Die Abbildung zeigt den Graphen der **Ableitung** $f'(x) = (x + 1)(x - 2)$, nicht von $f$ selbst. Das ist eine nach oben offene Parabel mit Nullstellen bei $x = -1$ und $x = 2$ und Tiefpunkt bei $x = 0.5$.
 
 ::: figur Graph von f′ (nicht f). Nullstellen bei x = −1 und x = 2
 import numpy as np
@@ -303,7 +303,7 @@ print(gebuehr(300))
 > Konto, Follower und Lager merken sich, was früher passiert ist. Sie haben einen Zustand.
 ? zahl | Ein Kühlschrank-Modell: $\dot{x} = 2 - 0.1\,x$ ($x$ in °C). Bei welcher Temperatur stellt sich das Gleichgewicht ein? | 20 | 0.001
 > $2 - 0.1\,x = 0 \Rightarrow x = 20$.
-? zahl | Gleiches Modell: Wie gross ist die Änderungsrate bei $x = 80$ (in °C pro Zeiteinheit)? | -6 | 0.001
+? zahl | Kühlschrank-Modell $\dot{x} = 2 - 0.1\,x$ ($x$ in °C). Wie gross ist die Änderungsrate bei $x = 80$ (in °C pro Zeiteinheit)? | -6 | 0.001
 > $2 - 0.1 \cdot 80 = -6$. Die Temperatur sinkt, und zwar umso schneller, je weiter sie vom Gleichgewicht weg ist.
 ? luecke | Beim logistischen Wachstum ist die Zuflussrate am Anfang [[klein]], bei $x = k/2$ am [[grössten|groessten|höchsten]] und nahe der Kapazität $k$ fast [[null|0]].
 > Darum die S-Form: langsam, schnell, langsam.
@@ -356,7 +356,7 @@ print((math.log(2 + dt) - math.log(2)) / dt)
 
 ### Aufgabe 4 · Monotonie und Krümmung
 
-Die Abbildung zeigt den Graphen der **zweiten Ableitung** $f''$.
+Die Abbildung zeigt den Graphen der **zweiten Ableitung** $f''(x) = 2 - x$, nicht von $f$ selbst. Das ist eine fallende Gerade mit Nullstelle bei $x = 2$.
 
 ::: figur Graph von f″ (nicht f). Nullstelle bei x = 2
 import numpy as np
@@ -404,7 +404,7 @@ ax.set_xlabel("x"); ax.set_ylabel("f''(x)"); ax.legend()
 > Kettenregel: $B'(t) = 500 \cdot (-0.2) \cdot e^{-0.2t}$, bei 0 also $-100$.
 ? zahl | Berechne $\int_0^3 (2t + 1)\,dt$. | 12 | 0.001
 > $[t^2 + t]_0^3 = 9 + 3 = 12$.
-? sc | Python berechnet dasselbe Integral schrittweise mit `dt = 0.1` und erhält 11.7. Was ist der beste Schluss?
+? sc | Exakt ist $\int_0^3 (2t + 1)\,dt = 12$. Python berechnet dasselbe Integral schrittweise mit `dt = 0.1` und erhält 11.7. Was ist der beste Schluss?
 + Das passt: numerisch mit Rechtecken, mit kleinerem `dt` rückt der Wert näher an 12.
 - Die exakte Rechnung ist falsch.
 - Der Code hat einen Fehler, er müsste genau 12 liefern.
@@ -489,7 +489,7 @@ print(sp.solve(sp.diff(f, x), x))
 
 ### Aufgabe 9 · Zustandsebene
 
-Die Abbildung zeigt ein Räuber-Beute-System ohne Tragfähigkeit in der Zustandsebene.
+Die Abbildung zeigt ein Räuber-Beute-System ohne Tragfähigkeit, $\dot{x} = a\,x - b\,x\,y$ (Beute) und $\dot{y} = c\,x\,y - d\,y$ (Räuber), in der Zustandsebene. Start bei 6 Beutetieren und 1 Räuber.
 
 ::: figur Zustandsebene: Beute x waagrecht, Räuber y senkrecht. Start beim Punkt
 import numpy as np
