@@ -1603,7 +1603,7 @@ function liste(t) {
   if (mail()) { if (!ich) { ich = { n: get('lernstand-name') || null, s: 0, ich: true, p: {}, w: 0, r: 0 }; rows.push(ich); }
     ich.p = eigene(); ich.n = get('lernstand-name') || ich.n; }
   rows.forEach(r => { r.pk = punkte(r.p, t); r.name = r.n || spass(r.s); });
-  const sicht = rows.filter(r => r.pk > 0 || r.ich).sort((a, b) => b.pk - a.pk || (a.ich ? -1 : b.ich ? 1 : 0) || a.name.localeCompare(b.name));
+  const sicht = rows.sort((a, b) => b.pk - a.pk || (a.ich ? -1 : b.ich ? 1 : 0) || a.name.localeCompare(b.name));
   sicht.forEach((r, i) => { r.rang = i && sicht[i - 1].pk === r.pk ? sicht[i - 1].rang : i + 1; });
   return sicht;
 }
@@ -1641,6 +1641,7 @@ css.textContent = `
 .lb-pod .ich .nm{color:var(--lbm)}
 .lb-av{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;font-weight:800;font-size:12.5px;color:#17121a}
 .lb-pod .lb-av{width:42px;height:42px;font-size:15px;margin-top:6px}.lb-pod .p1 .lb-av{width:50px;height:50px;font-size:17px;outline:3px solid #f7c850;outline-offset:2px}
+.lb-alle{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:4px 8px 6px}
 .lb-rows{display:flex;flex-direction:column;gap:4px}
 .lb-row{display:grid;grid-template-columns:26px 30px 1fr auto;align-items:center;gap:9px;padding:7px 8px;border-radius:12px}
 .lb-row.ich{background:color-mix(in srgb,var(--lbm) 16%,transparent);outline:1px solid color-mix(in srgb,var(--lbm) 45%,transparent)}
@@ -1685,7 +1686,7 @@ function zeichne() {
   const rows = liste(tab), m = maxi(tab), ich = rows.find(r => r.ich);
   const topW = Math.max(0, ...rows.map(r => r.w || 0)), aufst = topW > 0 ? rows.filter(r => r.w === topW) : [];
   const tabs = [['global', 'Global', '']].concat((kat || []).map(k => [k.id, k.kurz, k.farbe]));
-  const pod = rows.filter(r => r.pk > 0).slice(0, 3), rest = rows.filter(r => !pod.includes(r));
+  const pod = rows.filter(r => r.pk > 0).slice(0, 3), rest = rows;
   const podHtml = pod.length ? `<div class="lb-pod">${[1, 0, 2].map(i => { const r = pod[i]; if (!r) return '<div></div>';
       return `<div class="p${r.rang <= 3 ? r.rang : i + 1}${r.ich ? ' ich' : ''}"><div class="med">${['🥇', '🥈', '🥉'][Math.min(r.rang, 3) - 1]}</div>${av(r)}<div class="nm" title="${esc(r.name)}">${esc(r.name)}</div><div class="pt">${zahl(r.pk)} Pkt${r.r >= 2 ? ' · 🔥' + r.r : ''}</div><div class="sockel">${r.rang}</div></div>`; }).join('')}</div>` : '';
   const zeile = r => { const proz = m ? Math.round(r.pk / m * 100) : 0, lv = level(proz);
@@ -1702,8 +1703,8 @@ function zeichne() {
   }
   box.innerHTML = `<div class="lb-p" role="dialog" aria-label="Rangliste"><div class="lb-h"><div class="t"><span style="font-size:22px">🏆</span><h3>Rangliste</h3><button class="x" type="button" aria-label="Zuklappen" title="Zuklappen">×</button></div>`
     + `<p>${SPRUECHE[new Date().getDate() % SPRUECHE.length]}</p><div class="lb-tabs">${tabs.map(([id, n, c]) => `<button type="button" data-t="${id}" class="${id === tab ? 'on' : ''}"${c ? ` style="--c:${c}"` : ''} title="${esc(id === 'global' ? 'Alle Module zusammen' : (kat.find(k => k.id === id) || {}).name)}">${esc(n)}</button>`).join('')}</div></div>`
-    + `<div class="lb-b">${fehler && !daten ? '<div class="lb-leer">Die Rangliste ist gerade nicht erreichbar (offline?).</div>' : !daten ? '<div class="lb-leer">Lädt …</div>' : !rows.length ? '<div class="lb-leer">Noch niemand hat hier Punkte. Deine Chance auf Platz 1.</div>' : podHtml + `<div class="lb-rows">${rest.map(zeile).join('')}</div>`}`
-    + (ich && pod.includes(ich) ? `<div class="lb-rows" style="margin-top:6px">${zeile(ich)}</div>` : '') + `</div>`
+    + `<div class="lb-b">${fehler && !daten ? '<div class="lb-leer">Die Rangliste ist gerade nicht erreichbar (offline?).</div>' : !daten ? '<div class="lb-leer">Lädt …</div>' : !rows.length ? '<div class="lb-leer">Noch niemand hat hier Punkte. Deine Chance auf Platz 1.</div>' : podHtml + `<div class="lb-alle">Alle ${rows.length}</div><div class="lb-rows">${rest.map(zeile).join('')}</div>`}`
+    + `</div>`
     + `<div class="lb-f">${ziel}<div class="leg">Pro Thema: Sitzt 3 · Teilweise 2 · Noch nicht 1 · Offen 0 Punkte. 🔥 = Tage in Folge mit neuen Punkten.</div></div></div>`;
   box.querySelector('.x').onclick = () => { offen = false; put(OFFEN, '0'); zeichne(); };
   box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; put(TAB, tab); zeichne(); });
