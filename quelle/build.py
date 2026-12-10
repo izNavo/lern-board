@@ -242,7 +242,7 @@ def block(kind, title, body):
         h = f'<div class="formel"><h4>{esc(title)}</h4>{md(chr(10).join(main))}'
         if cases:
             h += '<div class="cases">' + "".join(
-                f'<div class="case"><span class="cl">{inl(c[0])}</span><span class="cm">{inl(c[1]) if "`" in c[1] else c[1].strip()}</span><span class="ce">{inl(c[2]) if len(c) > 2 else ""}</span></div>'
+                f'<div class="case"><span class="cl">{inl(c[0])}</span><span class="cm">{inl(c[1]) if ("`" in c[1] or "**" in c[1]) else c[1].strip()}</span><span class="ce">{inl(c[2]) if len(c) > 2 else ""}</span></div>'
                 for c in cases) + "</div>"
         return h + "</div>"
     if kind == "video":
@@ -446,7 +446,7 @@ def render_fb(mod):
     html = "".join(secs)
     if MATH:
         rendered = render_math(); html = re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], html)
-    mod["fb"] = {"html": html, "toc": toc, "titel": meta.get("titel", "Formelblatt"), "untertitel": meta.get("untertitel", "")}
+    mod["fb"] = {"html": html, "toc": toc, "titel": meta.get("titel", "Formelblatt"), "untertitel": meta.get("untertitel", ""), "suche": meta.get("suche", "")}
 
 def fb_btn(mod):
     return '<button class="btn fbbtn" type="button" data-fbauf title="Formelblatt öffnen (Taste F)">Formelblatt</button>' if mod.get("fb") else ""
@@ -459,7 +459,7 @@ def fb_drawer(mod, wid=""):
             f'<aside class="fb-p" role="dialog" aria-modal="true" aria-label="{esc(fb["titel"])}">'
             f'<header class="fb-h"><b>{esc(fb["titel"])}</b><a class="fb-ganz" href="formelblatt.html" target="_blank" rel="noopener">Ganze Seite ↗</a>'
             f'<button class="fb-x" type="button" data-fbzu aria-label="Schliessen">×</button>'
-            f'<input class="fb-q" type="search" placeholder="Suchen, z. B. Kettenregel, Barwert, Newton" aria-label="Formelblatt durchsuchen">'
+            f'<input class="fb-q" type="search" placeholder="{esc(fb.get("suche") or "Suchen, z. B. Kettenregel, Barwert, Newton")}" aria-label="Formelblatt durchsuchen">'
             f'<nav class="fb-nav">{chips}</nav></header>'
             f'<div class="fb-c">{fb["html"]}<p class="fb-leer" hidden>Nichts gefunden. Anderes Stichwort probieren.</p></div></aside></div>')
 
