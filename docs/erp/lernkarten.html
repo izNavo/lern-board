@@ -2295,7 +2295,7 @@ if (document.querySelector('[data-lg]')) {
 
 /* Prüfungstraining: Single/Multiple Choice, Zahl, Lückentext, Zuordnung.
    Antworten pro Frage: lernboard-antwort-v1 = {frage-id: {a: Antwort, ok: 0/1, l: 1 wenn Lösung gezeigt}} (synchronisiert, wenn angemeldet).
-   Daraus wird der Status des Themas automatisch gesetzt: begonnen = Noch nicht, ab 75 % richtig = Teilweise, alles richtig = Sitzt. */
+   Daraus wird der Status des Themas automatisch gesetzt: begonnen = Noch nicht, ab 50 % richtig = Teilweise, alles richtig = Sitzt. */
 {
 const K = 'lernboard-antwort-v1', ALT = 'lernboard-quiz-v1', SK = 'lernboard-status-v1'; let an = {};
 const jl = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
@@ -2329,7 +2329,7 @@ function status(sec) {
   const stat = sec && sec.querySelector('.stat[data-id]'); if (!stat) return;
   const qq = [...sec.querySelectorAll('.q')]; if (!qq.length) return;
   const e = qq.map(q => an[q.dataset.q]).filter(Boolean); if (!e.some(x => 'ok' in x)) return;
-  const r = e.filter(x => x.ok === 1).length / qq.length, v = r === 1 ? 3 : r >= 0.75 ? 2 : 1;
+  const r = e.filter(x => x.ok === 1).length / qq.length, v = r === 1 ? 3 : r >= 0.5 ? 2 : 1;
   const st = jl(SK); if (st[stat.dataset.id] === v) return;
   st[stat.dataset.id] = v; const neu = JSON.stringify(st);
   try { localStorage.setItem(SK, neu); } catch (x) {}
