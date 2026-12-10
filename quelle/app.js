@@ -355,3 +355,21 @@ if (document.querySelector('.quiz')) {
   addEventListener('storage', e => { if (e.key === K) { lade(); zaehlen(); } });
 }
 }
+
+/* Wochenleiste: Pfeile links und rechts, wenn nicht alle Wochen Platz haben; aktuelle Woche wird sichtbar gescrollt. */
+document.querySelectorAll('header.top nav.weeks').forEach(nav => {
+  if (!nav.querySelector('a')) return;
+  const wrap = document.createElement('div'); wrap.className = 'wwrap';
+  const pf = (cls, txt, lab) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'wpf ' + cls; b.textContent = txt; b.setAttribute('aria-label', lab); return b; };
+  const li = pf('li', '‹', 'Frühere Wochen'), re = pf('re', '›', 'Spätere Wochen');
+  nav.before(wrap); wrap.append(li, nav, re);
+  const schritt = d => nav.scrollBy({ left: d * Math.max(120, nav.clientWidth * 0.7), behavior: 'smooth' });
+  li.addEventListener('click', () => schritt(-1)); re.addEventListener('click', () => schritt(1));
+  const pruef = () => { const voll = nav.scrollWidth > nav.clientWidth + 2;
+    wrap.classList.toggle('voll', voll);
+    li.disabled = nav.scrollLeft < 2; re.disabled = nav.scrollLeft + nav.clientWidth > nav.scrollWidth - 2; };
+  nav.addEventListener('scroll', pruef, { passive: true }); addEventListener('resize', pruef);
+  nav.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && nav.scrollWidth > nav.clientWidth) { nav.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  const on = nav.querySelector('a.on'); if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  pruef();
+});

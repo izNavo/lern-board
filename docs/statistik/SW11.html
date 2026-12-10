@@ -24,7 +24,10 @@ a{color:inherit}p{margin:.7em 0}strong{color:#fff}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 17px Outfit,sans-serif;white-space:nowrap}
 .brand img{width:34px;height:34px;border-radius:9px}
 .modname{font-size:14px;color:var(--soft);white-space:nowrap;padding-left:14px;border-left:1px solid var(--line)}
-.weeks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.weeks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}.weeks::-webkit-scrollbar{display:none}
+.wwrap{display:flex;align-items:center;gap:4px;flex:1;min-width:0}.wwrap .weeks{min-width:0}
+.wpf{display:none;flex:none;width:32px;height:32px;border-radius:99px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;padding:0 0 2px}.wpf:hover:not(:disabled){background:var(--surf2)}.wpf:disabled{opacity:.3;cursor:default}.wwrap.voll .wpf{display:block}
+@media print{.wpf{display:none!important}}
 .weeks a,.weeks span{flex:none;font-size:14px;font-weight:500;padding:6px 12px;border-radius:99px;text-decoration:none;color:var(--soft)}
 .weeks a:hover{background:var(--surf2)}.weeks a.on{background:var(--mod);color:#1a1020}.weeks span{opacity:.35}
 .btn{font:500 14px Inter,sans-serif;border:1px solid var(--line);color:var(--ink);background:var(--surf);border-radius:99px;padding:7px 15px;cursor:pointer;white-space:nowrap;text-decoration:none}
@@ -151,7 +154,7 @@ details summary::before{content:"+ ";font-weight:600}details[open] summary::befo
 html.ls-an .io{display:none}.io small{color:var(--mute);font-size:12.5px;line-height:1.45}
 @media(max-width:1180px){.topic{grid-template-columns:minmax(0,1fr)}.topic>*,.topic>.lab{grid-column:1}.topic>.lab{border:0;padding:0;margin-top:30px;margin-bottom:-22px}}
 @media(max-width:860px){.panel{grid-template-columns:minmax(0,1fr)}.side{display:none}.mob{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.mob a{font-size:14px;text-decoration:none;background:var(--surf);border:1px solid var(--line);border-radius:99px;padding:5px 12px}.brand span,.modname{display:none}.top{padding:0 14px;gap:10px}.board .side{display:block;position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}}
-@media(max-width:860px){.top{flex-wrap:wrap;height:auto;min-height:62px;padding:8px 14px 6px;row-gap:6px}.top .brand{margin-right:auto}.top .weeks{order:9;flex:1 0 100%;margin:0 -14px;padding:0 14px 2px;scroll-padding-inline:14px}html:has(.top .weeks){--top:100px}}
+@media(max-width:860px){.top{flex-wrap:wrap;height:auto;min-height:62px;padding:8px 14px 6px;row-gap:6px}.top .brand{margin-right:auto}.top .weeks{order:9;flex:1 0 100%;margin:0 -14px;padding:0 14px 2px;scroll-padding-inline:14px}.top .wwrap{order:9;flex:1 0 100%}.top .wwrap .weeks{margin:0;padding:0 0 2px;flex:1}html:has(.top .weeks){--top:100px}}
 @media(max-width:600px){.formel .katex-display>.katex{font-size:1.15em}.formel{padding:16px}.case,.notes,dl.begriffe{grid-template-columns:minmax(0,1fr)}.notes dd{margin-bottom:6px}body{font-size:16px}.pdf{display:none}}
 /* Druck/PDF: helles Papier */
 @media print{
@@ -906,6 +909,24 @@ if (document.querySelector('.quiz')) {
   addEventListener('storage', e => { if (e.key === K) { lade(); zaehlen(); } });
 }
 }
+
+/* Wochenleiste: Pfeile links und rechts, wenn nicht alle Wochen Platz haben; aktuelle Woche wird sichtbar gescrollt. */
+document.querySelectorAll('header.top nav.weeks').forEach(nav => {
+  if (!nav.querySelector('a')) return;
+  const wrap = document.createElement('div'); wrap.className = 'wwrap';
+  const pf = (cls, txt, lab) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'wpf ' + cls; b.textContent = txt; b.setAttribute('aria-label', lab); return b; };
+  const li = pf('li', '‹', 'Frühere Wochen'), re = pf('re', '›', 'Spätere Wochen');
+  nav.before(wrap); wrap.append(li, nav, re);
+  const schritt = d => nav.scrollBy({ left: d * Math.max(120, nav.clientWidth * 0.7), behavior: 'smooth' });
+  li.addEventListener('click', () => schritt(-1)); re.addEventListener('click', () => schritt(1));
+  const pruef = () => { const voll = nav.scrollWidth > nav.clientWidth + 2;
+    wrap.classList.toggle('voll', voll);
+    li.disabled = nav.scrollLeft < 2; re.disabled = nav.scrollLeft + nav.clientWidth > nav.scrollWidth - 2; };
+  nav.addEventListener('scroll', pruef, { passive: true }); addEventListener('resize', pruef);
+  nav.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && nav.scrollWidth > nav.clientWidth) { nav.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  const on = nav.querySelector('a.on'); if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  pruef();
+});
 
 /* Lernstand speichern: gleicher Stand auf allen Geräten, Anmeldung nur mit E-Mail (ohne Passwort).
    Ohne Anmeldung bleibt alles lokal im Browser. Synchronisiert werden alle localStorage-Einträge,
