@@ -308,7 +308,7 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     a = Q / "assets"
     katex = (a / "katex.css").read_text() if "katex" in main else ""
     ico = lambda n: "data:image/png;base64," + base64.b64encode((a / n).read_bytes()).decode()
-    rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8") + "\n" + (Q / "sync.js").read_text(encoding="utf-8"),
+    rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8") + "\n" + (Q / "sync.js").read_text(encoding="utf-8") + "\n" + (Q / "rangliste.js").read_text(encoding="utf-8"),
            "{{ICON32}}": ico("icon-32.png"), "{{ICON}}": ico("icon-96.png"), "{{R}}": r, "{{PAGETITLE}}": esc(title), "{{MOD}}": mod.get("farbe", "#e59ad6"), "{{MOD2}}": mod.get("farbe2", "#c4a8f0"),
            "{{TOPNAV}}": topnav, "{{THEME}}": (f"<style>@media screen{{:root{{{mod['theme']}}}}}</style>" if mod.get("theme") else "") + (f"<style>@media print{{:root{{{mod['druck']}}}}}</style>" if mod.get("druck") else ""), "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
     for k, v in rep.items(): tpl = tpl.replace(k, v)
@@ -558,6 +558,19 @@ def assets():
     css = re.sub(r"url\((fonts/[^)]+?\.(?:woff2|woff|ttf))\)", font, css)
     (a / "katex.css").write_text(re.sub(r",url\(\) format\(\"(woff|truetype)\"\)", "", css))
 
+# ---------- Rangliste: Anzahl Themen pro Modul (für die Maximalpunkte), als docs/rangliste.json ----------
+def katalog(mods):
+    out = []
+    for m in mods:
+        n = 0
+        for w in m["weeks"]:
+            if not w["file"].exists(): continue
+            body = w["file"].read_text(encoding="utf-8").partition("\n---\n")[2]
+            body = re.sub(r"^::: (\w+)[ \t]*(.*?)\n(.*?)\n:::[ \t]*$", "", body, flags=re.S | re.M)
+            n += sum(1 for i, c in enumerate(re.split(r"^# ", "\n" + body, flags=re.M)) if i and c.strip() and c.partition("\n")[0].strip())
+        out.append({"id": m["id"], "name": m.get("name", m["id"]), "kurz": m.get("kurz", m["id"][:2]).upper(), "farbe": m.get("farbe", "#e59ad6"), "themen": n})
+    (OUT / "rangliste.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+
 if __name__ == "__main__":
     pdf = "--pdf" in sys.argv
     assets(); mods = load_modules()
@@ -566,4 +579,4 @@ if __name__ == "__main__":
         for w in m["weeks"]:
             if w["file"].exists(): build_week(m, w, pdf); render_kurz(m, w)
         build_trainer(m); build_fb_page(m)
-    build_board(mods)
+    build_board(mods); katalog(mods)

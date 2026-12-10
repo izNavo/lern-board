@@ -74,6 +74,9 @@ css.textContent = `@keyframes ls-rein{from{opacity:0;transform:translateY(24px) 
 .ls-user{display:flex;align-items:center;gap:7px;margin-top:20px;padding:6px 2px 0;border-top:1px solid var(--line);font-size:12px;color:var(--mute);min-width:0}
 .side:has(>.ls-user){display:flex;flex-direction:column}.side>*{flex-shrink:0}.side>.ls-user{margin:auto -18px -30px -22px;position:sticky;bottom:-30px;background:var(--panel);padding:9px 18px 11px 22px}.side>:nth-last-child(2){margin-bottom:26px}
 html.ls-an .io small{display:none}main>.ls-user{max-width:440px;margin:28px 0 0}
+.ls-user .nm{flex:none;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:700;cursor:pointer}.ls-user .nm.leer{color:var(--mod,#d29a92);font-weight:600}
+.ls-user .nm-in{flex:0 1 130px;min-width:60px;padding:3px 7px;border-radius:7px;border:1px solid var(--mod,#d29a92);background:var(--surf);color:var(--ink);font:inherit;font-size:12.5px}
+.ls-user button.stift{text-decoration:none;font-size:13px;color:var(--soft);padding:2px 3px}.ls-user button.stift:hover{color:var(--mod,#d29a92)}
 .ls-user .mail{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft)}
 .ls-user i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--s3,#3fd3e8)}
 .ls-user[data-s=laeuft] i{background:var(--s2,#f7bb45)}.ls-user[data-s=fehler] i{background:var(--s1,#e06a8a)}
@@ -90,7 +93,23 @@ const karte = el('div', 'ls-karte', `<button class="x" title="Verkleinern" aria-
   <p>Melde dich mit deiner E-Mail an, dann hast du auf Handy, Laptop und PC denselben Stand. Kein Passwort nötig.</p>
   <form><input type="email" placeholder="deine@email.ch" autocomplete="email" required><button class="go">Anmelden</button></form>`);
 const pill = el('button', 'ls-pill', 'Lernstand speichern'); pill.type = 'button';
-const user = el('div', 'ls-user', '<i title="Angemeldet, Lernstand wird gespeichert"></i><span class="mail"></span><button type="button" title="Abmelden">Abmelden</button>');
+const user = el('div', 'ls-user', '<i title="Angemeldet, Lernstand wird gespeichert"></i><span class="nm"></span><button type="button" class="stift" title="Namen für die Rangliste ändern" aria-label="Namen ändern">✎</button><span class="mail"></span><button type="button" class="ab" title="Abmelden">Abmelden</button>');
+/* Name für die Rangliste: mit dem Stift direkt hier ändern */
+const NAME = 'lernstand-name';
+const nameZeigen = () => { const n = ls.getItem(NAME) || ''; const s = user.querySelector('.nm'); s.textContent = n || 'Namen wählen'; s.classList.toggle('leer', !n); s.title = n ? 'Dein Name in der Rangliste' : 'Gib dir einen Namen für die Rangliste'; };
+addEventListener('lb-name-da', nameZeigen);
+user.querySelector('.stift').onclick = user.querySelector('.nm').onclick = () => {
+  if (user.querySelector('.nm-in')) return;
+  const s = user.querySelector('.nm'), inp = document.createElement('input'); inp.className = 'nm-in'; inp.maxLength = 24; inp.value = ls.getItem(NAME) || ''; inp.placeholder = 'Dein Name';
+  s.hidden = true; s.after(inp); inp.focus(); inp.select(); let fertig = false;
+  const zu = () => { inp.remove(); s.hidden = false; nameZeigen(); };
+  const sichern = () => { if (fertig) return; fertig = true; const v = inp.value.trim().replace(/\s+/g, ' ');
+    if (v === (ls.getItem(NAME) || '')) return zu();
+    rpc('lb_name', { mail, name: v }).then(n => { if (n) raw.call(ls, NAME, n); else rawDel.call(ls, NAME); zu(); dispatchEvent(new Event('lb-name')); })
+      .catch(() => { zu(); alert('Der Name konnte nicht gespeichert werden. Bist du online?'); }); };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); sichern(); } if (e.key === 'Escape') { fertig = true; zu(); } };
+  inp.onblur = sichern;
+};
 /* Angemeldet-Box: unten in der Seitenleiste, wo sie fehlt (Handy) am Ende der Seite */
 const platz = () => { const side = document.querySelector('.side'), main = document.querySelector('main');
   if (side && getComputedStyle(side).display !== 'none') { if (user.parentNode !== side) side.appendChild(user); }
@@ -101,7 +120,7 @@ function zeige(s) {
   const zu = ls.getItem(ZU) === '1';
   document.documentElement.classList.toggle('ls-an', !!mail);
   karte.hidden = !!mail || zu; pill.hidden = !!mail || !zu; user.hidden = !mail;
-  if (mail) { user.querySelector('.mail').textContent = mail; user.querySelector('.mail').title = mail; user.dataset.s = s || 'ok';
+  if (mail) { nameZeigen(); user.querySelector('.mail').textContent = mail; user.querySelector('.mail').title = mail; user.dataset.s = s || 'ok';
     user.title = s === 'fehler' ? 'Abgleich hat nicht geklappt (offline?)' : s === 'laeuft' ? 'Wird abgeglichen …' : 'Lernstand ist gespeichert'; }
 }
 karte.querySelector('.x').onclick = () => { raw.call(ls, ZU, '1'); zeige(); };
@@ -111,8 +130,8 @@ karte.querySelector('form').onsubmit = e => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return;
   mail = v; raw.call(ls, MAIL, v); setMeta({}); zeige('laeuft'); abgleich();   // neues Konto auf diesem Gerät: Stände vereinen
 };
-user.querySelector('button').onclick = () => { if (!confirm('Abmelden? Dein Lernstand bleibt gespeichert und auch auf diesem Gerät erhalten.')) return;
-  mail = ''; rawDel.call(ls, MAIL); zeige(); };
+user.querySelector('.ab').onclick = () => { if (!confirm('Abmelden? Dein Lernstand bleibt gespeichert und auch auf diesem Gerät erhalten.')) return;
+  mail = ''; rawDel.call(ls, MAIL); rawDel.call(ls, NAME); zeige(); };
 
 zeige(mail ? 'laeuft' : '');
 if (mail) abgleich();
