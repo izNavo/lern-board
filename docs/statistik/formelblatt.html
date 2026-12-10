@@ -1467,7 +1467,7 @@ function zeichne() {
   const alle = liste('global'), me = alle.find(r => r.ich), mx = maxi('global');
   if (!offen) {
     const t = !mail() ? '<b>Rangliste</b><small>Wer lernt am meisten?</small>'
-      : `<b>${me ? 'Platz ' + me.rang : '…'}${alle.length > 1 ? ' von ' + alle.length : ''}</b><small>${zahl(me ? me.pk : 0)} / ${zahl(mx)} Punkte</small>`;
+      : `<b>${me ? 'Platz ' + me.rang : '…'}${alle.length > 1 ? ' von ' + alle.length : ''}</b><small>${zahl(me ? me.pk : 0)} / ${zahl(mx)} Punkte${me && me.r ? ' · 🔥 ' + me.r : ''}</small>`;
     box.innerHTML = `<button class="lb-pill" type="button" aria-expanded="false" title="Rangliste öffnen"><span class="pk">🏆</span><span>${t}</span></button>`;
     box.querySelector('.lb-pill').onclick = () => { offen = true; put(OFFEN, '1'); laden(); zeichne(); };
     platz(); return;
@@ -1477,16 +1477,18 @@ function zeichne() {
   const tabs = [['global', 'Global', '']].concat((kat || []).map(k => [k.id, k.kurz, k.farbe]));
   const pod = rows.filter(r => r.pk > 0).slice(0, 3), rest = rows;
   const podHtml = pod.length ? `<div class="lb-pod">${[1, 0, 2].map(i => { const r = pod[i]; if (!r) return '<div></div>';
-      return `<div class="p${r.rang <= 3 ? r.rang : i + 1}${r.ich ? ' ich' : ''}"><div class="med">${['🥇', '🥈', '🥉'][Math.min(r.rang, 3) - 1]}</div>${av(r)}<div class="nm" title="${esc(r.name)}">${esc(r.name)}</div><div class="pt">${zahl(r.pk)} Pkt${r.r >= 2 ? ' · 🔥' + r.r : ''}</div><div class="sockel">${r.rang}</div></div>`; }).join('')}</div>` : '';
+      return `<div class="p${r.rang <= 3 ? r.rang : i + 1}${r.ich ? ' ich' : ''}"><div class="med">${['🥇', '🥈', '🥉'][Math.min(r.rang, 3) - 1]}</div>${av(r)}<div class="nm" title="${esc(r.name)}">${esc(r.name)}</div><div class="pt">${zahl(r.pk)} Pkt${r.r >= 1 ? ' · 🔥' + r.r : ''}</div><div class="sockel">${r.rang}</div></div>`; }).join('')}</div>` : '';
   const zeile = r => { const proz = m ? Math.round(r.pk / m * 100) : 0, lv = level(proz);
     return `<div class="lb-row${r.ich ? ' ich' : ''}"><span class="rg">${r.rang}</span>${av(r)}<div class="nm"><b>${esc(r.name)}${r.ich ? '<span class="lb-tag du">du</span>' : ''}${aufst.includes(r) ? '<span class="lb-tag auf" title="Am meisten Punkte in den letzten 7 Tagen">🚀 Aufsteiger</span>' : ''}</b>`
-      + `<small>${lv[2]} ${lv[1]} · ${proz} %${r.r >= 2 ? ' · 🔥 ' + r.r + ' Tage in Folge' : ''}${r.w ? ' · +' + r.w + ' diese Woche' : ''}</small><div class="bar"><i style="width:${proz}%"></i></div></div>`
+      + `<small>${lv[2]} ${lv[1]} · ${proz} %${r.r >= 1 ? ' · 🔥 ' + r.r + (r.r === 1 ? ' Lerntag' : ' Lerntage') + ' in Folge' : ''}${r.w ? ' · +' + r.w + ' diese Woche' : ''}</small><div class="bar"><i style="width:${proz}%"></i></div></div>`
       + `<div class="pt"><b>${zahl(r.pk)}</b><small>/ ${zahl(m)}</small></div></div>`; };
   let ziel = '';
   if (!mail()) ziel = `<div class="ziel">Melde dich unten rechts mit deiner E-Mail an, dann spielst du mit. Danach gibst du dir unten links beim Stift einen Namen.</div>`;
   else if (ich) {
     const vor = rows.filter(r => r.pk > ich.pk).pop();
     if (!get('lernstand-name')) ziel += `<div class="ziel">Du heisst hier noch <b>${esc(ich.name)}</b>. <button type="button" data-lbname>Namen wählen</button></div>`;
+    if (ich.r && ich.z === 2) ziel += `<div class="ziel">🔥 Gestern war Pausentag. <b>Heute lernen</b>, sonst ist deine Flamme (${ich.r} ${ich.r === 1 ? 'Lerntag' : 'Lerntage'}) weg.</div>`;
+    else if (!ich.r) ziel += `<div class="ziel">🔥 Lerne heute ein Thema, dann brennt deine Flamme.</div>`;
     if (vor) { const d = vor.pk - ich.pk + 1; ziel += `<div class="ziel">Noch <b>${d} ${d === 1 ? 'Punkt' : 'Punkte'}</b> bis Platz ${vor.rang} (${esc(vor.name)}). Das sind ${Math.ceil(d / 3)} ${Math.ceil(d / 3) === 1 ? 'Thema, das' : 'Themen, die'} du neu auf „Sitzt“ bringst.</div>`; }
     else if (rows.length > 1) { const d = ich.pk - (rows.find(r => !r.ich && r.pk <= ich.pk) || { pk: 0 }).pk; ziel += `<div class="ziel">👑 Du führst${d ? ' mit <b>' + d + ' Punkten</b> Vorsprung' : ', aber jemand ist gleichauf'}. Nicht ausruhen.</div>`; }
   }
@@ -1494,7 +1496,7 @@ function zeichne() {
     + `<p>${SPRUECHE[new Date().getDate() % SPRUECHE.length]}</p><div class="lb-tabs">${tabs.map(([id, n, c]) => `<button type="button" data-t="${id}" class="${id === tab ? 'on' : ''}"${c ? ` style="--c:${c}"` : ''} title="${esc(id === 'global' ? 'Alle Module zusammen' : (kat.find(k => k.id === id) || {}).name)}">${esc(n)}</button>`).join('')}</div></div>`
     + `<div class="lb-b">${fehler && !daten ? '<div class="lb-leer">Die Rangliste ist gerade nicht erreichbar (offline?).</div>' : !daten ? '<div class="lb-leer">Lädt …</div>' : !rows.length ? '<div class="lb-leer">Noch niemand hat hier Punkte. Deine Chance auf Platz 1.</div>' : podHtml + `<div class="lb-alle">Alle ${rows.length}</div><div class="lb-rows">${rest.map(zeile).join('')}</div>`}`
     + `</div>`
-    + `<div class="lb-f">${ziel}<div class="leg">Pro Thema: Sitzt 3 · Teilweise 2 · Noch nicht 1 · Offen 0 Punkte. 🔥 = Tage in Folge mit neuen Punkten.</div></div></div>`;
+    + `<div class="lb-f">${ziel}<div class="leg">Pro Thema: Sitzt 3 · Teilweise 2 · Noch nicht 1 · Offen 0 Punkte. 🔥 = Lerntage in Folge. Ein Pausentag ist erlaubt, nach zwei verpassten Tagen ist die Flamme weg.</div></div></div>`;
   box.querySelector('.x').onclick = () => { offen = false; put(OFFEN, '0'); zeichne(); };
   box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; put(TAB, tab); zeichne(); });
   const nb = box.querySelector('[data-lbname]'); if (nb) nb.onclick = () => { const s = document.querySelector('.ls-user .stift'); if (s) { s.click(); s.scrollIntoView({ block: 'center' }); } };
