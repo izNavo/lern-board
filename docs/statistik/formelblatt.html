@@ -1349,6 +1349,7 @@ zeige(mail ? 'laeuft' : '');
 if (mail) abgleich();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && mail) abgleich(); });
 })();
+
 /* Rangliste: unten rechts. Zu: eigene Punkte und Rang. Auf: Global oder pro Modul, Podest für die ersten drei.
    Punkte pro Thema: Sitzt 3, Teilweise 2, Noch nicht 1, offen 0. Die Punkte rechnet die Datenbank aus dem
    gespeicherten Status (Funktion rangliste), die eigenen Punkte kommen sofort aus diesem Browser. */

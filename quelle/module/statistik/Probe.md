@@ -21,22 +21,22 @@ Die Wochen-Trainings prüfen ein Thema nach dem anderen. An der Prüfung kommt a
 Spontix vergleicht zwei Buchungskanäle. Neukunden: App 30 von 300 Buchungen abgeschlossen, Web 120 von 800. Stammkunden: App 160 von 200, Web 90 von 100.
 
 ::: quiz A1 · Segmente, Simulation und pandas
-? zahl | Wie gross ist die **Gesamtquote** des Webs in Prozent? (1 Nachkommastelle) | 23.3 | 0.05 | %
+? zahl | Buchungskanal Web: Neukunden 120 von 800 Buchungen abgeschlossen, Stammkunden 90 von 100. Wie gross ist die **Gesamtquote** des Webs (abgeschlossene Buchungen von allen Web-Buchungen) in Prozent? (1 Nachkommastelle) | 23.3 | 0.05 | %
 > $(120 + 90) / (800 + 100) = 210 / 900 = 23.3\,\%$. Die App hat $190 / 500 = 38\,\%$.
-? sc | Welche Aussage stimmt?
+? sc | Abgeschlossene Buchungen. App: Neukunden 30 von 300, Stammkunden 160 von 200. Web: Neukunden 120 von 800, Stammkunden 90 von 100. Welche Aussage stimmt?
 + Das Web ist in beiden Segmenten besser, insgesamt aber schlechter: ein Simpson-Paradoxon.
 - Die App ist in beiden Segmenten besser.
 - Das Web ist überall schlechter.
 - Man kann die Kanäle nicht vergleichen.
 > Neukunden: 15 % gegen 10 %. Stammkunden: 90 % gegen 80 %. Das Web hat aber fast nur Neukunden mit tiefer Quote.
-? zahl | Was gibt dieser Code ungefähr aus? (3 Nachkommastellen) | 0.167 | 0.005
+? zahl | Der Code simuliert 100 000 Würfe mit zwei Würfeln (Augen 1 bis 6). Was gibt er ungefähr aus? (3 Nachkommastellen) | 0.167 | 0.005
 ```
 rng = np.random.default_rng(1)
 wuerfe = rng.integers(1, 7, (100000, 2))
 print(np.mean(wuerfe.sum(axis=1) == 7))
 ```
 > Simuliert die Wahrscheinlichkeit für die Augensumme 7 mit zwei Würfeln. Exakt $6 / 36 = 1/6 = 0.167$.
-? zahl | Was gibt dieser Code aus? | 40 | 0
+? zahl | Der DataFrame enthält fünf Events mit Kategorie und Ticketpreis in CHF. Was gibt dieser Code aus? | 40 | 0
 ```
 df = pd.DataFrame({"Kategorie": ["Party", "Sport", "Party", "Kultur", "Party"],
                    "Preis":     [35, 20, 45, 30, 40]})
@@ -50,13 +50,13 @@ print(df.loc[df["Kategorie"] == "Party", "Preis"].mean())
 Wartezeiten am Spontix-Einlass in Minuten (8 Gäste): 3, 5, 4, 6, 5, 21, 4, 5.
 
 ::: quiz A2 · Kennzahlen
-? zahl | Wie gross ist der Mittelwert? (3 Nachkommastellen) | 6.625 | 0.001 | min
+? zahl | Wartezeiten am Einlass in Minuten: 3, 5, 4, 6, 5, 21, 4, 5. Wie gross ist der Mittelwert in Minuten? (3 Nachkommastellen) | 6.625 | 0.001 | min
 > Summe 53, geteilt durch 8.
-? zahl | Wie gross ist der Median nach der Kursmethode (erster Wert mit $H \geq 0.5$)? | 5 | 0 | min
+? zahl | Gleiche 8 Wartezeiten (3, 5, 4, 6, 5, 21, 4, 5 Minuten). Wie gross ist der Median nach der Kursmethode (erster Wert mit $H \geq 0.5$)? | 5 | 0 | min
 > Sortiert: 3, 4, 4, 5, 5, 5, 6, 21. Position 4 erreicht $H = 0.5$, also 5.
-? zahl | $x_{25} = 4$, $x_{75} = 5$. Wie gross ist der Quartilsabstand $Q$? | 1 | 0 | min
+? zahl | Für die gleichen Wartezeiten gilt: 25 %-Quantil $x_{25} = 4$ Minuten, 75 %-Quantil $x_{75} = 5$ Minuten. Wie gross ist der Quartilsabstand $Q$ in Minuten? | 1 | 0 | min
 > $5 - 4 = 1$.
-? sc | Die Standardabweichung ist 5.5 Minuten, $Q$ nur 1 Minute. Was schliesst du?
+? sc | Bei den Wartezeiten ist die Standardabweichung 5.5 Minuten, der Quartilsabstand $Q$ nur 1 Minute. Was schliesst du?
 + Ein extremer Wert (21) bläht $s$ auf. Die mittlere Hälfte liegt eng beieinander.
 - Die Daten streuen gleichmässig stark.
 - Es wurde mit `ddof=1` gerechnet.
@@ -83,21 +83,21 @@ ax.set_xlabel("Ticketpreis in CHF"); ax.set_xlim(10, 60)
 :::
 
 ::: quiz A3 · Grafiken lesen
-? sc | In welcher Stadt ist der **typische** Preis (Median) höher?
+? sc | Boxplot der Ticketpreise in CHF von je 12 Events in Luzern und Zürich. In welcher Stadt ist der **typische** Preis (Median) höher?
 + Zürich
 - Luzern
 - Gleich hoch
 - Das kann man im Boxplot nicht ablesen
 > Die Medianlinie liegt in Zürich deutlich weiter rechts.
-? sc | Welche Stadt hat die grössere Streuung der mittleren 50 %?
+? sc | Gleicher Boxplot (Ticketpreise in CHF, Luzern und Zürich). Welche Stadt hat die grössere Streuung der mittleren 50 % der Preise?
 + Zürich
 - Luzern
 - Beide gleich
 - Das zeigt ein Boxplot nicht
 > Die Box (Quartilsabstand) ist in Zürich etwa viermal so breit.
-? zahl | Wie viele Ausreisser zeigt der Boxplot insgesamt? | 1 | 0
+? zahl | Gleicher Boxplot der Ticketpreise. Wie viele Ausreisser (einzelne Punkte ausserhalb der Whisker) zeigt er insgesamt? | 1 | 0
 > Nur in Luzern ein Punkt bei 52 CHF. Er liegt mehr als $1.5\,Q$ über dem oberen Quartil.
-? sc | Mit welchem Code zeichnet man diesen Vergleich aus einem DataFrame mit den Spalten Stadt und Preis?
+? sc | Die Preise liegen in einem DataFrame df mit den Spalten Stadt (LU oder ZH) und Preis (in CHF). Mit welchem Code zeichnet man diesen Boxplot-Vergleich?
 + `sns.boxplot(data=df, x="Preis", y="Stadt")`
 - `sns.histplot(data=df, x="Stadt")`
 - `plt.pie(df["Preis"])`
@@ -125,15 +125,15 @@ ax.set_xlabel("Bootstrap-Mittelwert (CHF)"); ax.set_ylabel("Häufigkeit")
 :::
 
 ::: quiz A4 · Stichprobe und Bootstrap
-? zahl | Wie gross ist der Stichprobenfehler $\delta_n$ (halbe Breite des Intervalls)? | 14.5 | 0.01 | CHF
+? zahl | 100 Kunden, Jahresausgaben in CHF. Das 95 %-Bootstrap-Intervall für den Mittelwert ist [142; 171] CHF. Wie gross ist der Stichprobenfehler $\delta_n$ (halbe Breite des Intervalls) in CHF? | 14.5 | 0.01 | CHF
 > $(171 - 142) / 2 = 14.5$ CHF.
-? mc | Welche Aussagen zum Intervall [142; 171] CHF sind richtig?
+? mc | Das Intervall [142; 171] CHF wurde per Bootstrap aus den Jahresausgaben von 100 Kunden berechnet. Welche Aussagen dazu sind richtig?
 + Das Verfahren liefert Intervalle, die den wahren Mittelwert in 95 % der Fälle überdecken.
 + Mit viermal so vielen Befragten wäre es etwa halb so breit.
 - 95 % der Kunden geben zwischen 142 und 171 CHF aus.
 - Es korrigiert Verzerrungen durch eine schlechte Auswahl.
 > Das Intervall betrifft den Mittelwert, nicht einzelne Kunden. Gegen Verzerrung hilft nur ein gutes Stichprobenverfahren.
-? sc | Welche Zeile erzeugt einen Bootstrap-Mittelwert?
+? sc | Die Jahresausgaben der 100 Kunden liegen im Array ausgaben. Welche Zeile erzeugt einen Bootstrap-Mittelwert?
 + `np.mean(rng.choice(x, size=len(x), replace=True))`
 - `np.mean(rng.choice(x, size=len(x), replace=False))`
 - `np.mean(x)`
@@ -157,17 +157,17 @@ ax.set_xlabel("Bootstrap-Mittelwert (CHF)"); ax.set_ylabel("Häufigkeit")
 Bei einem Spontix-Workshop mit 20 Anmeldungen erscheint jede angemeldete Person mit 15 % Wahrscheinlichkeit nicht (unabhängig).
 
 ::: quiz A5 · Verteilungen
-? zahl | Wie viele No-Shows erwartest du? | 3 | 0
+? zahl | Ein Workshop hat 20 Anmeldungen. Jede Person erscheint unabhängig mit 15 % Wahrscheinlichkeit nicht (No-Show). Wie viele No-Shows erwartest du? | 3 | 0
 > $n \cdot p = 20 \cdot 0.15 = 3$. Die Anzahl ist $\mathsf{Bin}(20, 0.15)$-verteilt.
-? zahl | Wie gross ist die Wahrscheinlichkeit, dass **alle** erscheinen? (3 Nachkommastellen) | 0.039 | 0.001
+? zahl | Gleicher Workshop: 20 Anmeldungen, No-Show-Wahrscheinlichkeit 15 % pro Person. Wie gross ist die Wahrscheinlichkeit, dass **alle** 20 erscheinen? (3 Nachkommastellen) | 0.039 | 0.001
 > $0.85^{20} = 0.039$, in scipy `binom(20, 0.15).pmf(0)`.
-? sc | Was berechnet `1 - binom(n=20, p=0.15).cdf(5)`?
+? sc | Gleicher Workshop: X = Anzahl No-Shows bei 20 Anmeldungen mit je 15 %. Was berechnet `1 - binom(n=20, p=0.15).cdf(5)`?
 + Die Wahrscheinlichkeit für mehr als 5 No-Shows
 - Die Wahrscheinlichkeit für genau 5 No-Shows
 - Die Wahrscheinlichkeit für höchstens 5 No-Shows
 - Die erwartete Anzahl No-Shows
 > `cdf(5)` = höchstens 5. Eins minus das ist mindestens 6.
-? zahl | Workshop-Dauer: $\mu = 90$ Minuten, $\sigma = 30$. Wie gross ist der Standardfehler des Mittelwerts von 36 Workshops? | 5 | 0 | min
+? zahl | Workshop-Dauer: Mittelwert $\mu = 90$ Minuten, Standardabweichung $\sigma = 30$ Minuten. Wie gross ist der Standardfehler des Mittelwerts von 36 Workshops (in Minuten)? | 5 | 0 | min
 > $30 / \sqrt{36} = 5$. Nach dem ZGS ist dieser Mittelwert annähernd normalverteilt.
 ? zuordnung | Was bedeutet welcher Parameter?
 = `loc` in `norm(loc=90, scale=30)` :: Mittelwert, Lage des Gipfels
@@ -189,27 +189,27 @@ ax.set_xlabel("Unterschied der Mittelwerte bei zufälliger Aufteilung (s)"); ax.
 :::
 
 ::: quiz A6 · Hypothesentest
-? sc | Wie lautet die Nullhypothese?
+? sc | A/B-Test zweier Startseiten: Auf Seite B bleiben Besucher im Mittel 9.5 Sekunden länger als auf Seite A. Wie lautet die Nullhypothese?
 + Die Startseite hat keinen Einfluss auf die mittlere Verweildauer.
 - Seite B ist besser.
 - Der beobachtete Unterschied ist 9.5 Sekunden.
 - Die Verweildauer ist normalverteilt.
 > $H_A$: Die mittleren Verweildauern unterscheiden sich (zweiseitig).
-? zahl | Wie gross ist der p-Wert? | 0.018 | 0.0005
+? zahl | Ein Permutationstest mischt die Gruppen 1000-mal. In 18 Durchläufen ist die Differenz $|\Delta|$ mindestens 9.5 Sekunden. Wie gross ist der p-Wert? | 0.018 | 0.0005
 > $18 / 1000 = 0.018$.
-? sc | Entscheid bei $\alpha = 0.05$?
+? sc | Der Permutationstest für die Startseiten ergibt einen p-Wert von 0.018. Entscheid bei $\alpha = 0.05$?
 + $H_0$ verwerfen
 - $H_0$ beibehalten
 - Keine Entscheidung möglich
 - $H_A$ verwerfen
 > $0.018 \leq 0.05$.
-? sc | Angenommen, die Seiten sind in Wahrheit gleich gut. Welchen Fehler macht man dann mit diesem Entscheid?
+? sc | Man hat die Nullhypothese (beide Startseiten gleich gut) verworfen. Angenommen, die Seiten sind in Wahrheit gleich gut. Welchen Fehler macht man dann mit diesem Entscheid?
 + Fehler 1. Art
 - Fehler 2. Art
 - Keinen Fehler
 - Einen Stichprobenfehler
 > $H_0$ verworfen, obwohl sie stimmt.
-? mc | Was braucht ein sauberer A/B-Test?
+? mc | Spontix will die zwei Startseiten fair vergleichen. Was braucht ein sauberer A/B-Test?
 + Zufällige Zuteilung der Besucher zu A oder B
 + Gleichzeitige Durchführung beider Varianten
 - Vergleich mit den Zahlen vom letzten Monat
@@ -222,7 +222,7 @@ ax.set_xlabel("Unterschied der Mittelwerte bei zufälliger Aufteilung (s)"); ax.
 Ausgabe von `events.corr().round(2)` für 80 Spontix-Events:
 
 ::: quiz A7 · Zusammenhänge
-? zahl | Wie gross ist die Korrelation zwischen Werbung und Gäste? | 0.71 | 0
+? zahl | Korrelationsmatrix von 80 Events: Preis–Werbung 0.12, Preis–Gäste −0.48, Werbung–Gäste 0.71. Wie gross ist die Korrelation zwischen Werbung und Gäste? | 0.71 | 0
 ```
            Preis  Werbung  Gäste
 Preis       1.00     0.12  -0.48
@@ -230,7 +230,7 @@ Werbung     0.12     1.00   0.71
 Gäste      -0.48     0.71   1.00
 ```
 > Zeile Werbung, Spalte Gäste. Die Matrix ist symmetrisch.
-? sc | Wie deutest du $r(\text{Preis}, \text{Gäste}) = -0.48$?
+? sc | In der gleichen Matrix (80 Events) ist $r(\text{Preis}, \text{Gäste}) = -0.48$. Wie deutest du diesen Wert?
 + Mittlerer negativer linearer Zusammenhang: teurere Events haben tendenziell weniger Gäste.
 - Pro Franken kommen 0.48 Gäste weniger.
 - 48 % weniger Gäste bei teuren Events.
@@ -242,13 +242,13 @@ Gäste      -0.48     0.71   1.00
 - Korrigierter Kontingenzkoeffizient
 - Kovarianz
 > Zufriedenheit ist ordinal, Spearman braucht nur die Reihenfolge.
-? sc | Pearson zwischen Alter und Zufriedenheit ist $r = 0.03$. Was folgt daraus?
+? sc | Bei Spontix-Gästen ist die Pearson-Korrelation zwischen Alter (in Jahren) und Zufriedenheit (Punkte) $r = 0.03$. Was folgt daraus?
 + Kein **linearer** Zusammenhang. Eine U-Form wäre trotzdem möglich.
 - Alter und Zufriedenheit sind sicher unabhängig.
 - Ältere sind zufriedener.
 - Die Daten sind fehlerhaft.
 > Immer zuerst das Streudiagramm anschauen.
-? sc | „Events mit mehr Werbung haben mehr Gäste, also bringt Werbung Gäste.“ Was ist das Problem?
+? sc | Aus der Matrix (Werbung–Gäste $r = 0.71$) folgert jemand: „Events mit mehr Werbung haben mehr Gäste, also bringt Werbung Gäste.“ Was ist das Problem?
 + Korrelation ist keine Kausalität. Vielleicht wird für ohnehin beliebte Events mehr geworben.
 - $r = 0.71$ ist zu schwach für einen Schluss.
 - Die Aussage ist korrekt.
@@ -270,23 +270,23 @@ ax.set_xlabel("Werbebudget (in 100 CHF)"); ax.set_ylabel("Gäste")
 Die Regression liefert: $\hat{a} = 2.1$, $\hat{b} = 35$, $R^2 = 0.64$, RSE $= 12$, Permutationstest für $a$: $p < 0.001$.
 
 ::: quiz A8 · Regression
-? zahl | Wie viele Gäste sagt das Modell bei einem Budget von 2 000 CHF voraus? | 77 | 0
+? zahl | Regressionsmodell: Gäste = 2.1 · Budget + 35, Budget in 100 CHF. Wie viele Gäste sagt das Modell bei einem Budget von 2 000 CHF voraus? | 77 | 0
 > $x = 20$ (in 100 CHF): $2.1 \cdot 20 + 35 = 77$.
-? zahl | Ein Event mit Budget 2 000 CHF hatte 70 Gäste. Wie gross ist das Residuum? | -7 | 0
+? zahl | Gleiches Modell (Gäste = 2.1 · Budget + 35, Budget in 100 CHF). Ein Event mit Budget 2 000 CHF hatte 70 Gäste. Wie gross ist das Residuum? | -7 | 0
 > Beobachtet minus Prognose: $70 - 77 = -7$.
-? zuordnung | Was bedeutet welcher Wert?
+? zuordnung | Regression Gäste auf Budget (in 100 CHF): Steigung 2.1, Achsenabschnitt 35, $R^2 = 0.64$, RSE = 12 Gäste. Was bedeutet welcher Wert?
 = a = 2.1 :: pro 100 CHF mehr Budget im Mittel 2.1 Gäste mehr
 = R² = 0.64 :: das Budget erklärt 64 % der Unterschiede in den Gästezahlen
 = RSE = 12 :: Prognosen weichen typischerweise etwa 12 Gäste ab
 = p < 0.001 :: der Einfluss des Budgets ist nicht durch Zufall erklärbar
 > Zielgrösse: Gäste. Prädiktor: Budget.
-? sc | Wie vertrauenswürdig ist eine Prognose für ein Budget von 10 000 CHF?
+? sc | Das Gäste-Modell wurde mit Budgets bis 3 000 CHF geschätzt. Wie vertrauenswürdig ist eine Prognose für ein Budget von 10 000 CHF?
 + Wenig: Das ist eine Extrapolation weit ausserhalb der Daten (bis 3 000 CHF).
 - Sehr, weil $R^2$ hoch ist.
 - Genau so gut wie im Datenbereich.
 - Gar nicht berechenbar.
 > Ob die Wirkung linear weitergeht, zeigen die Daten nicht.
-? sc | Was ist breiter: das 95 %-Konfidenzintervall für die mittlere Gästezahl bei $x = 20$ oder das 95 %-Vorhersageintervall für ein einzelnes Event?
+? sc | Gäste-Modell, Budget $x = 20$ (also 2 000 CHF). Was ist breiter: das 95 %-Konfidenzintervall für die mittlere Gästezahl oder das 95 %-Vorhersageintervall für ein einzelnes Event?
 + Das Vorhersageintervall
 - Das Konfidenzintervall
 - Beide gleich breit
@@ -297,18 +297,18 @@ Die Regression liefert: $\hat{a} = 2.1$, $\hat{b} = 35$, $R^2 = 0.64$, RSE $= 12
 ### Aufgabe 9 · Clustering und Zeitreihen
 
 ::: quiz A9 · Clustering und Zeitreihen
-? zahl | Zwei Kunden (standardisiert): A = (1, 5), B = (4, 1). Wie gross ist die euklidische Distanz? | 5 | 0.001
+? zahl | Zwei Kunden mit standardisierten Merkmalen (Besuche, Ausgaben): A = (1, 5), B = (4, 1). Wie gross ist die euklidische Distanz zwischen A und B? | 5 | 0.001
 > $\sqrt{3^2 + 4^2} = 5$. Die Manhattan-Distanz wäre 7.
 ? zuordnung | Was passiert in welchem Schritt von K-Means?
 = Initialisierung :: K Startzentren zufällig wählen
 = Zuordnung :: jeden Punkt dem nächsten Zentrum zuteilen
 = Update :: Zentren auf den Mittelwert ihrer Punkte setzen
 > Zuordnung und Update wechseln sich ab, bis sich nichts mehr ändert.
-? zahl | WCSS für $K = 1$ bis 5: 640, 300, 140, 125, 115. Welches $K$ wählst du nach der Elbow-Methode? | 3 | 0
+? zahl | K-Means auf Kundendaten. WCSS (Summe der quadrierten Abstände zu den Zentren) für $K = 1$ bis 5: 640, 300, 140, 125, 115. Welches $K$ wählst du nach der Elbow-Methode? | 3 | 0
 > Differenzen −340, −160, −15, −10. Nach $K = 3$ bringt ein weiteres Cluster kaum noch etwas.
-? zahl | Exponentielle Glättung mit $\alpha = 0.4$: $S_{t-1} = 70$, neuer Wert $y_t = 80$. Wie gross ist $S_t$? | 74 | 0.001
+? zahl | Gästezahlen pro Woche, exponentielle Glättung mit $\alpha = 0.4$: bisheriger geglätteter Wert $S_{t-1} = 70$, neue Beobachtung $y_t = 80$. Wie gross ist $S_t$? | 74 | 0.001
 > $0.4 \cdot 80 + 0.6 \cdot 70 = 32 + 42 = 74$.
-? sc | Monatliche Umsätze mit Jahresmuster. Mit welchem zentrierten gleitenden Durchschnitt verschwindet die Saison?
+? sc | Monatliche Umsätze mit einem Muster, das sich jedes Jahr wiederholt. Mit welchem zentrierten gleitenden Durchschnitt verschwindet die Saison?
 + Über 12 Monate (als 2×12 mit halben Randwerten)
 - Über 3 Monate
 - Über 4 Monate
@@ -325,7 +325,7 @@ Die Regression liefert: $\hat{a} = 2.1$, $\hat{b} = 35$, $R^2 = 0.64$, RSE $= 12
 ### Aufgabe 1 · Simulation und Merkmale
 
 ::: quiz B1 · Simulation und Merkmale
-? zahl | Wie gross ist die Wahrscheinlichkeit, mit 2 Würfen mindestens eine Sechs zu werfen? (3 Nachkommastellen) | 0.306 | 0.001
+? zahl | Ein fairer Würfel wird zweimal geworfen. Wie gross ist die Wahrscheinlichkeit, mindestens eine Sechs zu werfen? (3 Nachkommastellen) | 0.306 | 0.001
 > $1 - (5/6)^2 = 1 - 0.694 = 0.306$.
 ? sc | Was gibt dieser Code ungefähr aus?
 ```
@@ -359,20 +359,20 @@ print(gewinn / 100000)
 ### Aufgabe 2 · pandas und Kennzahlen
 
 ::: quiz B2 · pandas und Kennzahlen
-? zahl | Was gibt dieser Code aus? | 3 | 0
+? zahl | Der DataFrame enthält sechs Events mit Stadt (LU, ZH, BE) und Gästezahl. Was gibt dieser Code aus? | 3 | 0
 ```
 df = pd.DataFrame({"Stadt": ["LU", "ZH", "LU", "BE", "ZH", "LU"],
                    "Gäste": [120, 300, 80, 150, 260, 100]})
 print(df.groupby("Stadt")["Gäste"].size()["LU"])
 ```
 > `size()` zählt die Zeilen pro Gruppe. Luzern kommt dreimal vor.
-? zahl | Gleicher DataFrame. Was gibt `df[df["Gäste"] > 110]["Gäste"].mean()` aus? | 207.5 | 0.01
+? zahl | Gleicher DataFrame: Gäste 120 (LU), 300 (ZH), 80 (LU), 150 (BE), 260 (ZH), 100 (LU). Was gibt `df[df["Gäste"] > 110]["Gäste"].mean()` aus? | 207.5 | 0.01
 > Werte über 110: 120, 300, 150, 260. Mittelwert $830 / 4 = 207.5$.
-? zahl | Stichprobe 12, 15, 9, 14, 10. Wie gross ist die geschätzte Varianz mit `ddof=1`? | 6.5 | 0.001
+? zahl | Gästezahlen einer Stichprobe von 5 Events: 12, 15, 9, 14, 10. Wie gross ist die geschätzte Varianz mit `ddof=1`? | 6.5 | 0.001
 > $\bar{x} = 12$, Quadrate 0, 9, 9, 4, 4, Summe 26, geteilt durch 4. Mit `ddof=0` wären es 5.2.
-? zahl | Bewertungen: genügend 10 %, gut 20 %, sehr gut 40 %, ausgezeichnet 30 %. Wie gross ist die Diversität $D$? (2 Nachkommastellen) | 0.68 | 0.005
+? zahl | Kundenbewertungen eines Events (Anteile der Gäste): genügend 10 %, gut 20 %, sehr gut 40 %, ausgezeichnet 30 %. Wie gross ist die Diversität $D$? (2 Nachkommastellen) | 0.68 | 0.005
 > $H$ = 0.1, 0.3, 0.7, 1. $D = \frac{4}{3}(0.09 + 0.21 + 0.21 + 0) = 0.68$.
-? sc | Gleiche Bewertungen. Was ist der Median?
+? sc | Gleiche Bewertungen: genügend 10 %, gut 20 %, sehr gut 40 %, ausgezeichnet 30 %. Was ist der Median?
 + sehr gut
 - gut
 - ausgezeichnet
@@ -392,23 +392,23 @@ ax.set_xlabel("Ticketpreis (CHF)"); ax.set_ylabel("Dichte"); ax.set_ylim(0, .03)
 :::
 
 ::: quiz B3 · Histogramm und Dichtediagramm
-? zahl | Welcher Anteil der Events (in %) liegt in der Klasse 20 bis 40 CHF? | 50 | 0.5 | %
+? zahl | Dichtediagramm der Ticketpreise von 400 Events. Klasse 20 bis 40 CHF hat die Dichte 0.025. Welcher Anteil der Events (in %) liegt in dieser Klasse? | 50 | 0.5 | %
 > Fläche = Dichte mal Breite: $0.025 \cdot 20 = 0.5$.
-? zahl | Wie viele der 400 Events liegen in der Klasse 40 bis 100 CHF? | 80 | 1
+? zahl | Gleiches Dichtediagramm (400 Events). Klasse 40 bis 100 CHF hat die Dichte 0.0033. Wie viele Events liegen in dieser Klasse? | 80 | 1
 > $0.0033 \cdot 60 = 0.2$, also $0.2 \cdot 400 = 80$ Events.
-? sc | Warum wird hier ein Dichtediagramm und kein Histogramm gezeichnet?
+? sc | Die Preisklassen sind 0 bis 20, 20 bis 40 und 40 bis 100 CHF. Warum wird hier ein Dichtediagramm und kein Histogramm gezeichnet?
 + Die Klassen sind ungleich breit. Im Histogramm würde die breite Klasse zu wichtig wirken.
 - Weil es mehr als 100 Events sind.
 - Weil Preise ordinal sind.
 - Weil Dichtediagramme schöner sind.
 > Im Dichtediagramm entspricht die Fläche dem Anteil, die Gesamtfläche ist 1.
-? sc | Welche Form hat die Preisverteilung vermutlich?
+? sc | Dichten der Preisklassen: 0 bis 20 CHF 0.015, 20 bis 40 CHF 0.025, 40 bis 100 CHF 0.0033. Welche Form hat die Preisverteilung vermutlich?
 + rechtsschief: viele günstige Events, ein langer Ausläufer zu teuren
 - linksschief
 - symmetrisch
 - zweigipflig
 > Die Dichte fällt nach rechts flach und lang ab.
-? sc | Was zeichnet `sns.histplot(data=df, x="Preis", bins=[0, 20, 40, 100], stat="density")`?
+? sc | df enthält die Ticketpreise der 400 Events in der Spalte Preis (CHF). Was zeichnet `sns.histplot(data=df, x="Preis", bins=[0, 20, 40, 100], stat="density")`?
 + Genau ein solches Dichtediagramm
 - Ein Histogramm mit absoluten Häufigkeiten
 - Ein Kreisdiagramm
@@ -434,7 +434,7 @@ ax.set_xlabel("Ticketpreis (CHF)"); ax.set_ylabel("Dichte"); ax.set_ylim(0, .03)
 = Im Mittel warten Gäste 4.2 Minuten :: Punktschätzung
 = 95 %-KI für die Wartezeit: [3.8; 4.6] Minuten :: Intervallschätzung
 > Das Intervall zeigt die Unsicherheit der Schätzung.
-? zahl | Ausgaben mit $s = 80$ CHF, Stichprobe $n = 64$. Wie gross ist der Standardfehler des Mittelwerts? | 10 | 0 | CHF
+? zahl | Kundenausgaben: Standardabweichung $s = 80$ CHF, Stichprobe $n = 64$ Kunden. Wie gross ist der Standardfehler des Mittelwerts in CHF? | 10 | 0 | CHF
 > $80 / \sqrt{64} = 10$.
 ? mc | Welche Datenprobleme verzerren eine Schätzung?
 + Ein Teil der Beträge steht in Euro, ein Teil in CHF.
@@ -457,17 +457,17 @@ for a in axs: a.set_yticks([])
 :::
 
 ::: quiz B5 · Zentraler Grenzwertsatz
-? sc | Warum ist das rechte Histogramm eine schmale Glocke, obwohl die Ausgaben rechtsschief sind?
+? sc | Links die Ausgaben einzelner Kunden (rechtsschief), rechts die Mittelwerte vieler Stichproben von je 50 Kunden. Warum ist das rechte Histogramm eine schmale Glocke?
 + Mittelwerte vieler Zufallswerte sind nach dem ZGS annähernd normalverteilt und streuen mit $\sigma / \sqrt{n}$.
 - Weil die Daten im rechten Bild sortiert sind.
 - Weil grosse Ausgaben gelöscht wurden.
 - Weil 50 Kunden immer gleich viel ausgeben.
 > Extremwerte werden im Mittelwert durch normale Werte „verdünnt“.
-? zahl | Die Ausgaben haben $\sigma = 106$ CHF. Wie gross ist der Standardfehler für $n = 50$? (1 Nachkommastelle) | 15 | 0.1 | CHF
+? zahl | Die Ausgaben einzelner Kunden haben $\sigma = 106$ CHF. Wie gross ist der Standardfehler des Mittelwerts für Stichproben von $n = 50$ Kunden (in CHF)? (1 Nachkommastelle) | 15 | 0.1 | CHF
 > $106 / \sqrt{50} = 14.99$, rund 15 CHF.
-? zahl | Mit wie vielen Kunden pro Stichprobe wird die Glocke halb so breit? | 200 | 0
+? zahl | Bisher je 50 Kunden pro Stichprobe. Mit wie vielen Kunden pro Stichprobe wird die Glocke der Mittelwerte halb so breit? | 200 | 0
 > Halbe Breite braucht viermal so viele Daten: $4 \cdot 50 = 200$.
-? zahl | `norm(loc=100, scale=15)`: Wie gross ist `1 - norm(100, 15).cdf(130)`? (3 Nachkommastellen) | 0.023 | 0.001
+? zahl | Eine Grösse ist normalverteilt mit Mittelwert 100 und Standardabweichung 15, also `norm(loc=100, scale=15)`. Wie gross ist `1 - norm(100, 15).cdf(130)`? (3 Nachkommastellen) | 0.023 | 0.001
 > 130 liegt 2 Standardabweichungen über dem Mittelwert. Rechts davon liegen etwa 2.3 %.
 :::
 
@@ -476,15 +476,15 @@ for a in axs: a.set_yticks([])
 Der Ticket-Scanner soll im Mittel 1.5 Sekunden brauchen. 60 Messungen nach einem Update ergeben $\bar{x} = 1.62$ s. Ein Bootstrap-Test mit 2000 Resamples (verschoben auf 1.5) ergibt 37 Werte ≥ 1.62 und 41 Werte ≤ 1.38.
 
 ::: quiz B6 · Bootstrap-Test und Fehlerarten
-? zahl | Wie gross ist der zweiseitige p-Wert? | 0.039 | 0.0005
+? zahl | Scanner-Test: 2000 Bootstrap-Mittelwerte (verschoben auf 1.5 s), davon 37 ≥ 1.62 s und 41 ≤ 1.38 s. Wie gross ist der zweiseitige p-Wert? | 0.039 | 0.0005
 > $(37 + 41) / 2000 = 0.039$.
-? sc | Entscheid bei $\alpha = 0.01$?
+? sc | Der Bootstrap-Test zur Scanner-Zeit (Soll 1.5 s, gemessen 1.62 s) ergibt p = 0.039. Entscheid bei $\alpha = 0.01$?
 + $H_0$ beibehalten
 - $H_0$ verwerfen
 - $H_A$ beweisen
 - Keine Entscheidung möglich
 > $0.039 > 0.01$. Bei $\alpha = 0.05$ würde man verwerfen.
-? sc | Warum wird die Bootstrap-Verteilung auf 1.5 verschoben?
+? sc | Gemessen wurde $\bar{x} = 1.62$ s, getestet wird das Soll 1.5 s. Warum wird die Bootstrap-Verteilung auf 1.5 verschoben?
 + Sie soll zeigen, wie die Mittelwerte schwanken, wenn $H_0$ stimmt.
 - Damit der p-Wert kleiner wird.
 - Weil Bootstrap ohne Zurücklegen zieht.
@@ -508,15 +508,15 @@ Der Ticket-Scanner soll im Mittel 1.5 Sekunden brauchen. 60 Messungen nach einem
 100 Gäste: Newsletter ja: 40 wieder gebucht, 10 nicht. Newsletter nein: 20 wieder gebucht, 30 nicht.
 
 ::: quiz B7 · Kontingenz und Rangkorrelation
-? zahl | Wie viele Abonnenten mit Wiederbuchung erwartest du bei Unabhängigkeit? | 30 | 0
+? zahl | 100 Gäste: 50 mit Newsletter (40 wieder gebucht), 50 ohne (20 wieder gebucht), insgesamt 60 Wiederbuchungen. Wie viele Abonnenten mit Wiederbuchung erwartest du bei Unabhängigkeit? | 30 | 0
 > Randhäufigkeiten 50/100 und 60/100: $0.5 \cdot 0.6 \cdot 100 = 30$. Beobachtet sind 40.
-? sc | Python liefert $C_{\text{korr}} = 0.53$. Wie formulierst du das richtig?
+? sc | Für die Tabelle Newsletter (ja/nein) gegen Wiederbuchung (ja/nein) liefert Python $C_{\text{korr}} = 0.53$. Wie formulierst du das richtig?
 + Es besteht ein deutlicher Zusammenhang zwischen Newsletter und Wiederbuchung.
 - Starke positive Korrelation.
 - 53 % buchen wegen des Newsletters wieder.
 - Newsletter und Wiederbuchung sind unabhängig.
 > $C_{\text{korr}}$ misst nur die Stärke, keine Richtung und keine Ursache.
-? sc | Welche Zeile berechnet die Rangkorrelation nach Spearman?
+? sc | df enthält die Spalten Bewertung (Rang 1 bis 5) und Besuche (Anzahl). Welche Zeile berechnet die Rangkorrelation nach Spearman?
 + `df.rank(method="average").corr()`
 - `df.corr()`
 - `df.rank().mean()`
@@ -524,7 +524,7 @@ Der Ticket-Scanner soll im Mittel 1.5 Sekunden brauchen. 60 Messungen nach einem
 > Pearson auf den Rängen ist Spearman. Gleich: `df.corr(method="spearman")`.
 ? luecke | Die Werte 8, 3, 3, 10 erhalten die Ränge [[3]], [[1.5]], [[1.5]], [[4]].
 > Die beiden 3er teilen sich die Ränge 1 und 2.
-? sc | Spearman ist 1, Pearson nur 0.8. Was zeigt das?
+? sc | Zwei Merkmale von Events: Spearman ist 1, Pearson nur 0.8. Was zeigt das?
 + Der Zusammenhang ist perfekt monoton, aber nicht linear.
 - Die Daten enthalten einen Fehler.
 - Spearman ist immer grösser.
@@ -537,7 +537,7 @@ Der Ticket-Scanner soll im Mittel 1.5 Sekunden brauchen. 60 Messungen nach einem
 ::: quiz B8 · Regression und kNN
 ? zahl | Modell $\texttt{predict}(x) = 3.2 \cdot x + 20$ ($x$ = Temperatur in °C, $y$ = verkaufte Glace). Prognose bei 15 °C? | 68 | 0
 > $3.2 \cdot 15 + 20 = 68$.
-? zahl | Bei 15 °C wurden 70 Glace verkauft. Wie gross ist das Residuum? | 2 | 0
+? zahl | Gleiches Modell ($3.2 \cdot x + 20$, $x$ = Temperatur in °C, $y$ = verkaufte Glace). Bei 15 °C wurden 70 Glace verkauft. Wie gross ist das Residuum? | 2 | 0
 > $70 - 68 = 2$.
 ? sc | Was minimiert die Methode der kleinsten Quadrate?
 + Die Summe der quadrierten Residuen (RSS)
@@ -547,7 +547,7 @@ Der Ticket-Scanner soll im Mittel 1.5 Sekunden brauchen. 60 Messungen nach einem
 > Ohne Quadrat würden sich positive und negative Residuen aufheben.
 ? zahl | Trainingspunkte P1 (1, 1) A, P2 (2, 2) A, P3 (6, 5) B, P4 (7, 7) B, P5 (2, 1) B. Neuer Punkt (3, 2). Welcher Punkt ist der nächste Nachbar? (Nummer) | 2 | 0
 > Distanzen: P2 1, P5 1.41, P1 2.24, P3 4.24, P4 6.4. Mit $k = 1$: Klasse A.
-? sc | Gleiche Daten, $k = 3$. Welche Klasse bekommt der neue Punkt?
+? sc | Gleiche Trainingspunkte (P1, P2 Klasse A, P3, P4, P5 Klasse B), neuer Punkt (3, 2), $k = 3$ nächste Nachbarn. Welche Klasse bekommt der neue Punkt?
 + A (P2, P5, P1: zweimal A, einmal B)
 - B
 - Unentschieden
@@ -570,18 +570,18 @@ ax.set_xticks(range(1, 37, 3)); ax.set_xlabel("Monat t"); ax.set_ylabel("Umsatz 
 :::
 
 ::: quiz B9 · Zeitreihe
-? zahl | Wie gross ist die Periodenlänge des Saisonmusters (in Monaten)? | 12 | 0
+? zahl | Spontix-Umsatz pro Monat (in 1000 CHF), 36 Monate von 2024 bis 2026. Wie gross ist die Periodenlänge des Saisonmusters (in Monaten)? | 12 | 0
 > Der Gipfel kommt jedes Jahr im Juli, das Tief im Dezember und Januar.
-? sc | Die gestrichelte Linie ist $g_t = 1.2\,t + 120$. Was ist sie?
+? sc | Im Umsatz-Diagramm (in 1000 CHF, $t$ = Monat 1 bis 36) zeigt die gestrichelte Linie $g_t = 1.2\,t + 120$. Was ist sie?
 + die glatte Komponente (Trend)
 - die saisonale Komponente
 - der Rest
 - der gleitende Durchschnitt über 3 Monate
 > Pro Monat steigt der Umsatz langfristig um rund 1 200 CHF.
-? zahl | Juli-Abweichungen vom Trend in drei Jahren: +23, +27, +25. Wie gross ist die Saisonkomponente für Juli? | 25 | 0
+? zahl | Juli-Umsätze lagen in drei Jahren um +23, +27 und +25 (in 1000 CHF) über dem Trend. Wie gross ist die Saisonkomponente für Juli? | 25 | 0
 > Mittelwert der Abweichungen derselben Position: $75 / 3 = 25$.
-? zahl | Prognose für Juli 2027 ($t = 43$): Trend plus Saison 25. Wie gross? (1 Nachkommastelle) | 196.6 | 0.05
+? zahl | Prognose für Juli 2027 ($t = 43$): Trend $g_t = 1.2\,t + 120$ plus Juli-Saison 25 (alles in 1000 CHF). Wie gross ist die Prognose? (1 Nachkommastelle) | 196.6 | 0.05
 > $1.2 \cdot 43 + 120 + 25 = 51.6 + 145 = 196.6$.
-? zahl | Umsätze 120, 150, 180 in drei aufeinanderfolgenden Monaten. Wie gross ist der zentrierte gleitende Durchschnitt (k = 3) beim mittleren Monat? | 150 | 0
+? zahl | Umsätze 120, 150 und 180 (in 1000 CHF) in drei aufeinanderfolgenden Monaten. Wie gross ist der zentrierte gleitende Durchschnitt (k = 3) beim mittleren Monat? | 150 | 0
 > $(120 + 150 + 180) / 3 = 150$.
 :::
