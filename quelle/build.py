@@ -600,7 +600,7 @@ def build_nach(mod):
             '<ol><li><a href="#na-start"><b>1</b><span>Übersicht</span></a></li><li><a href="#na-runde"><b>2</b><span>Aktuelle Runde</span></a></li></ol>'
             '<div class="na-sidehilfe"><p><b>Fehlerstapel:</b> Jede falsch gelöste Frage und jede mit „Lösung zeigen“ landet hier. '
             'Sie verschwindet, sobald du sie an einem <b>späteren Tag</b> richtig löst.</p>'
-            '<p><b>Auffrischen:</b> Sitzt ein Thema, kommt es nach 3, 7 und 15 Tagen mit 3 kurzen Fragen zurück. '
+            '<p><b>Auffrischen:</b> Sitzt ein Thema, kommt es nach 3, 7 und 15 Tagen mit 3 Fragen aus dem Lerngerüst zurück, also genau dem, was an der Prüfung kommt. '
             'Mindestens 2 richtig, und es bleibt auf „Sitzt“. Nach der dritten Runde gilt es als gefestigt.</p>'
             '<p>Ignorieren kostet nichts. Du verlierst keine Punkte, wenn du ein paar Tage nicht wiederholst.</p></div>')
     main = (f'<section class="hero"><div class="wk">{esc(mod.get("name", ""))}</div><h1>Nacharbeiten</h1>'
@@ -629,11 +629,12 @@ def build_board(mods):
             else:
                 cards += f'<article class="wcard off"><header><div><small>{w["id"]}</small><h3>{esc(w["titel"])}</h3></div><span>folgt</span></header></article>'
         exam = (f'<div class="exam-big" data-exam="{m["pruefung"]}"><div class="cdbox"><b class="cdnum">…</b><span class="cdunit">Tage</span></div>'
-                f'<div><small>bis zur Prüfung</small><strong>{esc(m.get("pruefung_text", ""))}</strong></div></div>' if m.get("pruefung") else "")
+                f'<div><small>bis zur Prüfung</small><strong>{esc(m.get("pruefung_text", ""))}</strong></div>'
+                f'<a class="nmini" href="{m["id"]}/nacharbeiten.html" data-namod="{m["id"]}"><span>↻ Nacharbeiten</span><span class="kstat"></span></a></div>' if m.get("pruefung") else "")
         main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
                  + (f'<p class="pinfo">{inl(m["pruefung_info"])}</p>' if m.get("pruefung_info") else "") +
-                 f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div>{ktrain(m)}{fb_board(m)}<div class="ktrain na-mini" data-namod="{m["id"]}"><a class="btn kgo" href="{m["id"]}/nacharbeiten.html">Nacharbeiten</a><span class="kstat"></span></div></section>'
+                 f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div>{ktrain(m)}{fb_board(m)}</section>'
                  f'<div class="wgrid">{cards}</div></section>')
     # Board: Thema des gewählten Moduls (app.js setzt body[data-mod])
     main += "".join(f'<style>@media screen{{body[data-mod="{m["id"]}"]{{--mod:{m.get("farbe")};--mod2:{m.get("farbe2", m.get("farbe"))};{m["theme"]}}}}}</style>'

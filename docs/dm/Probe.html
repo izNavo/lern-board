@@ -474,6 +474,15 @@ html.fb-offen{overflow:hidden}
 @media (max-width:1100px) and (min-width:861px){.top{gap:12px;padding:0 16px}.top .fbbtn{font-size:0;padding-inline:12px}.top .fbbtn::before{font-size:16px;margin:0}.top .kbtn{padding-inline:12px}}
 @media(max-width:860px){.top .modname{max-width:none;flex:1 1 0;min-width:0;padding-left:10px}.top .brand{margin-right:0}}
 @media(max-width:860px){.top .wwrap .weeks{order:0}}
+/* Startseite: Nacharbeiten klein in der Countdown-Box */
+.exam-big{flex-wrap:wrap;row-gap:12px}
+.exam-big .nmini{flex:1 0 100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:11px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--soft);text-decoration:none}
+.exam-big .nmini .kstat{font-size:12.5px;font-weight:500;color:var(--mute,var(--soft))}
+.exam-big .nmini:hover{color:var(--ink)}
+.exam-big .nmini.hat{color:color-mix(in srgb,var(--mod) 80%,var(--soft))}
+.exam-big .nmini.hat .kstat{color:var(--ink)}
+.top .brand,.brand img{flex:none}.brand img{object-fit:cover;aspect-ratio:1}
+.exam-big{display:grid;grid-template-columns:auto auto;align-items:center}.exam-big .nmini{grid-column:1/-1}
 </style>
 <style>:root{--mod:#5bbfb5;--mod2:#8fd1c8}</style><style>@media screen{:root{--bg:#0e1615;--panel:#131d1c;--surf:#192625;--surf2:#21302e;--line:#2f433f;--ink:#edf5f3;--soft:#c1d3cf;--mute:#8aa19c;--code:#0a1110;--topbg:rgba(14,22,21,.92);--glow1:rgba(91,191,181,.13);--glow2:rgba(143,209,200,.06);--erk1:#1d544f;--erk2:#235566;--hook:#5bbfb5;--warum:#86bfe0;--ki:#e6bf72;--link:#8fd1c8;--hover:#acdcd5;--falle:#ef8a8f;--kw:#7fcfc5;--nb:#8fd1c8}}</style><style>@media print{:root{--druckmod:#1d7a71;--hook:#1d7a71;--surf:#eff8f6;--surf2:#e0f0ed;--line:#cfe3df;--ink:#16241f;--soft:#465a55;--mute:#687c77;--mod:#1d7a71;--mod2:#93cfc6;--code:#eff8f6;--warum:#2a6f8f;--link:#1d6f78}}</style>
 </head>
@@ -1603,7 +1612,9 @@ function malen() {
   const b = box.querySelector('[data-hdalle]'); if (b) b.onclick = () => { const r = box.querySelector('.hd-rest'); r.hidden = !r.hidden; b.textContent = r.hidden ? `Andere Module anzeigen (${rest.length})` : 'Andere Module ausblenden'; };
   /* Zeile „Nacharbeiten“ in jedem Modul */
   document.querySelectorAll('[data-namod]').forEach(el => { const l = alle.find(x => x.m.id === el.dataset.namod); if (!l) return;
-    el.querySelector('.kstat').textContent = `${l.fehler} ${l.fehler === 1 ? 'Fehler' : 'Fehler'} offen · ${l.faellig} ${l.faellig === 1 ? 'Thema' : 'Themen'} zum Auffrischen`; });
+    const f = Math.min(3, l.faellig), n = l.fehler + f;
+    el.classList.toggle('hat', n > 0);
+    el.querySelector('.kstat').textContent = n ? [l.fehler ? `${l.fehler} ${l.fehler === 1 ? 'Fehler' : 'Fehler'}` : '', f ? `${f} auffrischen` : ''].filter(Boolean).join(' · ') : 'alles erledigt ✓'; });
 }
 fetch(ROOT + 'lernplan.json').then(r => r.json()).then(d => { LP = d; window.LB.plan = d; malen(); dispatchEvent(new Event('lb-plan')); }).catch(() => { box.hidden = true; });
 addEventListener('storage', e => { if ([AK, SK, LB.WDH].includes(e.key)) malen(); });

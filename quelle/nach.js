@@ -7,6 +7,8 @@ const start = document.getElementById('na-start'), runde = document.getElementBy
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const thema = id => D.themen.find(t => t.id === id);
 const hatFrage = q => !!pool.querySelector(`.na-w[data-q="${CSS.escape(q)}"]`);
+/* Lerngerüst-Fragen (mit Schild „Lerngerüst (x)“): kommen sicher so an die Prüfung, darum zuerst beim Fehlerstapel und nur sie beim Auffrischen */
+const istLG = q => { const w = pool.querySelector(`.na-w[data-q="${CSS.escape(q)}"]`); return !!(w && w.querySelector('.qtag')); };
 const extra = () => +(sessionStorage.getItem('na-extra-' + D.mod) || 0);
 
 /* Auffrischen für Themen anlegen, die schon vor dieser Funktion auf „Sitzt“ standen */
@@ -19,7 +21,7 @@ function nachtragen() {
 function stapel() {
   const an = LB.jl(AK), h = LB.heute();
   return Object.entries(an).filter(([q, e]) => e && e.st && q.startsWith(D.mod + '/') && hatFrage(q))
-    .sort((a, b) => (a[1].st < h ? 0 : 1) - (b[1].st < h ? 0 : 1) || a[1].st.localeCompare(b[1].st)).map(([q, e]) => ({ q, st: e.st }));
+    .sort((a, b) => (a[1].st < h ? 0 : 1) - (b[1].st < h ? 0 : 1) || (istLG(a[0]) ? 0 : 1) - (istLG(b[0]) ? 0 : 1) || a[1].st.localeCompare(b[1].st)).map(([q, e]) => ({ q, st: e.st }));
 }
 function faellig() {
   const w = LB.jl(LB.WDH), h = LB.heute();
@@ -40,7 +42,7 @@ function uebersicht() {
       ${s.length ? `<button class="btn kt-primary" type="button" data-go="fehler">Runde starten · ${Math.min(RUNDE, s.length)} ${Math.min(RUNDE, s.length) === 1 ? 'Frage' : 'Fragen'}</button>` : ''}</article>
     <article class="na-k"><div class="na-kh"><span class="na-ic">◷</span><div><small>Auffrischen</small><h3>${f.length ? f.length + (f.length === 1 ? ' Thema fällig' : ' Themen fällig') : 'Heute nichts fällig'}</h3></div></div>
       ${zeig.length ? '<ul class="na-liste">' + zeig.map(t => `<li><span><b>${esc(t.w)}</b> ${esc(t.t)}</span><span class="na-akt"><button class="btn" type="button" data-auf="${esc(t.id)}">3 Fragen</button><button class="kt-link" type="button" data-spaeter="${esc(t.id)}" title="Um 2 Tage verschieben">später</button></span></li>`).join('') + '</ul>'
-        : `<p>${naechste ? `Als Nächstes: <b>${esc(naechste.t)}</b> ${tg(LB.tage(h, w[naechste.id].d))}.` : 'Sobald ein Thema auf „Sitzt“ steht, kommt es nach 3, 7 und 15 Tagen kurz zurück.'}</p>`}
+        : `<p>${naechste ? `Als Nächstes: <b>${esc(naechste.t)}</b> ${tg(LB.tage(h, w[naechste.id].d))}.` : 'Sobald ein Thema auf „Sitzt“ steht, kommt es nach 3, 7 und 15 Tagen mit Lerngerüst-Fragen kurz zurück.'}</p>`}
       ${f.length > zeig.length ? `<button class="kt-link" type="button" data-mehr>Noch ${f.length - zeig.length} weitere anzeigen</button>` : ''}
       <p class="na-klein">${sitzt} ${sitzt === 1 ? 'Thema sitzt' : 'Themen sitzen'} · ${gef} gefestigt</p></article></div>`;
   start.querySelectorAll('[data-go]').forEach(b => b.onclick = () => fehlerRunde());
@@ -93,10 +95,16 @@ addEventListener('lb-geprueft', e => {
 
 function fehlerRunde() { const s = stapel(); if (s.length) los('fehler', s.slice(0, RUNDE).map(x => x.q)); }
 function auffrischen(tid) {
-  const t = thema(tid), an = LB.jl(AK);
+  /* Nur Lerngerüst-Fragen: zuerst die des Themas, dann die übrigen der gleichen Woche. Zuletzt gestellte kommen erst wieder, wenn nichts anderes übrig ist,
+     beim ersten Versuch falsch gelöste werden bevorzugt. Hat eine Woche keine Lerngerüst-Fragen (z. B. Repetition), dann die Fragen des Themas. */
+  const t = thema(tid), an = LB.jl(AK), alt = ((LB.jl(LB.WDH)[tid] || {}).u) || [], wk = tid.split('/').slice(0, 2).join('/') + '/';
   const misch = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
-  const fr = t.q.filter(hatFrage), schwer = misch(fr.filter(q => (an[q] || {}).e === 1)), rest = misch(fr.filter(q => (an[q] || {}).e !== 1));
-  los('auf', schwer.concat(rest).slice(0, 3), tid);
+  const eigen = t.q.filter(q => hatFrage(q) && istLG(q));
+  const woche = [...pool.querySelectorAll('.na-w[data-q]')].map(w => w.dataset.q).filter(q => q.startsWith(wk) && !eigen.includes(q) && istLG(q));
+  let basis = eigen.concat(woche); if (basis.length < 3) basis = basis.concat(t.q.filter(q => hatFrage(q) && !basis.includes(q)));
+  const rang = q => (alt.includes(q) ? 4 : 0) + ((an[q] || {}).e === 1 ? 0 : 1) + (eigen.includes(q) ? 0 : 2);
+  const fr = misch(basis).sort((a, b) => rang(a) - rang(b));
+  los('auf', fr.slice(0, 3), tid);
 }
 
 function ende() {
@@ -110,7 +118,7 @@ function ende() {
       e.n = (e.n || 0) + 1;
       if (e.n >= 3) { e.g = 1; delete e.d; txt = `<b>${ok} von 3 richtig.</b> „${esc(t.t)}“ ist jetzt gefestigt und kommt bis zur Prüfung nicht mehr.`; }
       else { e.d = LB.termin(e.n, D.exam); txt = `<b>${ok} von 3 richtig.</b> Bleibt auf „Sitzt“. Nächstes Auffrischen ${e.d ? 'in ' + LB.tage(LB.heute(), e.d) + ' Tagen' : 'vor der Prüfung nicht mehr nötig'}. +3 Punkte`; }
-      w[r.tid] = e; LB.js(LB.WDH, w); LB.punkte(3);
+      e.u = r.fragen; w[r.tid] = e; LB.js(LB.WDH, w); LB.punkte(3);
     } else {
       /* Nicht bestanden: falsche Fragen gelten als nicht gelöst, Thema höchstens „Teilweise“, Auffrischen beginnt neu, wenn es wieder sitzt */
       const an = LB.jl(AK); Object.entries(r.erg).forEach(([q, g]) => { if (!g && an[q]) an[q].ok = 0; }); LB.js(AK, an);

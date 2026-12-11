@@ -128,7 +128,9 @@ function malen() {
   const b = box.querySelector('[data-hdalle]'); if (b) b.onclick = () => { const r = box.querySelector('.hd-rest'); r.hidden = !r.hidden; b.textContent = r.hidden ? `Andere Module anzeigen (${rest.length})` : 'Andere Module ausblenden'; };
   /* Zeile „Nacharbeiten“ in jedem Modul */
   document.querySelectorAll('[data-namod]').forEach(el => { const l = alle.find(x => x.m.id === el.dataset.namod); if (!l) return;
-    el.querySelector('.kstat').textContent = `${l.fehler} ${l.fehler === 1 ? 'Fehler' : 'Fehler'} offen · ${l.faellig} ${l.faellig === 1 ? 'Thema' : 'Themen'} zum Auffrischen`; });
+    const f = Math.min(3, l.faellig), n = l.fehler + f;
+    el.classList.toggle('hat', n > 0);
+    el.querySelector('.kstat').textContent = n ? [l.fehler ? `${l.fehler} ${l.fehler === 1 ? 'Fehler' : 'Fehler'}` : '', f ? `${f} auffrischen` : ''].filter(Boolean).join(' · ') : 'alles erledigt ✓'; });
 }
 fetch(ROOT + 'lernplan.json').then(r => r.json()).then(d => { LP = d; window.LB.plan = d; malen(); dispatchEvent(new Event('lb-plan')); }).catch(() => { box.hidden = true; });
 addEventListener('storage', e => { if ([AK, SK, LB.WDH].includes(e.key)) malen(); });
