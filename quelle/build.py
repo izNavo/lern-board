@@ -400,9 +400,9 @@ def build_week(mod, wk, pdf):
     hero = (f'<section class="hero"><div class="wk">{wk["id"]} · {esc(mod.get("name", ""))}</div><h1>{esc(titel)}</h1>'
             f'<p>{esc(meta.get("untertitel", ""))}</p>{mob}</section>')
     weeks = "".join((f'<a href="{w["id"]}.html"{" class=on" if w is wk else ""}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
-    exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", mod.get("pruefung_text", "")))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
+    exam = kopf(mod)
     kbtn = '<a class="btn kbtn" href="lernkarten.html">Kurzfassung & Karten</a>' if mod.get("karten") else ""
-    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav>{exam}{nbtn()}{kbtn}{fb_btn(mod)}<button class="btn pdf">Als PDF speichern</button>'
+    topnav = f'<a class="modname" href="../index.html#{mod['id']}" title="Zur Modulübersicht">{esc(mod.get("name", ""))}</a><nav class="weeks">{weeks}</nav>{exam}{kbtn}{fb_btn(mod)}<button class="btn pdf" title="Als PDF speichern oder drucken">PDF</button>'
     dest = OUT / mod["id"]; dest.mkdir(parents=True, exist_ok=True)
     f = dest / f"{wk['id']}.html"
     f.write_text(page("../", f"{wk['id']} {titel}", mod, topnav, side, hero + doc + fb_drawer(mod, wk["id"]), back=f"#{mod['id']}"), encoding="utf-8")
@@ -503,8 +503,8 @@ def build_fb_page(mod):
     fb = mod.get("fb")
     if not fb: return
     weeks = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
-    exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", mod.get("pruefung_text", "")))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
-    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav>{exam}<button class="btn pdf">Als PDF speichern</button>'
+    exam = kopf(mod)
+    topnav = f'<a class="modname" href="../index.html#{mod['id']}" title="Zur Modulübersicht">{esc(mod.get("name", ""))}</a><nav class="weeks">{weeks}</nav>{exam}<button class="btn pdf" title="Als PDF speichern oder drucken">PDF</button>'
     side = (f'<div class="wk">Nachschlagen</div><h3>{esc(fb["titel"])}</h3><ol>'
             + "".join(f'<li><a href="#{sid}"><b>{i+1}</b><span>{esc(n)}</span></a></li>' for i, (sid, n, _) in enumerate(fb["toc"])) + "</ol>")
     mob = '<nav class="mob">' + "".join(f'<a href="#{sid}">{i+1}. {esc(n)}</a>' for i, (sid, n, _) in enumerate(fb["toc"])) + "</nav>"
@@ -534,8 +534,8 @@ def build_trainer(mod):
     weeks = [{"id": w["id"], "titel": w["titel"]} for w in mod["weeks"] if w.get("karten")]
     data = json.dumps({"mod": mod["id"], "exam": mod.get("pruefung", ""), "weeks": weeks, "cards": cards}, ensure_ascii=False).replace("</", "<\\/")
     wnav = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
-    exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", ""))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
-    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{wnav}</nav>{exam}{nbtn()}<a class="btn kbtn on" href="lernkarten.html">Kurzfassung & Karten</a>{fb_btn(mod)}<button class="btn pdf">Als PDF speichern</button>'
+    exam = kopf(mod)
+    topnav = f'<a class="modname" href="../index.html#{mod['id']}" title="Zur Modulübersicht">{esc(mod.get("name", ""))}</a><nav class="weeks">{wnav}</nav>{exam}<a class="btn kbtn on" href="lernkarten.html">Kurzfassung & Karten</a>{fb_btn(mod)}<button class="btn pdf" title="Als PDF speichern oder drucken">PDF</button>'
     side = ('<div class="wk">Kurzfassung und Lernkarten</div><h3>Was willst du lernen?</h3>'
             '<ol><li><a href="#kurz"><b>1</b><span>Theorie kompakt</span></a></li><li><a href="#karten"><b>2</b><span>Lernkarten</span></a></li></ol>'
             '<div class="kt-sideh">Wochen</div><div id="kt-weeks" class="kt-weeks"></div>'
@@ -554,6 +554,25 @@ def build_trainer(mod):
     f = OUT / mod["id"] / "lernkarten.html"
     f.write_text(page("../", f"Lernkarten {mod.get('name', '')}", mod, topnav, side, main, back=f"#{mod['id']}", bodyclass="trainer"), encoding="utf-8")
     print("HTML:", f.relative_to(ROOT))
+
+# Modul-Icons (Strichgrafik, Farbe über currentColor), statt der Kürzel in Seitenleiste, Heute dran und Rangliste
+ICONS = {
+    "statistik": '<path d="M4 20h16"/><path d="M6.5 20v-6M12 20V5M17.5 20v-9"/>',
+    "mathe": '<path d="M17.5 5H6.5l6 7-6 7h11"/>',
+    "erp": '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+    "dm": '<circle cx="12" cy="5" r="2.3"/><circle cx="5" cy="18" r="2.3"/><circle cx="19" cy="18" r="2.3"/><path d="M10.9 7l-4.8 9M13.1 7l4.8 9M7.3 18h9.4"/>',
+}
+def ikon(m):
+    d = ICONS.get(m["id"])
+    return (f'<svg class="mico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
+            if d else esc(m.get("kurz", m["id"][:2]).upper()))
+
+def kopf(mod, on=False):
+    """Rechts oben: Prüfungsdatum, Tage bis zur Prüfung und darunter dezent der Link zu Nacharbeiten (mit Zahl offener Fragen)."""
+    if not mod.get("pruefung"): return nbtn(on)
+    kurz = mod.get("pruefung_kurz", mod.get("pruefung_text", ""))
+    return (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(kurz)}</small><b class="cd">…</b>'
+            f'<a class="nlink{" on" if on else ""}" href="nacharbeiten.html" title="Fehlerstapel und Auffrischen"><span>↻ Nacharbeiten</span><span class="nzahl" data-nzahl hidden></span></a></div>')
 
 def nbtn(on=False):
     return f'<a class="btn nbtn{" on" if on else ""}" href="nacharbeiten.html" title="Fehlerstapel und Auffrischen">Nacharbeiten<span class="nzahl" data-nzahl hidden></span></a>'
@@ -574,9 +593,9 @@ def build_nach(mod):
                    + "</section>" for t in themen if t["q"])
     data = json.dumps({"mod": mod["id"], "name": mod.get("name", ""), "exam": mod.get("pruefung", ""), "themen": themen}, ensure_ascii=False).replace("</", "<\\/")
     wnav = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
-    exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", ""))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
+    exam = kopf(mod, True)
     kbtn = '<a class="btn kbtn" href="lernkarten.html">Kurzfassung & Karten</a>' if mod.get("karten") else ""
-    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{wnav}</nav>{exam}{nbtn(True)}{kbtn}{fb_btn(mod)}'
+    topnav = f'<a class="modname" href="../index.html#{mod['id']}" title="Zur Modulübersicht">{esc(mod.get("name", ""))}</a><nav class="weeks">{wnav}</nav>{exam}{kbtn}{fb_btn(mod)}'
     side = ('<div class="wk">Nacharbeiten</div><h3>Fehler und Auffrischen</h3>'
             '<ol><li><a href="#na-start"><b>1</b><span>Übersicht</span></a></li><li><a href="#na-runde"><b>2</b><span>Aktuelle Runde</span></a></li></ol>'
             '<div class="na-sidehilfe"><p><b>Fehlerstapel:</b> Jede falsch gelöste Frage und jede mit „Lösung zeigen“ landet hier. '
@@ -595,7 +614,7 @@ def build_nach(mod):
 
 def build_board(mods):
     side = '<div class="wk">Module</div><h3>Deine Lernskripte</h3><ul class="mods">' + "".join(
-        f'<li><a href="#{m["id"]}"><i style="background:{m.get("farbe")}">{esc(m.get("kurz", m["id"][:2]).upper())}</i><span>{esc(m.get("name", m["id"]))}</span></a></li>' for m in mods)
+        f'<li><a href="#{m["id"]}"><i style="background:{m.get("farbe")}">{ikon(m)}</i><span>{esc(m.get("name", m["id"]))}</span></a></li>' for m in mods)
     side += ('</ul><div class="io">'
              '<small>Ohne Anmeldung liegt dein Status nur in diesem Browser. Melde dich unten rechts mit deiner E-Mail an, dann ist er auf allen Geräten gleich.</small></div>')
     main = ""
@@ -647,9 +666,9 @@ def katalog(mods):
             body = w["file"].read_text(encoding="utf-8").partition("\n---\n")[2]
             body = re.sub(r"^::: (\w+)[ \t]*(.*?)\n(.*?)\n:::[ \t]*$", "", body, flags=re.S | re.M)
             n += sum(1 for i, c in enumerate(re.split(r"^# ", "\n" + body, flags=re.M)) if i and c.strip() and c.partition("\n")[0].strip())
-        out.append({"id": m["id"], "name": m.get("name", m["id"]), "kurz": m.get("kurz", m["id"][:2]).upper(), "farbe": m.get("farbe", "#e59ad6"), "themen": n})
+        out.append({"id": m["id"], "name": m.get("name", m["id"]), "kurz": m.get("kurz", m["id"][:2]).upper(), "icon": ikon(m), "farbe": m.get("farbe", "#e59ad6"), "themen": n})
     (OUT / "rangliste.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
-    lp = {"module": [{"id": m["id"], "name": m.get("name", m["id"]), "kurz": m.get("kurz", m["id"][:2]).upper(), "farbe": m.get("farbe", "#e59ad6"),
+    lp = {"module": [{"id": m["id"], "name": m.get("name", m["id"]), "kurz": m.get("kurz", m["id"][:2]).upper(), "icon": ikon(m), "farbe": m.get("farbe", "#e59ad6"),
                       "pruefung": m.get("pruefung", ""), "themen": plan(m)} for m in mods],
           "fragen": {q: [QTXT.get(q, ""), f'{q.split("/")[0]}/{q.split("/")[1]}.html'] for m in mods for w in m["weeks"] for q in w.get("qhtml", {})}}
     (OUT / "lernplan.json").write_text(json.dumps(lp, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

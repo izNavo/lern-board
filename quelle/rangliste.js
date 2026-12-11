@@ -60,6 +60,27 @@ css.textContent = `
 .lb-pill .plus{position:absolute;right:6px;top:-10px;font-weight:800;color:var(--s3,#3fd3e8);pointer-events:none;animation:lb-plus 1.4s ease-out forwards}
 @keyframes lb-plus{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-34px)}}
 .board.rl-an .lb{display:none}
+.lb-pill{font:inherit}
+.lb-akt{position:absolute;left:30px;top:3px;width:10px;height:10px;border-radius:50%;background:#3ccf7a;border:2px solid var(--panel,#1d1a24);box-shadow:0 0 0 0 rgba(60,207,122,.6);animation:lb-gr 2s infinite}
+@keyframes lb-gr{0%{box-shadow:0 0 0 0 rgba(60,207,122,.55)}70%{box-shadow:0 0 0 7px rgba(60,207,122,0)}100%{box-shadow:0 0 0 0 rgba(60,207,122,0)}}
+.lb-av.akt{box-shadow:0 0 0 2px var(--panel,#1d1a24),0 0 0 4px #3ccf7a}
+.lb-tag.study{background:rgba(60,207,122,.16);color:#5fe39a;border:1px solid rgba(60,207,122,.4)}
+.lb-pop{position:absolute;right:0;bottom:calc(100% + 10px);width:300px;max-width:calc(100vw - 24px);background:var(--panel,#1d1a24);border:1px solid color-mix(in srgb,var(--lbm) 35%,var(--line));border-radius:18px;padding:14px 14px 12px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:lp-auf .2s ease-out}
+.lb-pop[hidden]{display:none}
+@keyframes lp-auf{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lp-kopf{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}.lp-kopf b{font:700 16px Outfit,sans-serif;display:block}.lp-kopf small{color:var(--soft);font-size:12px;display:flex;align-items:center;gap:6px}
+.lp-dot{width:8px;height:8px;border-radius:50%;background:#3ccf7a;display:inline-block}
+.lb-x{border:0;background:var(--surf);color:var(--soft);width:28px;height:28px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}.lb-x:hover{color:var(--ink)}
+.lp-rows{display:flex;flex-direction:column;gap:2px}
+.lp-row{display:grid;grid-template-columns:24px 28px 1fr auto;align-items:center;gap:8px;padding:5px 6px;border-radius:10px;font-size:13.5px}
+.lp-row.ich{background:color-mix(in srgb,var(--lbm) 16%,transparent)}
+.lp-row .rg{text-align:center;color:var(--mute);font-weight:700;font-size:13px}
+.lp-row .lb-av{width:26px;height:26px;font-size:11px}
+.lp-row .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lp-row .lb-tag{margin-left:5px}
+.lp-gap{text-align:center;color:var(--mute);line-height:.8}
+.lp-leer{color:var(--soft);font-size:13px;margin:4px 0 8px}
+.lp-alle{display:block;margin-top:10px;padding:9px;text-align:center;border-radius:12px;background:var(--surf);color:var(--ink);text-decoration:none;font-weight:600;font-size:13.5px}.lp-alle:hover{background:var(--surf2)}
+@media (prefers-reduced-motion:reduce){.lb-akt{animation:none}}
 .rl-inhalt{--lbm:var(--mod,#e59ad6);margin:26px 0 40px;display:grid;gap:18px}
 .rl-tabs{display:flex;gap:8px;flex-wrap:wrap}
 .rl-tabs button,.rl-chips button{border:1px solid var(--line);background:var(--surf);color:var(--soft);border-radius:99px;padding:8px 16px;font:inherit;font-size:14.5px;cursor:pointer}
@@ -76,7 +97,7 @@ css.textContent = `
 .rl-tab{width:100%;border-collapse:collapse;font-size:14px}.rl-tab td{padding:7px 4px;border-bottom:1px solid var(--line)}.rl-tab td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 .rl-q{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--line)}
 .rl-q .rg{color:var(--mute);font-weight:800;text-align:right}.rl-q small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
-.rl-q .mk{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.rl-q .mk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;margin-right:8px;vertical-align:-5px;background:var(--c);color:#17121a}.rl-q .mk svg{width:14px;height:14px}.rl-chips button{display:inline-flex;align-items:center;gap:7px}.rl-chips .ci{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--c);color:#17121a;margin-left:-6px}.rl-chips .ci svg{width:13px;height:13px}.rl-chips button.on .ci{background:#17121a;color:var(--c)}
 .rl-q a.btn{font-size:13px;padding:5px 12px;white-space:nowrap}
 .lb-pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:8px 0 12px}
 .lb-pod>div{text-align:center;min-width:0}
@@ -117,21 +138,39 @@ document.head.appendChild(css);
 const box = document.createElement('div'); box.className = 'lb'; document.body.appendChild(box);
 const seite = document.getElementById('rl-inhalt');
 const av = r => { const ini = r.name.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
-  return `<span class="lb-av" style="background:${FARBEN[(r.s || 7) % FARBEN.length]}">${esc(ini)}</span>`; };
+  return `<span class="lb-av${aktiv(r) ? ' akt' : ''}" style="background:${FARBEN[(r.s || 7) % FARBEN.length]}"${aktiv(r) ? ` title="Lernt gerade (aktiv vor ${r.ak ? r.ak + ' Min.' : 'weniger als 1 Min.'})"` : ''}>${esc(ini)}</span>`; };
+/* Study: in den letzten 15 Minuten etwas gelöst (Datenbank liefert ak = Minuten seit der letzten Speicherung, sonst null) */
+const aktiv = r => r.ak != null && r.ak <= 15;
+const study = r => aktiv(r) ? '<span class="lb-tag study">Study</span>' : '';
 
 /* Login-Karte von „Lernstand speichern“ liegt auch unten rechts: dann darüber setzen */
 const platz = () => { const k = [...document.querySelectorAll('.ls-karte,.ls-pill')].find(e => !e.hidden && e.getClientRects().length && getComputedStyle(e).display !== 'none');
   box.style.bottom = k ? (innerHeight - k.getBoundingClientRect().top + 12) + 'px' : ''; };
 const tageBisMontag = () => { const d = new Date().getDay(); return d === 1 ? 7 : (8 - d) % 7; };
 
-/* Kleiner Knopf unten rechts */
+/* Kleiner Knopf unten rechts, ein Klick öffnet eine kleine Wochenliga (Klick daneben oder × schliesst sie) */
+let popOffen = false;
 function knopf() {
   const w = liste('woche'), me = w.find(r => r.ich);
   const t = !mail() ? '<b>Rangliste</b><small>Wer lernt diese Woche am meisten?</small>'
     : `<b>${me && me.pk ? 'Platz ' + me.rang + ' · Wochenliga' : 'Wochenliga'}</b><small>${zahl(me ? me.pk : 0)} ${me && me.pk === 1 ? 'Punkt' : 'Punkte'} diese Woche${me && me.r ? ' · 🔥 ' + me.r : ''}</small>`;
-  box.innerHTML = `<a class="lb-pill" href="${ROOT}index.html#rangliste" title="Rangliste öffnen"><span class="pk">🏆</span><span class="tx">${t}</span></a>`;
+  const nAkt = w.filter(aktiv).length;
+  box.innerHTML = `<div class="lb-pop" role="dialog" aria-label="Wochenliga"${popOffen ? '' : ' hidden'}>${popInhalt(w, me)}</div>`
+    + `<button type="button" class="lb-pill" aria-expanded="${popOffen}" title="Wochenliga"><span class="pk">🏆</span>${nAkt ? `<span class="lb-akt" title="${nAkt} ${nAkt === 1 ? 'Person lernt' : 'Personen lernen'} gerade"></span>` : ''}<span class="tx">${t}</span></button>`;
+  box.querySelector('.lb-pill').onclick = e => { e.stopPropagation(); popOffen = !popOffen; if (popOffen) { ladeZeit = 0; laden(); } knopf(); };
+  const x = box.querySelector('.lb-x'); if (x) x.onclick = () => { popOffen = false; knopf(); };
   platz();
 }
+function popInhalt(w, me) {
+  const top = w.slice(0, 5), mitIch = me && !top.includes(me) ? top.concat([me]) : top, nAkt = w.filter(aktiv).length;
+  const zeile = r => `<div class="lp-row${r.ich ? ' ich' : ''}"><span class="rg">${r.rang <= 3 && r.pk ? ['🥇', '🥈', '🥉'][r.rang - 1] : r.rang}</span>${av(r)}<span class="nm">${esc(r.name)}${r.ich ? ' <span class="lb-tag du">du</span>' : ''}${study(r)}</span><b>${zahl(r.pk)}</b></div>`;
+  return `<div class="lp-kopf"><div><b>Wochenliga</b><small>${nAkt ? `<i class="lp-dot"></i>${nAkt} ${nAkt === 1 ? 'lernt' : 'lernen'} gerade` : 'Neue Woche ' + (tageBisMontag() === 1 ? 'morgen' : 'in ' + tageBisMontag() + ' Tagen')}</small></div><button type="button" class="lb-x" aria-label="Schliessen">×</button></div>`
+    + (!mail() ? '<p class="lp-leer">Melde dich unten rechts mit deiner E-Mail an, dann spielst du mit.</p>' : '')
+    + (fehler && !daten ? '<p class="lp-leer">Rangliste gerade nicht erreichbar.</p>' : mitIch.length ? `<div class="lp-rows">${mitIch.map((r, i) => (i === 5 && r.rang > 6 ? '<div class="lp-gap">⋯</div>' : '') + zeile(r)).join('')}</div>` : '<p class="lp-leer">Noch niemand hat diese Woche Punkte.</p>')
+    + `<a class="lp-alle" href="${ROOT}index.html#rangliste">Ganze Rangliste ansehen →</a>`;
+}
+document.addEventListener('click', e => { if (popOffen && !box.contains(e.target)) { popOffen = false; knopf(); } });
+document.addEventListener('keydown', e => { if (popOffen && e.key === 'Escape') { popOffen = false; knopf(); } });
 
 /* Liste mit Podest */
 function podest(rows) {
@@ -141,7 +180,7 @@ function podest(rows) {
 }
 function zeilen(rows, m) {
   return `<div class="lb-rows">${rows.map(r => { const proz = m ? Math.round(r.pk / m * 100) : 0, lv = level(proz);
-    return `<div class="lb-row${r.ich ? ' ich' : ''}"><span class="rg">${r.rang}</span>${av(r)}<div class="nm"><b>${esc(r.name)}${r.ich ? '<span class="lb-tag du">du</span>' : ''}</b>`
+    return `<div class="lb-row${r.ich ? ' ich' : ''}"><span class="rg">${r.rang}</span>${av(r)}<div class="nm"><b>${esc(r.name)}${r.ich ? '<span class="lb-tag du">du</span>' : ''}${study(r)}</b>`
       + `<small>${m ? lv[2] + ' ' + lv[1] + ' · ' + proz + ' %' : (r.r >= 1 ? '🔥 ' + r.r + (r.r === 1 ? ' Lerntag' : ' Lerntage') + ' in Folge' : 'noch keine Flamme')}</small>${m ? `<div class="bar"><i style="width:${proz}%"></i></div>` : ''}</div>`
       + `<div class="pt"><b>${zahl(r.pk)}</b><small>${m ? '/ ' + zahl(m) : 'Punkte'}</small></div></div>`; }).join('')}</div>`;
 }
@@ -172,7 +211,7 @@ function wochenliga() {
     + `<p class="rl-leg">🔥 = Lerntage in Folge. Ein Pausentag ist erlaubt, nach zwei verpassten Tagen ist die Flamme weg.</p></section></div>`;
 }
 function chips(sel) {
-  return `<div class="rl-chips">${[['global', 'Alle Module', '']].concat((kat || []).map(k => [k.id, k.name, k.farbe])).map(([id, n, c]) => `<button type="button" data-m="${id}" class="${id === sel ? 'on' : ''}"${c ? ` style="--c:${c}"` : ''}>${esc(n)}</button>`).join('')}</div>`;
+  return `<div class="rl-chips">${[['global', 'Alle Module', '']].concat((kat || []).map(k => [k.id, k.name, k.farbe, k.icon])).map(([id, n, c, ic]) => `<button type="button" data-m="${id}" class="${id === sel ? 'on' : ''}"${c ? ` style="--c:${c}"` : ''}>${ic ? `<span class="ci" style="--c:${c}">${ic}</span>` : ''}${esc(n)}</button>`).join('')}</div>`;
 }
 function gesamt() {
   const rows = liste(modt), m = maxi(modt), ich = rows.find(r => r.ich);
@@ -185,7 +224,7 @@ function schwierig() {
   const qs = schwer.filter(([q]) => lp.fragen[q] && (modt === 'global' || q.startsWith(modt + '/'))).slice(0, 10);
   return `<section class="rl-karte"><h3>Schwierigste Aufgaben</h3><p class="sub">Diese Fragen werden beim ersten Versuch am häufigsten falsch gelöst. Gezählt werden nur Fragen, die mindestens 3 Personen versucht haben.</p>${chips(modt)}<div style="height:8px"></div>`
     + (qs.length ? qs.map(([q], i) => { const [t, u] = lp.fragen[q], w = q.split('/')[1], m = q.split('/')[0];
-        return `<div class="rl-q"><span class="rg">${i + 1}</span><div><span class="mk" style="background:${farbe(m)}"></span>${esc(t)}<small>${esc(((kat || []).find(k => k.id === m) || {}).kurz || m)} · ${esc(w)}</small></div><a class="btn" href="${ROOT}${esc(u)}?q=${encodeURIComponent(q)}">Üben</a></div>`; }).join('')
+        return `<div class="rl-q"><span class="rg">${i + 1}</span><div><span class="mk" style="--c:${farbe(m)}">${(((kat || []).find(k => k.id === m) || {}).icon) || ''}</span>${esc(t)}<small>${esc(((kat || []).find(k => k.id === m) || {}).kurz || m)} · ${esc(w)}</small></div><a class="btn" href="${ROOT}${esc(u)}?q=${encodeURIComponent(q)}">Üben</a></div>`; }).join('')
       : '<div class="lb-leer">Noch zu wenig Daten. Sobald mindestens 3 Personen eine Frage versucht haben, erscheint sie hier.</div>') + `</section>`;
 }
 function seiteMalen() {
@@ -224,6 +263,7 @@ let ladeZeit = 0;
 function laden() {
   if (Date.now() - ladeZeit < 4000) return; ladeZeit = Date.now();
   rpc('rangliste', { mail: mail() || null }).then(d => { daten = Array.isArray(d) ? d : []; fehler = false;
+    const ichR = daten.find(r => r.ich); if (ichR && ichR.sb) put('lb-startbonus', JSON.stringify(ichR.sb)); else if (mail()) { try { ls.removeItem('lb-startbonus'); } catch (e) {} }
     const me = daten.find(r => r.ich); if (me && me.n && !get('lernstand-name')) { put('lernstand-name', me.n); dispatchEvent(new Event('lb-name-da')); } zeichne(); rangPruefen(); })
     .catch(() => { fehler = true; zeichne(); });
 }
@@ -242,7 +282,7 @@ addEventListener('resize', platz);
 let mailAlt = mail();
 new MutationObserver(() => { platz(); if (mail() !== mailAlt) { mailAlt = mail(); put(RANG, ''); ladeZeit = 0; zeichne(); laden(); } }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') laden(); });
-setInterval(() => { if (seite && !seite.closest('[hidden]') && document.visibilityState === 'visible') laden(); }, 60000);
+setInterval(() => { if (((seite && !seite.closest('[hidden]')) || popOffen) && document.visibilityState === 'visible') laden(); }, 60000);
 addEventListener('lb-ansicht', () => { if (seite && !seite.closest('[hidden]')) { laden(); if (tab === 'schwer') ladeSchwer(); } });
 
 fetch(ROOT + 'rangliste.json').then(r => r.json()).then(k => { kat = k; if (modt !== 'global' && !kat.some(m => m.id === modt)) modt = 'global'; zeichne(); }).catch(() => { kat = []; zeichne(); });

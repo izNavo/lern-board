@@ -17,7 +17,9 @@ window.LB = (() => {
     Object.keys(w).sort().slice(0, -10).forEach(k => delete w[k]); js(WK, w);
     dispatchEvent(new CustomEvent('lb-punkte', { detail: n }));
   }
-  const wochenpunkte = () => jl(WK)[montag()] || 0;
+  /* Startpunkte: Bei Start der Wochenliga (Woche ab 07.12.2026) zählen alle bis dahin gesammelten Punkte, die Datenbank liefert sie (lb-startbonus) */
+  const bonus = () => { try { const b = JSON.parse(localStorage.getItem('lb-startbonus') || 'null'); return b && b.w === montag() ? +b.p || 0 : 0; } catch (e) { return 0; } };
+  const wochenpunkte = () => (jl(WK)[montag()] || 0) + bonus();
   /* Nächster Termin fürs Auffrischen: 3, 7, 15 Tage. In den letzten 14 Tagen vor der Prüfung höchstens 4 Tage, nie nach der Prüfung. */
   function termin(stufe, pruefung) {
     const h = heute(); let n = ABST[stufe] || 15; const ex = pruefung ? pruefung.slice(0, 10) : '';
@@ -115,7 +117,7 @@ if (secs.length) {
   const spy = () => { let i = 0; secs.forEach((s, k) => { if (s.getBoundingClientRect().top < 160) i = k; }); links.forEach((a, k) => a.classList.toggle('on', k === i)); };
   addEventListener('scroll', spy, {passive: true}); spy();
 }
-const on = document.querySelector('.weeks .on'); if (on) { const nav = on.parentElement; nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2; }   // nur die Wochenleiste scrollen, nicht die Seite
+const on = document.querySelector('.weeks:not(header.top .weeks) .on'); if (on) { const nav = on.parentElement; nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2; }   // nur die Wochenleiste scrollen, nicht die Seite
 }
 
 /* Prüfungs-Countdown in Tagen */
@@ -434,6 +436,9 @@ document.querySelectorAll('header.top nav.weeks').forEach(nav => {
     li.disabled = nav.scrollLeft < 2; re.disabled = nav.scrollLeft + nav.clientWidth > nav.scrollWidth - 2; };
   nav.addEventListener('scroll', pruef, { passive: true }); addEventListener('resize', pruef);
   nav.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && nav.scrollWidth > nav.clientWidth) { nav.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-  const on = nav.querySelector('a.on'); if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  /* Aktuelle Woche ganz links, danach die nächsten. Ohne Wochenseite (Nacharbeiten, Karten): zuletzt geübte Woche dieses Moduls */
+  let on = nav.querySelector('a.on');
+  if (!on) { try { const z = JSON.parse(localStorage.getItem('lernboard-zuletzt-v1') || 'null'); if (z && z.u) { const f = z.u.split('#')[0].split('/').pop(); on = [...nav.querySelectorAll('a')].find(a => a.getAttribute('href') === f && location.pathname.includes('/' + z.m + '/')); } } catch (e) {} }
+  if (on) nav.scrollLeft += on.getBoundingClientRect().left - nav.getBoundingClientRect().left - 2;
   pruef();
 });
