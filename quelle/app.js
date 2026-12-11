@@ -1,3 +1,38 @@
+/* Gemeinsame Helfer für Lernplan, Wochenliga, Fehlerstapel und Auffrischen (window.LB).
+   lernboard-woche-v1 = {Montag 'JJJJ-MM-TT': Punkte}  (Wochenliga)
+   lernboard-wdh-v1   = {Thema-ID: {n: bestandene Auffrischungen 0..3, d: fällig am, g: 1 = gefestigt}}
+   In lernboard-antwort-v1 pro Frage zusätzlich: e = erster Versuch falsch (1) oder richtig (0), f = Tag der ersten richtigen Lösung,
+   st = seit diesem Tag auf dem Fehlerstapel. */
+window.LB = (() => {
+  const jl = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+  const js = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const tag = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const heute = () => tag(new Date());
+  const plus = (t, n) => { const d = new Date(t + 'T12:00'); d.setDate(d.getDate() + n); return tag(d); };
+  const tage = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+  const montag = (t = heute()) => { const d = new Date(t + 'T12:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return tag(d); };
+  const WK = 'lernboard-woche-v1', WDH = 'lernboard-wdh-v1', ABST = [3, 7, 15];
+  function punkte(n) {
+    if (!n) return; const w = jl(WK), m = montag(); w[m] = (w[m] || 0) + n;
+    Object.keys(w).sort().slice(0, -10).forEach(k => delete w[k]); js(WK, w);
+    dispatchEvent(new CustomEvent('lb-punkte', { detail: n }));
+  }
+  const wochenpunkte = () => jl(WK)[montag()] || 0;
+  /* Nächster Termin fürs Auffrischen: 3, 7, 15 Tage. In den letzten 14 Tagen vor der Prüfung höchstens 4 Tage, nie nach der Prüfung. */
+  function termin(stufe, pruefung) {
+    const h = heute(); let n = ABST[stufe] || 15; const ex = pruefung ? pruefung.slice(0, 10) : '';
+    if (ex && tage(h, ex) <= 14) n = Math.min(n, 4);
+    let d = plus(h, n); if (ex && d >= ex) d = tage(h, ex) > 1 ? plus(ex, -1) : null;
+    return d;
+  }
+  function sitzt(id, ja, pruefung) {
+    const w = jl(WDH);
+    if (ja && !w[id]) { w[id] = { n: 0, d: termin(0, pruefung) }; js(WDH, w); }
+    if (!ja && w[id] && !w[id].g) { delete w[id]; js(WDH, w); }
+  }
+  return { jl, js, heute, plus, tage, montag, punkte, wochenpunkte, termin, sitzt, ABST, WK, WDH };
+})();
+
 /* Lern-Board: Status pro Thema (lokal im Browser), Export/Import, Navigation */
 {
 const KEY = 'lernboard-status-v1';
@@ -53,11 +88,19 @@ karten();
 /* Modulwahl auf dem Board */
 const mods = [...document.querySelectorAll('.modsec')];
 if (mods.length) {
+  const rl = document.getElementById('rangliste'), hd = document.getElementById('heute');
   const show = () => {
-    const h = location.hash.slice(1); const cur = mods.find(m => m.id === h) || mods[0];
-    mods.forEach(m => m.hidden = m !== cur);
-    document.body.dataset.mod = cur.id;
-    document.querySelectorAll('.mods a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur.id));
+    const h = location.hash.slice(1), rang = h === 'rangliste' && !!rl;
+    let letzt = ''; try { letzt = sessionStorage.getItem('lb-modul') || ''; } catch (e) {}
+    const cur = mods.find(m => m.id === h) || mods.find(m => m.id === letzt) || mods[0];
+    if (!rang) try { sessionStorage.setItem('lb-modul', cur.id); } catch (e) {}
+    mods.forEach(m => m.hidden = rang || m !== cur);
+    if (rl) rl.hidden = !rang; if (hd) hd.hidden = rang;
+    document.body.dataset.mod = cur.id; document.body.classList.toggle('rl-an', rang);
+    document.querySelectorAll('.mods a').forEach(a => a.classList.toggle('on', !rang && a.getAttribute('href') === '#' + cur.id));
+    document.querySelectorAll('[data-b]').forEach(a => { a.classList.toggle('on', (a.dataset.b === 'rangliste') === rang); if (a.dataset.b === 'uebersicht') a.href = '#' + cur.id; });
+    if (rang || h === '') scrollTo(0, 0);
+    dispatchEvent(new Event('lb-ansicht'));
   };
   addEventListener('hashchange', show); show();
 }
@@ -203,10 +246,12 @@ const leer = a => a == null || (Array.isArray(a) ? !a.some(x => x !== '' && x !=
 
 /* Status des Themas aus den Antworten ableiten */
 function status(sec) {
-  const stat = sec && sec.querySelector('.stat[data-id]'); if (!stat) return;
+  const stat = sec && sec.querySelector('.stat[data-id]'); if (!stat || sec.closest('[data-auffrischen]')) return;   // Auffrischen: Ergebnis setzt nach.js
   const qq = [...sec.querySelectorAll('.q')]; if (!qq.length) return;
   const e = qq.map(q => an[q.dataset.q]).filter(Boolean); if (!e.some(x => 'ok' in x)) return;
   const r = e.filter(x => x.ok === 1).length / qq.length, v = r === 1 ? 3 : r >= 0.5 ? 2 : 1;
+  const ex = (document.querySelector('[data-exam]') || { dataset: {} }).dataset.exam;
+  LB.sitzt(stat.dataset.id, v === 3, ex);
   const st = jl(SK); if (st[stat.dataset.id] === v) return;
   st[stat.dataset.id] = v; const neu = JSON.stringify(st);
   try { localStorage.setItem(SK, neu); } catch (x) {}
@@ -214,6 +259,18 @@ function status(sec) {
 }
 const zaehlen = () => document.querySelectorAll('.quiz').forEach(z => { const a = [...z.querySelectorAll('.q')], n = a.filter(q => (an[q.dataset.q] || {}).ok === 1).length;
   a.forEach(q => q.classList.toggle('geloest', (an[q.dataset.q] || {}).ok === 1)); z.querySelector('[data-quizn]').textContent = `${n} von ${a.length} richtig`; });
+
+/* Merkmale einer Antwort nach dem Prüfen: erster Versuch (e), erste richtige Lösung (f, +1 Punkt), Fehlerstapel (st).
+   Vom Stapel kommt eine Frage, wenn sie an einem späteren Tag richtig gelöst wird (+2 Punkte). */
+function meta(alt, richtig) {
+  const m = {}, h = LB.heute(); let p = 0;
+  m.e = 'e' in alt ? alt.e : richtig ? 0 : 1;
+  if (alt.f) m.f = alt.f; else if (richtig) { m.f = h; p += 1; }
+  if (richtig) { if (alt.st && alt.st >= h) m.st = alt.st; else if (alt.st) p += 2; }
+  else m.st = alt.st || h;
+  if (alt.s != null) m.s = alt.s;
+  LB.punkte(p); return m;
+}
 
 /* Prüfen. zeigen = Lösung einsetzen, still = nur markieren (beim Laden), nichts speichern */
 function pruefe(q, zeigen, still) {
@@ -239,8 +296,11 @@ function pruefe(q, zeigen, still) {
   r.className = 'qres ' + (zeigen || gez ? '' : ok ? 'ok' : 'nok');
   if (zeigen && !still) q.querySelector('.qe').hidden = false;
   if (!still) {
-    lade(); an[q.dataset.q] = { a: lies(q), ok: ok && !gez ? 1 : 0, ...(gez ? { l: 1 } : {}) }; sichern();
+    lade(); const alt = an[q.dataset.q] || {}, richtig = ok && !gez;
+    const auffr = !richtig && q.closest('[data-auffrischen]');   // beim Auffrischen senkt ein Fehler den Stand nicht sofort
+    an[q.dataset.q] = { a: lies(q), ok: auffr ? (alt.ok || 0) : richtig ? 1 : 0, ...(gez ? { l: 1 } : {}), ...meta(alt, richtig) }; sichern();
     status(q.closest('.topic'));
+    dispatchEvent(new CustomEvent('lb-geprueft', { detail: { q, richtig } }));
   }
   zaehlen(); return ok && !gez;
 }
@@ -259,7 +319,8 @@ function freitext(q, still) {
   return (an[q.dataset.q] || {}).s === 1;
 }
 function bewerte(q, s) {
-  lade(); const alt = an[q.dataset.q] || {}; an[q.dataset.q] = { ...alt, a: lies(q), s, ok: s === 1 ? 1 : 0 }; delete an[q.dataset.q].l; sichern();
+  lade(); const alt = an[q.dataset.q] || {}; an[q.dataset.q] = { ...alt, a: lies(q), ...meta(alt, s === 1), s, ok: s === 1 ? 1 : 0 }; delete an[q.dataset.q].l; sichern();
+  dispatchEvent(new CustomEvent('lb-geprueft', { detail: { q, richtig: s === 1 } }));
   bewertung(q); status(q.closest('.topic')); zaehlen();
   dispatchEvent(new CustomEvent('lb-bewertet', { detail: q }));
 }
@@ -291,7 +352,8 @@ document.querySelectorAll('[data-pp]').forEach(pp => {
   const set = v => { try { localStorage.setItem(id, JSON.stringify(v)); } catch (e) {} };
   const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const leeren = () => { lade(); sec.querySelectorAll('.q').forEach(q => {
-    delete an[q.dataset.q];
+    const alt = an[q.dataset.q] || {}; delete an[q.dataset.q];
+    const bleibt = {}; ['e', 'f', 'st'].forEach(k => { if (k in alt) bleibt[k] = alt[k]; }); if (Object.keys(bleibt).length) an[q.dataset.q] = bleibt;
     q.querySelectorAll('input').forEach(i => { if (i.type === 'radio' || i.type === 'checkbox') i.checked = false; else i.value = ''; });
     q.querySelectorAll('textarea').forEach(x => x.value = ''); q.querySelectorAll('.qrate .on').forEach(x => x.classList.remove('on'));
     const qc = q.querySelector('.qcheck'); if (q.dataset.typ === 'text' && qc) qc.textContent = 'Mit Musterlösung vergleichen';
@@ -329,6 +391,8 @@ document.querySelectorAll('[data-pp]').forEach(pp => {
     sec.classList.remove('pp-an');
     const p = {}; sec.querySelectorAll('.q').forEach(q => { if (q.dataset.typ !== 'text' && pruefe(q, false)) p[q.dataset.q] = 1; });
     const zeit = Math.min(dauer, Date.now() - v.start);
+    { let pk = 0, mx = 0; sec.querySelectorAll('.quiz').forEach(z => { const a = [...z.querySelectorAll('.q')]; if (!a.length) return;
+        pk += a.filter(q => p[q.dataset.q]).length / a.length; mx += 1; }); if (mx) LB.punkte(Math.round(pk / mx * 10)); }
     set({ start: v.start, ab: true, p, zeit, ...(auto ? { auto: 1 } : {}) }); zeige(); pp.scrollIntoView({ block: 'start' });
   }
   addEventListener('lb-bewertet', e => { if (sec.contains(e.detail) && get().ab) erg.innerHTML = bericht(get()); });

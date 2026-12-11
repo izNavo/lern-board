@@ -388,3 +388,44 @@ html.fb-offen{overflow:hidden}
 @media (max-width:600px){.topic.pp-an .pp-zeit small{display:none}.topic.pp-an .pp{padding:6px 12px}}
 .qerk{border:1px solid var(--line);background:var(--surf);color:var(--soft);font:inherit;font-size:14px;font-weight:600;border-radius:20px;padding:6px 14px;cursor:pointer}.qerk:hover{border-color:var(--mod);color:var(--ink)}
 .qlvl{font-size:12px;font-weight:600;color:var(--soft);background:var(--surf2);border-radius:20px;padding:2px 9px}
+
+/* ---------- Nacharbeiten, Heute dran ---------- */
+.nbtn{display:inline-flex;align-items:center;gap:7px}.nbtn.on{border-color:var(--mod);color:var(--mod)}
+.nzahl{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--mod);color:#14111c;font:700 12px Inter,sans-serif}
+.na-pool .quizh{display:none}.na-pool section.topic{display:contents}.na-pool .stat{display:none}
+.na-pool{margin:0}.na-w{margin:14px 0 30px}.na-w .q{margin:0}
+.na-herk{font-size:13px;margin:0 0 8px}.na-herk a{color:var(--soft);text-decoration:none}.na-herk a:hover{color:var(--mod)}
+.na-weiter{margin-top:14px}
+.na-start{margin:26px 0 30px;scroll-margin-top:calc(var(--top) + 16px)}.na-runde{margin:26px 0 0;scroll-margin-top:calc(var(--top) + 16px)}
+.na-kacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.na-k{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.na-kh{display:flex;gap:14px;align-items:center;margin-bottom:10px}.na-kh h3{margin:2px 0 0;font-size:20px}.na-kh small{color:var(--mod);font-weight:600;font-size:13px}
+.na-ic{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--mod) 20%,transparent);color:var(--mod);font-size:22px}
+.na-k p{color:var(--soft);font-size:15px;margin:6px 0 14px}.na-k .na-klein{font-size:13px;color:var(--mute);margin:12px 0 0}
+.na-liste{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px}
+.na-liste li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--surf)}
+.na-liste li b{color:var(--mod);font-weight:600;margin-right:6px}.na-akt{display:flex;align-items:center;gap:8px;flex:none}
+.na-erg{background:color-mix(in srgb,var(--mod) 12%,transparent);border:1px solid color-mix(in srgb,var(--mod) 40%,transparent);border-radius:14px;padding:12px 16px;margin:0 0 16px}
+.na-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.na-bar small{display:block;color:var(--soft);font-size:13px}
+.na-sidehilfe{font-size:13.5px;color:var(--soft);line-height:1.55;margin-top:18px}.na-sidehilfe p{margin:0 0 10px}
+.q.q-ziel{outline:2px solid var(--mod);outline-offset:6px;border-radius:14px;transition:outline-color 1s}
+.heute{margin:30px 0 6px}
+.hd-kopf{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.hd-kopf .wk{color:var(--mod);font-weight:600;font-size:14px}.hd-kopf h2{margin:4px 0 0;font-size:26px}
+.hd-weiter{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.hd-m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--hm);border-radius:16px;padding:16px 18px}
+.hd-m header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.hd-m header i{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--hm);color:#16121f;font:700 13px Outfit,sans-serif;font-style:normal}
+.hd-m header b{display:block;font-size:15.5px}.hd-m header small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.hd-is{display:grid;gap:6px}
+.hd-i{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:11px;background:var(--surf);color:var(--ink);text-decoration:none;font-size:14.5px}
+.hd-i:hover{background:var(--surf2)}
+.hd-tag{flex:none;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--hm);color:#16121f}
+.hd-tag.f{background:#e08a84}.hd-tag.a{background:var(--s3,#3fd3e8)}
+.hd-fuss{font-size:13px;color:var(--mute);margin:12px 0 0}.hd-rest{margin-top:12px}
+.hd-ruhig{color:var(--soft)}
+.bnav a{font-weight:600}
+@media print{.heute,.nbtn,.rl-seite{display:none!important}}
+
+.hd-grid[hidden]{display:none}

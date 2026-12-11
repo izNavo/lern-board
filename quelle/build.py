@@ -159,6 +159,7 @@ def quiz(title, body):
         frage = "".join(parts)
         tm = re.match(r"(\w+)\s*(?:\((\w+)\))?\s*(?:\[([^\]]+)\])?", q["typ"]); t, tag, lvl = tm.group(1), tm.group(2), tm.group(3)
         qid = f"{CUR}/{slug(title)}-{i + 1}"
+        QTXT[qid] = kurztext(" ".join(l for l in q["frage"] if not re.match(r"@@(?!M\d)", l)) if "@@CODE@@" not in q["frage"] else " ".join(q["frage"][:q["frage"].index("@@CODE@@")]))
         lvlh = f'<span class="qlvl">{esc(lvl)}</span>' if lvl else ""
         tagh = f'<span class="qtag" title="Bezug zur Checkliste oben auf der Seite">{esc(LG_TAG)} ({tag})</span>' if tag else ""
         lab = {"sc": "Single Choice", "mc": "Multiple Choice · alle richtigen wählen", "zahl": "Zahl eintragen", "luecke": "Lückentext", "zuordnung": "Zuordnen", "text": "Freitext · selbst bewerten"}.get(t, t)
@@ -191,12 +192,12 @@ def quiz(title, body):
             krit = ('<div class="qkrit"><b>Darauf kommt es an</b><ul>' + "".join(f"<li>{inl(k)}</li>" for k in q["krit"]) + "</ul></div>") if q["krit"] else ""
             rate = ('<div class="qrate"><span>Vergleiche ehrlich. Deine Antwort war</span><button type="button" data-s="1">richtig</button>'
                     '<button type="button" data-s="0.5">teilweise richtig</button><button type="button" data-s="0">noch nicht richtig</button></div>')
-            out.append(f'<div class="q" data-q="{qid}" data-typ="text"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{lvlh}{tagh}</div><div class="qf">{frage}</div>{ans}'
+            QL.append(qid); out.append(f'<div class="q" data-q="{qid}" data-typ="text"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{lvlh}{tagh}</div><div class="qf">{frage}</div>{ans}'
                        f'<div class="qa"><button type="button" class="btn qcheck">Mit Musterlösung vergleichen</button><span class="qres"></span></div>'
                        f'<div class="qe" hidden><div class="qmuster"><b>Musterlösung</b>{erkl}</div>{krit}{rate}</div></div>')
             continue
         erkb = '<button type="button" class="qerk">Erklärung</button>' if erkl else ""
-        out.append(f'<div class="q" data-q="{qid}" data-typ="{t}"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{lvlh}{tagh}</div><div class="qf">{frage}</div>{ans}'
+        QL.append(qid); out.append(f'<div class="q" data-q="{qid}" data-typ="{t}"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{lvlh}{tagh}</div><div class="qf">{frage}</div>{ans}'
                    f'<div class="qa"><button type="button" class="btn qcheck">Prüfen</button>{erkb}<button type="button" class="qlos">Lösung zeigen</button><span class="qres"></span></div>'
                    f'<div class="qe" hidden>{erkl}</div></div>')
     return (f'<div class="quiz"><div class="quizh"><span>{esc(title)}</span><span class="quizn" data-quizn></span></div>{"".join(out)}</div>')
@@ -285,6 +286,37 @@ def block(kind, title, body):
     bt = f'<div class="bt">{esc(title)}</div>' if title else ""
     return f'<div class="box {kind}">{bt}{mdb(airy(body) if kind in ("warum", "merke", "falle", "hook") else body)}</div>'
 
+QTXT = {}
+def kurztext(t, n=110):
+    """Kurzer Klartext einer Frage für Listen (Rangliste: schwierigste Aufgaben): Markdown und TeX grob entfernen."""
+    t = re.sub(r"@@M(\d+)@@", lambda m: "$" + MATH[int(m.group(1))][0] + "$", t)
+    t = re.sub(r"\[\[(.+?)\]\]", "___", t)
+    t = re.sub(r"\$+([^$]*)\$+", lambda m: re.sub(r"\\(?:frac|dfrac)\{([^{}]*)\}\{([^{}]*)\}", r"\1/\2", m.group(1)), t)
+    t = re.sub(r"\\(left|right|,|;|!|quad|qquad)", " ", t)
+    t = t.replace("\\cdot", "·").replace("\\times", "×").replace("\\infty", "∞").replace("\\pi", "π").replace("\\le", "≤").replace("\\ge", "≥").replace("\\neq", "≠").replace("\\approx", "≈").replace("\\dot{x}", "ẋ").replace("\\sqrt", "√")
+    t = re.sub(r"\\[a-zA-Z]+", "", t).replace("{", "").replace("}", "").replace("**", "").replace("`", "")
+    t = re.sub(r"\s+", " ", t).strip()
+    return t if len(t) <= n else t[:n - 1].rsplit(" ", 1)[0] + " …"
+
+def q_bloecke(doc):
+    """Alle Fragen (<div class="q" …>…</div>) einer fertigen Seite mit ihrer ID, Divs werden ausbalanciert."""
+    res = []
+    for m in re.finditer(r'<div class="q" data-q="([^"]+)"', doc):
+        i, tiefe = m.start(), 0
+        for t in re.finditer(r"<div\b|</div>", doc[i:]):
+            tiefe += 1 if t.group(0) == "<div" else -1
+            if tiefe == 0: res.append((m.group(1), doc[i:i + t.end()])); break
+    return res
+
+def sammle(mod, wk, doc, toc):
+    """Pro Woche: Themen mit ihren Fragen (für Nacharbeiten, Auffrischen und den Lernplan) und das HTML jeder Frage."""
+    wk["qhtml"] = dict(q_bloecke(doc)); wk["themen"] = []
+    for sec in doc.split('<section class="topic">')[1:]:
+        m = re.search(r'<div class="stat" data-id="([^"]+)"', sec)
+        if not m: continue
+        sid = m.group(1); a = sid.split("/")[-1]; t = next((tt for aa, tt, ss in toc if ss == sid), a)
+        wk["themen"].append({"id": sid, "t": t, "a": a, "q": re.findall(r'<div class="q" data-q="([^"]+)"', sec)})
+
 def slug(t):
     t = unicodedata.normalize("NFKD", t.replace("ä", "ae").replace("ö", "oe").replace("ü", "ue")).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")[:40]
@@ -311,15 +343,15 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     a = Q / "assets"
     katex = (a / "katex.css").read_text() if "katex" in main else ""
     ico = lambda n: "data:image/png;base64," + base64.b64encode((a / n).read_bytes()).decode()
-    rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8") + "\n" + (Q / "sync.js").read_text(encoding="utf-8") + "\n" + (Q / "rangliste.js").read_text(encoding="utf-8"),
+    rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8") + "\n" + (Q / "sync.js").read_text(encoding="utf-8") + "\n" + (Q / "rangliste.js").read_text(encoding="utf-8") + "\n" + (Q / "lernen.js").read_text(encoding="utf-8"),
            "{{ICON32}}": ico("icon-32.png"), "{{ICON}}": ico("icon-96.png"), "{{R}}": r, "{{PAGETITLE}}": esc(title), "{{MOD}}": mod.get("farbe", "#e59ad6"), "{{MOD2}}": mod.get("farbe2", "#c4a8f0"),
            "{{TOPNAV}}": topnav, "{{THEME}}": (f"<style>@media screen{{:root{{{mod['theme']}}}}}</style>" if mod.get("theme") else "") + (f"<style>@media print{{:root{{{mod['druck']}}}}}</style>" if mod.get("druck") else ""), "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
     for k, v in rep.items(): tpl = tpl.replace(k, v)
     return tpl
 
 def build_week(mod, wk, pdf):
-    global MATH, NS, ACC, FIG, KARTEN, CUR, LG_HINT, LG_TAG
-    MATH, NS, ACC, KARTEN = [], {"plt": plt}, mod.get("farbe"), []
+    global MATH, NS, ACC, FIG, KARTEN, CUR, LG_HINT, LG_TAG, QL
+    MATH, NS, ACC, KARTEN, QL = [], {"plt": plt}, mod.get("farbe"), [], []
     CUR = f"{mod['id']}/{wk['id']}"
     LG_TAG = mod.get("lerngeruest_tag", "Lerngerüst")
     LG_HINT = mod.get("lerngeruest_hinweis", "Diese Fragen stehen so im offiziellen Lerngerüst. Hake ab, was du ohne Unterlagen erklären kannst.")
@@ -356,6 +388,7 @@ def build_week(mod, wk, pdf):
     rendered = render_math()
     doc = re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], doc)
     fill = lambda t: re.sub(r"@@M(\d+)@@", lambda m: rendered[int(m.group(1))], t)
+    sammle(mod, wk, doc, toc)
     wk["karten"] = [{"id": f"{mod['id']}/{wk['id']}/" + hashlib.sha1(raw.encode()).hexdigest()[:10], "w": wk["id"], "q": fill(q), "a": fill(a)}
                     for raw, q, a in KARTEN]
     titel = meta.get("titel", wk["id"])
@@ -369,7 +402,7 @@ def build_week(mod, wk, pdf):
     weeks = "".join((f'<a href="{w["id"]}.html"{" class=on" if w is wk else ""}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", mod.get("pruefung_text", "")))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
     kbtn = '<a class="btn kbtn" href="lernkarten.html">Kurzfassung & Karten</a>' if mod.get("karten") else ""
-    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav>{exam}{kbtn}{fb_btn(mod)}<button class="btn pdf">Als PDF speichern</button>'
+    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{weeks}</nav>{exam}{nbtn()}{kbtn}{fb_btn(mod)}<button class="btn pdf">Als PDF speichern</button>'
     dest = OUT / mod["id"]; dest.mkdir(parents=True, exist_ok=True)
     f = dest / f"{wk['id']}.html"
     f.write_text(page("../", f"{wk['id']} {titel}", mod, topnav, side, hero + doc + fb_drawer(mod, wk["id"]), back=f"#{mod['id']}"), encoding="utf-8")
@@ -502,7 +535,7 @@ def build_trainer(mod):
     data = json.dumps({"mod": mod["id"], "exam": mod.get("pruefung", ""), "weeks": weeks, "cards": cards}, ensure_ascii=False).replace("</", "<\\/")
     wnav = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", ""))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
-    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{wnav}</nav>{exam}<a class="btn kbtn on" href="lernkarten.html">Kurzfassung & Karten</a>{fb_btn(mod)}<button class="btn pdf">Als PDF speichern</button>'
+    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{wnav}</nav>{exam}{nbtn()}<a class="btn kbtn on" href="lernkarten.html">Kurzfassung & Karten</a>{fb_btn(mod)}<button class="btn pdf">Als PDF speichern</button>'
     side = ('<div class="wk">Kurzfassung und Lernkarten</div><h3>Was willst du lernen?</h3>'
             '<ol><li><a href="#kurz"><b>1</b><span>Theorie kompakt</span></a></li><li><a href="#karten"><b>2</b><span>Lernkarten</span></a></li></ol>'
             '<div class="kt-sideh">Wochen</div><div id="kt-weeks" class="kt-weeks"></div>'
@@ -520,6 +553,44 @@ def build_trainer(mod):
             + fb_drawer(mod) + f'<script type="application/json" id="kdata">{data}</script><script>{(Q / "karten.js").read_text(encoding="utf-8")}</script>')
     f = OUT / mod["id"] / "lernkarten.html"
     f.write_text(page("../", f"Lernkarten {mod.get('name', '')}", mod, topnav, side, main, back=f"#{mod['id']}", bodyclass="trainer"), encoding="utf-8")
+    print("HTML:", f.relative_to(ROOT))
+
+def nbtn(on=False):
+    return f'<a class="btn nbtn{" on" if on else ""}" href="nacharbeiten.html" title="Fehlerstapel und Auffrischen">Nacharbeiten<span class="nzahl" data-nzahl hidden></span></a>'
+
+def plan(mod):
+    """Themen eines Moduls in Lernreihenfolge, mit den Fragen-IDs (Lernplan, Nacharbeiten). p = Probeprüfung (zählt nicht als neues Thema)."""
+    return [{"id": t["id"], "t": t["t"], "u": f'{w["id"]}.html#{t["a"]}', "w": w["id"], "q": t["q"], **({"p": 1} if w["id"].lower().startswith("probe") else {})}
+            for w in mod["weeks"] if w.get("themen") for t in w["themen"]]
+
+def build_nach(mod):
+    """Nacharbeiten pro Modul: Fehlerstapel und Auffrischen. Alle Fragen des Moduls liegen versteckt auf der Seite, nach.js zeigt jeweils eine Runde.
+    Jede Frage steht in ihrem Thema (section.topic mit .stat), damit der Status wie auf den Wochenseiten mitläuft."""
+    themen = plan(mod)
+    if not any(t["q"] for t in themen): return
+    qh = {k: v for w in mod["weeks"] for k, v in w.get("qhtml", {}).items()}
+    pool = "".join(f'<section class="topic na-t" data-t="{t["id"]}"><div class="stat" data-id="{t["id"]}" hidden></div>'
+                   + "".join(f'<div class="na-w" data-q="{q}" hidden><div class="na-herk"><a href="{t["u"]}">{esc(t["w"])} · {esc(t["t"])}</a></div>{qh[q]}</div>' for q in t["q"] if q in qh)
+                   + "</section>" for t in themen if t["q"])
+    data = json.dumps({"mod": mod["id"], "name": mod.get("name", ""), "exam": mod.get("pruefung", ""), "themen": themen}, ensure_ascii=False).replace("</", "<\\/")
+    wnav = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
+    exam = (f'<div class="exam-mini" data-exam="{mod["pruefung"]}"><small>Prüfung {esc(mod.get("pruefung_kurz", ""))}</small><b class="cd">…</b></div>' if mod.get("pruefung") else "")
+    kbtn = '<a class="btn kbtn" href="lernkarten.html">Kurzfassung & Karten</a>' if mod.get("karten") else ""
+    topnav = f'<span class="modname">{esc(mod.get("name", ""))}</span><nav class="weeks">{wnav}</nav>{exam}{nbtn(True)}{kbtn}{fb_btn(mod)}'
+    side = ('<div class="wk">Nacharbeiten</div><h3>Fehler und Auffrischen</h3>'
+            '<ol><li><a href="#na-start"><b>1</b><span>Übersicht</span></a></li><li><a href="#na-runde"><b>2</b><span>Aktuelle Runde</span></a></li></ol>'
+            '<div class="na-sidehilfe"><p><b>Fehlerstapel:</b> Jede falsch gelöste Frage und jede mit „Lösung zeigen“ landet hier. '
+            'Sie verschwindet, sobald du sie an einem <b>späteren Tag</b> richtig löst.</p>'
+            '<p><b>Auffrischen:</b> Sitzt ein Thema, kommt es nach 3, 7 und 15 Tagen mit 3 kurzen Fragen zurück. '
+            'Mindestens 2 richtig, und es bleibt auf „Sitzt“. Nach der dritten Runde gilt es als gefestigt.</p>'
+            '<p>Ignorieren kostet nichts. Du verlierst keine Punkte, wenn du ein paar Tage nicht wiederholst.</p></div>')
+    main = (f'<section class="hero"><div class="wk">{esc(mod.get("name", ""))}</div><h1>Nacharbeiten</h1>'
+            '<p>Hier holst du Fehler nach und frischst auf, was schon sitzt. Kurze Runden, damit Neues lernen die Hauptsache bleibt.</p></section>'
+            '<div id="na-start" class="na-start"></div><div id="na-runde" class="na-runde" hidden></div>'
+            f'<div class="na-pool quiz" id="na-pool"><div class="quizh" hidden><span></span><span data-quizn></span></div>{pool}</div>'
+            + fb_drawer(mod) + f'<script type="application/json" id="na-data">{data}</script><script>{(Q / "nach.js").read_text(encoding="utf-8")}</script>')
+    f = OUT / mod["id"] / "nacharbeiten.html"
+    f.write_text(page("../", f"Nacharbeiten {mod.get('name', '')}", mod, topnav, side, main, back=f"#{mod['id']}", bodyclass="nach"), encoding="utf-8")
     print("HTML:", f.relative_to(ROOT))
 
 def build_board(mods):
@@ -543,12 +614,17 @@ def build_board(mods):
         main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
                  + (f'<p class="pinfo">{inl(m["pruefung_info"])}</p>' if m.get("pruefung_info") else "") +
-                 f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div>{ktrain(m)}{fb_board(m)}</section>'
+                 f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div>{ktrain(m)}{fb_board(m)}<div class="ktrain na-mini" data-namod="{m["id"]}"><a class="btn kgo" href="{m["id"]}/nacharbeiten.html">Nacharbeiten</a><span class="kstat"></span></div></section>'
                  f'<div class="wgrid">{cards}</div></section>')
     # Board: Thema des gewählten Moduls (app.js setzt body[data-mod])
     main += "".join(f'<style>@media screen{{body[data-mod="{m["id"]}"]{{--mod:{m.get("farbe")};--mod2:{m.get("farbe2", m.get("farbe"))};{m["theme"]}}}}}</style>'
                     for m in mods if m.get("theme"))
-    (OUT / "index.html").write_text(page("", "Lern-Board", {}, '<span class="modname">Übersicht</span><nav class="weeks"></nav>', side, main, bodyclass="board"), encoding="utf-8")
+    main = ('<section class="heute" id="heute" aria-label="Heute dran"></section>' + main
+            + '<section class="rl-seite" id="rangliste" hidden><section class="hero"><div class="wk">Alle Module</div><h1>Rangliste</h1>'
+              '<p>Die Wochenliga startet jeden Montag neu. Punkte gibt es nur für Lernen in dieser Woche, so hat jede und jeder jeden Montag eine neue Chance.</p></section>'
+              '<div id="rl-inhalt" class="rl-inhalt"><div class="lb-leer">Lädt …</div></div></section>')
+    nav = '<nav class="weeks bnav"><a href="#" data-b="uebersicht" class="on">Übersicht</a><a href="#rangliste" data-b="rangliste">🏆 Rangliste</a></nav>'
+    (OUT / "index.html").write_text(page("", "Lern-Board", {}, nav, side, main, bodyclass="board"), encoding="utf-8")
     print("HTML: docs/index.html")
 
 def assets():
@@ -573,6 +649,10 @@ def katalog(mods):
             n += sum(1 for i, c in enumerate(re.split(r"^# ", "\n" + body, flags=re.M)) if i and c.strip() and c.partition("\n")[0].strip())
         out.append({"id": m["id"], "name": m.get("name", m["id"]), "kurz": m.get("kurz", m["id"][:2]).upper(), "farbe": m.get("farbe", "#e59ad6"), "themen": n})
     (OUT / "rangliste.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    lp = {"module": [{"id": m["id"], "name": m.get("name", m["id"]), "kurz": m.get("kurz", m["id"][:2]).upper(), "farbe": m.get("farbe", "#e59ad6"),
+                      "pruefung": m.get("pruefung", ""), "themen": plan(m)} for m in mods],
+          "fragen": {q: [QTXT.get(q, ""), f'{q.split("/")[0]}/{q.split("/")[1]}.html'] for m in mods for w in m["weeks"] for q in w.get("qhtml", {})}}
+    (OUT / "lernplan.json").write_text(json.dumps(lp, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 if __name__ == "__main__":
     pdf = "--pdf" in sys.argv
@@ -581,5 +661,5 @@ if __name__ == "__main__":
         render_fb(m)
         for w in m["weeks"]:
             if w["file"].exists(): build_week(m, w, pdf); render_kurz(m, w)
-        build_trainer(m); build_fb_page(m)
+        build_trainer(m); build_fb_page(m); build_nach(m)
     build_board(mods); katalog(mods)
