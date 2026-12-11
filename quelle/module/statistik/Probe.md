@@ -314,6 +314,12 @@ Die Regression liefert: $\hat{a} = 2.1$, $\hat{b} = 35$, $R^2 = 0.64$, RSE $= 12
 - Über 4 Monate
 - Über 6 Monate
 > Fensterbreite gleich Periodenlänge: Jeder Monat kommt genau einmal vor.
+? sc | Fluggäste pro Monat an Berliner Flughäfen 2011 bis 2017: $R^2$ des linearen Trends 0.4622, mit Potenzfunktion 0.4639, linearer Trend plus mittlere Monatsresiduen 0.9748. Welche Aussage stimmt?
++ Linear reicht für den Trend. Erst die Saison macht das Modell gut.
+- Die Potenzfunktion ist klar besser und muss gewählt werden.
+- Die Saison verschlechtert das Modell.
+- Mit $R^2 = 0.46$ ist keine Zeitreihenanalyse möglich.
+> Ein winziger $R^2$-Gewinn rechtfertigt kein komplizierteres Modell. Die Saison erklärt den grössten Teil der Streuung.
 :::
 
 # Probeprüfung B {#b}
@@ -553,6 +559,12 @@ Der Ticket-Scanner soll im Mittel 1.5 Sekunden brauchen. 60 Messungen nach einem
 - Unentschieden
 - Keine
 > Mehrheitsentscheid unter den 3 nächsten Nachbarn.
+? sc | Berliner 5-Raum-Wohnungen: Wert (1000 €) = 2.2387 · Fläche (m²) + 18.57. Für 200 m² liefert Python das Konfidenzintervall [457.1; 475.5] und das Vorhersageintervall [405.5; 527.1]. Was gibt das Vorhersageintervall an?
++ Den Bereich, in dem der Wert einer einzelnen 200-m²-Wohnung mit 95 % Sicherheit liegt
+- Den Bereich für den mittleren Wert aller 200-m²-Wohnungen
+- Den Bereich der Steigung
+- Den Bereich, in dem 95 % aller Wohnungen in Berlin liegen
+> Das Konfidenzintervall betrifft den Mittelwert und ist darum schmaler.
 :::
 
 ### Aufgabe 9 · Zeitreihe
@@ -584,4 +596,8 @@ ax.set_xticks(range(1, 37, 3)); ax.set_xlabel("Monat t"); ax.set_ylabel("Umsatz 
 > $1.2 \cdot 43 + 120 + 25 = 51.6 + 145 = 196.6$.
 ? zahl | Umsätze 120, 150 und 180 (in 1000 CHF) in drei aufeinanderfolgenden Monaten. Wie gross ist der zentrierte gleitende Durchschnitt (k = 3) beim mittleren Monat? | 150 | 0
 > $(120 + 150 + 180) / 3 = 150$.
+? zahl | Monatsdaten mit Jahresmuster, geglättet mit dem zentrierten gleitenden Durchschnitt bei Periodenlänge $L = 12$ (Randwerte halb gezählt). Wie viele Monatswerte stehen in einem Fenster? | 13 | 0
+> Bei geradem $L$ sind es $L + 1$ Werte: 11 voll und zwei halbe Randwerte.
+? zahl | Die Zeitspalte `decimal date` stellt jeden Monat durch seine Mitte dar: Jahr $+ \frac{1}{24} + \frac{m-1}{12}$. Welcher Wert steht für Juli 2026? (4 Nachkommastellen) | 2026.5417 | 0.0001
+> $2026 + 0.0417 + 6/12 = 2026.5417$.
 :::

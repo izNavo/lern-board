@@ -19,4 +19,5 @@ SW08 | Korrelation
 SW09 | Regression
 SW10 | Clustering und kNN
 SW11 | Zeitreihen
+SW12 | Repetition
 Probe | Probeprüfung

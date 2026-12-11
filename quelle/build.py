@@ -100,7 +100,7 @@ def render_math():
 # ---------- Blöcke ----------
 LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke", "falle": "Prüfungsfalle",
          "ki": "KI richtig anweisen", "erklaer": "In 30 Sekunden erklärt", "formel": "Formeln", "warum": "Was passiert hier?",
-         "python": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
+         "python": "Python + Resultat", "pycode": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
          "begriffe": "Fachbegriffe", "video": "Video (optional)", "karten": "Lernkarten",
          "lerngeruest": "Lerngerüst der Prüfung", "quiz": "Übungen", "probe": "Prüfungsmodus"}
 CUR = ""    # "modul/woche" der Seite, die gerade gebaut wird (IDs für Checkliste und Quiz)
@@ -222,9 +222,12 @@ def airy(t, per=2):
 inl = lambda t: md(t)[3:-4]
 
 def block(kind, title, body):
-    if kind == "python":
+    if kind in ("python", "pycode"):
         code, _, notes = body.partition("\n## ")
-        out, imgs = run(code)
+        if kind == "pycode":   # Code mit fester Ausgabe (Daten nur im Kurs vorhanden): nicht ausführen
+            code, _, out = code.partition("\n--- Resultat\n"); out, imgs = out.rstrip(), {}
+        else:
+            out, imgs = run(code)
         h = f'<div class="py"><div class="code"><div class="cap">Python</div><pre class="hl">{re.sub(r'<span class="n">(\w+)</span>(?=<span class="p">\()', r'<span class="fn">\1</span>', highlight(code.strip(), PythonLexer(), HtmlFormatter(nowrap=True)).rstrip())}</pre></div><div class="out"><div class="cap">Resultat</div>'
         h += (f"<pre>{esc(out)}</pre>" if out else "") + pics(imgs, "Python-Grafik") + "</div></div>"
         rows = re.findall(r"^(?:## )?`(.+?)` :: (.+)$", "## " + notes if notes else "", re.M)

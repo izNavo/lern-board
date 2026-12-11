@@ -515,12 +515,22 @@ $y_t$ = Messwert zur Zeit $t$, $g_t$ = glatte Komponente (Trend), $s_t$ = saison
 => Rest | $r_t = y_t - g_t - s_t$ | Zufall. Ist er klein und ohne Muster, beschreibt die Zerlegung die Reihe gut.
 :::
 
-::: formel Glatte Komponente als Regressionsgerade
-$$g_t = \hat{a} \cdot t + \hat{b} \qquad \hat{a}, \hat{b} \text{ minimieren } \sum_t (y_t - a\,t - b)^2$$
-Genau die Methode der kleinsten Quadrate aus SW09. Der Prädiktor ist die Zeit.
-=> Steigung | $\hat{a} = 1.48$ | Pro Quartal im Mittel rund 1 480 Tickets mehr.
-=> Achsenabschnitt | $\hat{b} = 40.69$ | Glatter Wert „vor“ dem ersten Quartal ($t = 0$).
-=> Glatter Wert Q1 2027 | $g_{21} = 1.48 \cdot 21 + 40.69 = 71.8$ | Ohne Saison. Die Prognose kommt erst mit der Saison dazu.
+::: formel Zeit als Dezimalzahl (decimal date)
+$$\text{Dezimaldatum} = \text{Jahr} + \frac{1}{24} + \frac{m - 1}{12} \qquad m = 1, \ldots, 12$$
+Jeder Monat wird durch seine Mitte dargestellt. Umgekehrt: Index des Monats $x = 12 \cdot \text{Nachkommateil} - \tfrac12$ (Januar = 0, Dezember = 11).
+=> Januar | $\frac{1}{24} + \frac{0}{12} \approx 0.0417$ | 1990.0417
+=> Februar | $\frac{1}{24} + \frac{1}{12} \approx 0.1250$ | 1990.1250
+=> Dezember | $\frac{1}{24} + \frac{11}{12} \approx 0.9583$ | 1990.9583
+=> Monatsindex aus 0.2083 | $12 \cdot 0.2083 - 0.5 = 2$ | Index 2 = März (gezählt ab 0)
+:::
+
+::: formel Glatte Komponente mit einem Modell
+$$g(t) = a \cdot t + b \quad \text{(linear)} \qquad g(t) = a \cdot t^r + b \quad \text{(Potenz)} \qquad \text{Parameter minimieren } \text{RSS} = \sum_t \big(y_t - g(t)\big)^2$$
+Genau die Methode der kleinsten Quadrate aus SW09, der Prädiktor ist die Zeit. Welches Modell besser passt, zeigt $R^2 = \dfrac{\operatorname{Var}(\hat{y})}{\operatorname{Var}(y)}$.
+=> Spontix linear | $g_t = 1.48\,t + 40.69$ | Pro Quartal im Mittel rund 1 480 Tickets mehr. $g_{21} = 71.8$ für Q1 2027, noch ohne Saison.
+=> Spontix Potenz | $r = 0.97$, $R^2$ 0.595 gegen 0.595 linear | Kein Unterschied: das einfachere **lineare** Modell nehmen.
+=> Kurs: CO2 Mauna Loa | $R^2$ linear 0.9824, Potenz 0.9895 | Der Trend ist leicht konvex, die **Potenzfunktion** passt besser.
+=> Kurs: Fluggäste Berlin | $R^2$ linear 0.4622, Potenz 0.4639 | Fast gleich, also linear. Das tiefe $R^2$ kommt von der Saison, nicht vom Trend.
 :::
 
 ::: formel Saisonale Komponente aus den Abweichungen vom Trend
@@ -536,11 +546,16 @@ $$\hat{y}_{t} = \hat{a} \cdot t + \hat{b} + s_{j(t)}$$
 => Q1 2027 ($t = 21$) | $1.48 \cdot 21 + 40.69 - 5.63 = 66.2$ | Rund 66 000 Tickets.
 => Q3 2027 ($t = 23$) | $1.48 \cdot 23 + 40.69 + 9.81 = 84.6$ | Der nächste Sommer.
 => Saisonbereinigt | $y_t - s_{j(t)}$ | Q4 2026: $64 + 7.27 = 71.3$. Damit kann man Quartale direkt vergleichen.
+=> Modellgüte | $R^2$ 0.595 nur Trend, 0.988 mit Saison | Die Saison erklärt fast den ganzen Rest der Streuung.
+=> Kurs: Fluggäste Berlin | $R^2$ 0.4622 nur Trend, 0.9748 mit Saison | Gleiches Bild: ohne Saison ist das Modell schwach.
+=> Kurs: CO2 Mauna Loa | $R^2$ 0.9895 nur Trend, 0.996 mit Saison | Der Trend dominiert, die Saison verbessert nur noch wenig.
 :::
 
 ::: formel Zentrierter gleitender Durchschnitt
-$$\bar{y}_t^{(3)} = \frac{y_{t-1} + y_t + y_{t+1}}{3} \qquad \bar{y}_t^{(2 \times 4)} = \frac{\tfrac12 y_{t-2} + y_{t-1} + y_t + y_{t+1} + \tfrac12 y_{t+2}}{4}$$
-Bei **ungerader** Fensterbreite liegt der Zeitpunkt genau in der Mitte. Bei **gerader** Periode (4 Quartale, 12 Monate) nimmt man ein Fenster von $p + 1$ Werten und zählt die beiden Randwerte nur halb. So enthält das Fenster jede Saisonposition genau einmal.
+$$L \text{ ungerade: } \bar{y}_{(L)}(t) = \frac{1}{L}\Big(y_{t-\frac{L-1}{2}} + \ldots + y_t + \ldots + y_{t+\frac{L-1}{2}}\Big) \qquad L \text{ gerade: } \bar{y}_{(L)}(t) = \frac{1}{L}\Big(\tfrac12 y_{t-\frac{L}{2}} + y_{t-\frac{L}{2}+1} + \ldots + y_{t+\frac{L}{2}-1} + \tfrac12 y_{t+\frac{L}{2}}\Big)$$
+$L$ = Periodenlänge (Fensterbreite). Bei **ungeradem** $L$ stehen $L$ Werte im Fenster, der Zeitpunkt liegt genau in der Mitte. Bei **geradem** $L$ (4 Quartale, 12 Monate) stehen $L + 1$ Werte im Fenster, die beiden Randwerte zählen nur halb. So enthält das Fenster jede Saisonposition genau einmal.
+=> $L = 5$ | $\frac15(y_{t-2} + y_{t-1} + y_t + y_{t+1} + y_{t+2})$ | 5 Werte, alle gleich gewichtet.
+=> $L = 4$ | $\frac14(\tfrac12 y_{t-2} + y_{t-1} + y_t + y_{t+1} + \tfrac12 y_{t+2})$ | 5 Werte, Ränder halb.
 => $k = 3$ bei $t = 2$ | $\frac{36 + 50 + 56}{3} = 47.33$ | Am Rand ($t = 1$ und $t = 20$) gibt es keinen Wert, es fehlen Nachbarn.
 => $2 \times 4$ bei $t = 3$ | $\frac{18 + 50 + 56 + 38 + 20.5}{4} = 45.63$ | Die Saison mittelt sich weg: Ein ganzes Jahr ist im Fenster.
 => Fensterbreite = Periodenlänge | Saison verschwindet | Übrig bleibt die glatte Komponente, ohne Formel.
@@ -548,16 +563,51 @@ Bei **ungerader** Fensterbreite liegt der Zeitpunkt genau in der Mitte. Bei **ge
 
 ::: formel Exponentielle Glättung
 $$S_1 = y_1 \qquad S_t = \alpha \cdot y_t + (1 - \alpha) \cdot S_{t-1}$$
-Der geglättete Wert $S_t$ ist ein gewichteter Mittelwert aller bisherigen Werte. Die Gewichte sinken exponentiell: $\alpha$, $\alpha(1-\alpha)$, $\alpha(1-\alpha)^2$, …
+Im Kurs geschrieben als $\bar{y}(t) = \alpha \cdot y_t + (1-\alpha) \cdot \bar{y}(t-1)$, Start mit dem ersten Messwert. $\alpha$ heisst **Glättungsfaktor**. Der geglättete Wert ist ein gewichteter Mittelwert aller bisherigen Werte. Die Gewichte sinken exponentiell: $\alpha$, $\alpha(1-\alpha)$, $\alpha(1-\alpha)^2$, …
 => $\alpha = 0.3$, $t = 2$ | $0.3 \cdot 50 + 0.7 \cdot 36 = 40.2$ | Startwert $S_1 = y_1 = 36$.
 => $\alpha = 0.3$, $t = 3$ | $0.3 \cdot 56 + 0.7 \cdot 40.2 = 44.94$ | Jeder Schritt braucht nur den letzten geglätteten Wert.
-=> $\alpha$ nahe 1 | $S_t \approx y_t$ | Kaum Glättung, reagiert sofort.
-=> $\alpha$ nahe 0 | $S_t \approx S_{t-1}$ | Sehr glatt, reagiert träge.
+=> $\alpha = 1$ | $S_t = y_t$ | Keine Glättung: der geglättete Wert ist der Messwert.
+=> $\alpha = 0$ | $S_t = S_{t-1}$ | Der Wert ändert sich nie: eine Parallele zur x-Achse.
+=> Ausgeschrieben | $\bar{y}(3) = \alpha y_3 + \alpha(1-\alpha) y_2 + \alpha(1-\alpha)^2 y_1 + (1-\alpha)^3 y_0$ | Jeder ältere Wert bekommt den Faktor $(1-\alpha)$ mehr.
 => Prognose | $\hat{y}_{t+1} = S_t$ | Der letzte geglättete Wert ist die Prognose für den nächsten Zeitpunkt.
 :::
 
+# Repetition: eine ganze Analyse {#repetition}
+sw: SW12
+
+| Frage | Werkzeug | Woche |
+|---|---|---|
+| Welche Merkmale gibt es, welcher Typ? | Merkmalstypen, `df.dtypes`, `value_counts()` | SW02 |
+| Wie gross ist der typische Wert, wie stark streut er? | Mittelwert oder Median, Standardabweichung oder Quartilsabstand | SW03 |
+| Unterscheiden sich Gruppen? | `groupby(...).describe()`, Boxplots nebeneinander | SW02 bis SW04 |
+| Wie sieht die Verteilung aus? | Histogramm, Boxplot, Schiefe | SW04, SW06 |
+| Wie genau ist ein Mittelwert? | Konfidenzintervall, Bootstrap | SW05 |
+| Ist ein Unterschied echt oder Zufall? | Permutationstest, p-Wert | SW07 |
+| Hängen zwei Merkmale zusammen? | Streudiagramm, Pearson, Spearman, Kontingenz | SW08 |
+| Wie gross ist $y$ bei gegebenem $x$? | Regression, $R^2$, Konfidenz- und Vorhersageintervall | SW09 |
+| Gibt es Gruppen, die niemand vorgegeben hat? | K-Means, Elbow, kNN | SW10 |
+| Wie entwickelt sich ein Wert über die Zeit? | Trend, Saison, Glättung | SW11 |
+
+::: formel Welche Lage- und Streumasse?
+$$\text{symmetrisch, ohne Ausreisser: } \bar{x} \text{ und } s \qquad \text{schief oder mit Ausreissern: Median und } Q = x_{75} - x_{25}$$
+Beim Gruppenvergleich zusätzlich: Gruppen mit sehr wenigen Werten vorsichtig deuten.
+=> 5 Räume, Preis | $\bar{x} = 2360.6$, Median $2355.9$, $s = 193.6$ €/m² | Fast gleich: symmetrisch, Mittelwert und $s$ passen.
+=> 5 Räume, Wert | $\bar{x} = 373.6$, Median $360.3$ (1000 €) | Mittelwert etwas grösser: leicht rechtsschief durch einige teure Wohnungen.
+=> Variationskoeffizient | $s / \bar{x} = 193.6 / 2360.6 = 0.08$ | Relative Streuung: nur 8 % bei 5 Räumen, bei 4 Räumen 21 %.
+=> 7 Räume | $n = 11$ | Zu wenige Wohnungen für sichere Aussagen.
+:::
+
+::: formel Modell beurteilen
+$$W = 2.2387 \cdot F + 18.57 \qquad R^2 = 0.8717 \qquad \text{RSE} = 30.29 \qquad p_F < 0.001$$
+=> Prognose 200 m² | $2.2387 \cdot 200 + 18.57 = 466.3$ | 466 310 €
+=> Steigung | $a = 2.2387$ (1000 € pro m²) | Pro m² rund 2 239 € mehr. 95 %-Intervall der Steigung: 2.07 bis 2.41.
+=> Achsenabschnitt | $b = 18.57$, $p = 0.184$ | Nicht signifikant von 0 verschieden und ohne Bedeutung (0 m² gibt es nicht).
+=> $R^2$ | $r^2 = 0.9336^2 = 0.8717$ | Bei einem Prädiktor ist $R^2$ das Quadrat der Korrelation.
+=> RSE | 30.29 | Einzelne Wohnungen weichen typischerweise rund 30 000 € von der Geraden ab.
+:::
+
 # Python-Spickzettel {#python}
-sw: SW01 SW02 SW03 SW04 SW05 SW06 SW07 SW08 SW09 SW10 SW11
+sw: SW01 SW02 SW03 SW04 SW05 SW06 SW07 SW08 SW09 SW10 SW11 SW12
 
 ::: begriffe
 `rng = np.random.default_rng(42)` :: Zufallsgenerator mit festem Startwert. Gleicher Seed, gleiche Zufallszahlen: Das Resultat ist reproduzierbar.
@@ -579,8 +629,12 @@ sw: SW01 SW02 SW03 SW04 SW05 SW06 SW07 SW08 SW09 SW10 SW11
 `df.corr()`, `df.rank()` :: Korrelationsmatrix nach Pearson. Auf Ränge angewendet ergibt sie Spearman.
 `a, b = np.polyfit(x, y, 1)` :: Regressionsgerade $\texttt{predict}(x) = a \cdot x + b$ mit kleinsten Quadraten. Zuerst die **Steigung**.
 `np.argsort(d)[:k]` :: Indizes der $k$ kleinsten Distanzen, für kNN.
-`s.rolling(4, center=True).mean()` :: Zentrierter gleitender Durchschnitt mit Fenster 4.
+`s.rolling(3, center=True).mean()` :: Zentrierter gleitender Durchschnitt mit Fenster 3 (ungerade). Bei gerader Periode wie im Kurs mit halben Randwerten rechnen.
 `s.ewm(alpha=0.3, adjust=False).mean()` :: Exponentielle Glättung mit $\alpha = 0.3$.
+`pd.read_csv(datei, comment="#")` :: Liest eine CSV-Datei und ignoriert alles ab `#` (Kommentarzeilen, z. B. bei den CO2-Daten).
+`pd.read_spss("Daten/EW.sav")` :: Liest eine SPSS-Datei. Spalten mit Wertelabels werden zu Kategorien.
+`minimize(RSS, x0=[0, 0], method="powell")` :: Sucht die Parameter mit der kleinsten Summe der quadrierten Residuen. Resultat in `.x`.
+`modell.get_prediction(neu)` :: Mit `.summary_frame(alpha=0.05)`: Prognose mit Konfidenzintervall (`mean_ci_…`) und Vorhersageintervall (`obs_ci_…`).
 `sns.histplot(x, stat="density")` :: Histogramm mit Dichte statt Anzahl auf der y-Achse.
 `sns.boxplot(data=df, x="Stadt", y="Preis")` :: Boxplot pro Gruppe zum Vergleichen.
 :::
