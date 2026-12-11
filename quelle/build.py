@@ -630,7 +630,10 @@ def build_board(mods):
                 cards += f'<article class="wcard off"><header><div><small>{w["id"]}</small><h3>{esc(w["titel"])}</h3></div><span>folgt</span></header></article>'
         exam = (f'<div class="exam-big" data-exam="{m["pruefung"]}"><div class="cdbox"><b class="cdnum">…</b><span class="cdunit">Tage</span></div>'
                 f'<div><small>bis zur Prüfung</small><strong>{esc(m.get("pruefung_text", ""))}</strong></div>'
-                f'<a class="nmini" href="{m["id"]}/nacharbeiten.html" data-namod="{m["id"]}"><span>↻ Nacharbeiten</span><span class="kstat"></span></a></div>' if m.get("pruefung") else "")
+                f'</div>' if m.get("pruefung") else "")
+        exam += (f'<div class="na-box" data-namod="{m["id"]}"><a class="na-kopf" href="{m["id"]}/nacharbeiten.html"><b>↻ Nacharbeiten</b><span>öffnen →</span></a>'
+                 f'<a class="na-z" href="{m["id"]}/nacharbeiten.html?runde=fehler" data-na="f"><i>✗</i><span>Fehler<small>falsch gelöste Fragen</small></span><b>0</b></a>'
+                 f'<a class="na-z" href="{m["id"]}/nacharbeiten.html" data-na="a"><i>◷</i><span>Auffrischen / Repetition<small>Lerngerüst-Fragen zu Themen, die sitzen</small></span><b>0</b></a></div>')
         main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
                  + (f'<p class="pinfo">{inl(m["pruefung_info"])}</p>' if m.get("pruefung_info") else "") +

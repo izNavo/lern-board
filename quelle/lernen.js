@@ -128,9 +128,10 @@ function malen() {
   const b = box.querySelector('[data-hdalle]'); if (b) b.onclick = () => { const r = box.querySelector('.hd-rest'); r.hidden = !r.hidden; b.textContent = r.hidden ? `Andere Module anzeigen (${rest.length})` : 'Andere Module ausblenden'; };
   /* Zeile „Nacharbeiten“ in jedem Modul */
   document.querySelectorAll('[data-namod]').forEach(el => { const l = alle.find(x => x.m.id === el.dataset.namod); if (!l) return;
-    const f = Math.min(3, l.faellig), n = l.fehler + f;
-    el.classList.toggle('hat', n > 0);
-    el.querySelector('.kstat').textContent = n ? [l.fehler ? `${l.fehler} ${l.fehler === 1 ? 'Fehler' : 'Fehler'}` : '', f ? `${f} auffrischen` : ''].filter(Boolean).join(' · ') : 'alles erledigt ✓'; });
+    const f = Math.min(3, l.faellig);
+    const z = (k, n, txt) => { const a = el.querySelector(`[data-na="${k}"]`); if (!a) return; a.querySelector('b').textContent = n; a.classList.toggle('hat', n > 0); a.querySelector('small').textContent = txt; };
+    z('f', l.fehler, l.fehler ? (l.fehler === 1 ? '1 Frage wartet' : l.fehler + ' Fragen warten') + ' auf dich' : 'keine offenen Fehler');
+    z('a', f, f ? (f === 1 ? '1 Thema' : f + ' Themen') + ' heute fällig' : 'heute nichts fällig'); });
 }
 fetch(ROOT + 'lernplan.json').then(r => r.json()).then(d => { LP = d; window.LB.plan = d; malen(); dispatchEvent(new Event('lb-plan')); }).catch(() => { box.hidden = true; });
 addEventListener('storage', e => { if ([AK, SK, LB.WDH].includes(e.key)) malen(); });

@@ -482,7 +482,21 @@ html.fb-offen{overflow:hidden}
 .exam-big .nmini.hat{color:color-mix(in srgb,var(--mod) 80%,var(--soft))}
 .exam-big .nmini.hat .kstat{color:var(--ink)}
 .top .brand,.brand img{flex:none}.brand img{object-fit:cover;aspect-ratio:1}
-.exam-big{display:grid;grid-template-columns:auto auto;align-items:center}.exam-big .nmini{grid-column:1/-1}
+
+/* Startseite: eigene Box Nacharbeiten unter dem Countdown */
+.na-box{float:right;clear:right;width:340px;margin:0 0 18px 24px;padding:14px 16px;border-radius:18px;background:var(--surf);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.na-box .na-kopf{display:flex;justify-content:space-between;align-items:baseline;text-decoration:none;color:var(--ink);margin-bottom:2px}
+.na-box .na-kopf b{font:700 15px Outfit,sans-serif}.na-box .na-kopf span{font-size:12.5px;color:var(--soft)}.na-box .na-kopf:hover span{color:var(--ink)}
+.na-z{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--ink) 3%,transparent);transition:background .15s}
+.na-z:hover{background:color-mix(in srgb,var(--mod) 12%,transparent)}
+.na-z i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font-style:normal;font-size:14px;background:var(--surf2);color:var(--soft)}
+.na-z span{font-size:14px;font-weight:600;line-height:1.25}.na-z small{display:block;font-size:12px;font-weight:400;color:var(--soft)}
+.na-z>b{font:700 20px Outfit,sans-serif;color:var(--soft)}
+.na-z.hat i{background:color-mix(in srgb,var(--mod) 22%,transparent);color:var(--mod)}.na-z.hat>b{color:var(--mod)}
+@media (max-width:900px){.na-box{float:none;width:auto;max-width:420px;margin:0 0 22px}}
+@media print{.na-box{display:none}}
+@media (min-width:901px){.exam-big,.na-box{box-sizing:border-box;width:390px}}
+.hero .pinfo,.hero [data-prog]{display:flow-root}
 </style>
 <style>:root{--mod:#5bbfb5;--mod2:#8fd1c8}</style><style>@media screen{:root{--bg:#0e1615;--panel:#131d1c;--surf:#192625;--surf2:#21302e;--line:#2f433f;--ink:#edf5f3;--soft:#c1d3cf;--mute:#8aa19c;--code:#0a1110;--topbg:rgba(14,22,21,.92);--glow1:rgba(91,191,181,.13);--glow2:rgba(143,209,200,.06);--erk1:#1d544f;--erk2:#235566;--hook:#5bbfb5;--warum:#86bfe0;--ki:#e6bf72;--link:#8fd1c8;--hover:#acdcd5;--falle:#ef8a8f;--kw:#7fcfc5;--nb:#8fd1c8}}</style><style>@media print{:root{--druckmod:#1d7a71;--hook:#1d7a71;--surf:#eff8f6;--surf2:#e0f0ed;--line:#cfe3df;--ink:#16241f;--soft:#465a55;--mute:#687c77;--mod:#1d7a71;--mod2:#93cfc6;--code:#eff8f6;--warum:#2a6f8f;--link:#1d6f78}}</style>
 </head>
@@ -1838,9 +1852,10 @@ function malen() {
   const b = box.querySelector('[data-hdalle]'); if (b) b.onclick = () => { const r = box.querySelector('.hd-rest'); r.hidden = !r.hidden; b.textContent = r.hidden ? `Andere Module anzeigen (${rest.length})` : 'Andere Module ausblenden'; };
   /* Zeile „Nacharbeiten“ in jedem Modul */
   document.querySelectorAll('[data-namod]').forEach(el => { const l = alle.find(x => x.m.id === el.dataset.namod); if (!l) return;
-    const f = Math.min(3, l.faellig), n = l.fehler + f;
-    el.classList.toggle('hat', n > 0);
-    el.querySelector('.kstat').textContent = n ? [l.fehler ? `${l.fehler} ${l.fehler === 1 ? 'Fehler' : 'Fehler'}` : '', f ? `${f} auffrischen` : ''].filter(Boolean).join(' · ') : 'alles erledigt ✓'; });
+    const f = Math.min(3, l.faellig);
+    const z = (k, n, txt) => { const a = el.querySelector(`[data-na="${k}"]`); if (!a) return; a.querySelector('b').textContent = n; a.classList.toggle('hat', n > 0); a.querySelector('small').textContent = txt; };
+    z('f', l.fehler, l.fehler ? (l.fehler === 1 ? '1 Frage wartet' : l.fehler + ' Fragen warten') + ' auf dich' : 'keine offenen Fehler');
+    z('a', f, f ? (f === 1 ? '1 Thema' : f + ' Themen') + ' heute fällig' : 'heute nichts fällig'); });
 }
 fetch(ROOT + 'lernplan.json').then(r => r.json()).then(d => { LP = d; window.LB.plan = d; malen(); dispatchEvent(new Event('lb-plan')); }).catch(() => { box.hidden = true; });
 addEventListener('storage', e => { if ([AK, SK, LB.WDH].includes(e.key)) malen(); });

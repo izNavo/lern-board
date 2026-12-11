@@ -477,4 +477,18 @@ html.fb-offen{overflow:hidden}
 .exam-big .nmini.hat{color:color-mix(in srgb,var(--mod) 80%,var(--soft))}
 .exam-big .nmini.hat .kstat{color:var(--ink)}
 .top .brand,.brand img{flex:none}.brand img{object-fit:cover;aspect-ratio:1}
-.exam-big{display:grid;grid-template-columns:auto auto;align-items:center}.exam-big .nmini{grid-column:1/-1}
+
+/* Startseite: eigene Box Nacharbeiten unter dem Countdown */
+.na-box{float:right;clear:right;width:340px;margin:0 0 18px 24px;padding:14px 16px;border-radius:18px;background:var(--surf);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.na-box .na-kopf{display:flex;justify-content:space-between;align-items:baseline;text-decoration:none;color:var(--ink);margin-bottom:2px}
+.na-box .na-kopf b{font:700 15px Outfit,sans-serif}.na-box .na-kopf span{font-size:12.5px;color:var(--soft)}.na-box .na-kopf:hover span{color:var(--ink)}
+.na-z{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--ink) 3%,transparent);transition:background .15s}
+.na-z:hover{background:color-mix(in srgb,var(--mod) 12%,transparent)}
+.na-z i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font-style:normal;font-size:14px;background:var(--surf2);color:var(--soft)}
+.na-z span{font-size:14px;font-weight:600;line-height:1.25}.na-z small{display:block;font-size:12px;font-weight:400;color:var(--soft)}
+.na-z>b{font:700 20px Outfit,sans-serif;color:var(--soft)}
+.na-z.hat i{background:color-mix(in srgb,var(--mod) 22%,transparent);color:var(--mod)}.na-z.hat>b{color:var(--mod)}
+@media (max-width:900px){.na-box{float:none;width:auto;max-width:420px;margin:0 0 22px}}
+@media print{.na-box{display:none}}
+@media (min-width:901px){.exam-big,.na-box{box-sizing:border-box;width:390px}}
+.hero .pinfo,.hero [data-prog]{display:flow-root}
