@@ -75,13 +75,23 @@ Unendlich viele, immer kleinere Beträge ergeben eine **endliche** Summe.
 => $q \geq 1$ | Summe wird unendlich | Die Formel gilt dann nicht.
 :::
 
-::: formel Sparplan (gleiche Einzahlung jedes Jahr)
+::: formel Sparplan, Rentenendwert (gleiche Einzahlung jedes Jahr)
 $$K_n = R \cdot \frac{q^{\,n} - 1}{q - 1} \qquad \Leftrightarrow \qquad R = \frac{K_n \cdot (q - 1)}{q^{\,n} - 1}$$
 Einzahlung $R$ am **Jahresende**. Die erste Einzahlung wird $n - 1$ Jahre verzinst, die letzte gar nicht.
 => Endwert | $15\,000 \cdot \frac{1.04^{10} - 1}{0.04} = 180\,091.61$ | Nach 10 Jahren bei 4 % Zins.
 => Nötige Rate | $\frac{200\,000 \cdot 0.04}{1.04^{10} - 1} = 16\,658.19$ | So viel pro Jahr für 200 000 in 10 Jahren.
 => Einzahlung am Jahresanfang | $K_n = R \cdot q \cdot \frac{q^{\,n} - 1}{q - 1}$ | Jede Einzahlung wird ein Jahr länger verzinst.
 => Mit Startkapital | $K_n = K_0 \cdot q^{\,n} + R \cdot \frac{q^{\,n} - 1}{q - 1}$ | Startkapital und Sparplan einfach addieren.
+:::
+
+::: formel Rentenbarwert (gleiche Entnahme jedes Jahr)
+$$K_0 = R \cdot \frac{q^{\,n} - 1}{q^{\,n} \cdot (q - 1)} \qquad \Leftrightarrow \qquad R = K_0 \cdot \frac{q^{\,n} \cdot (q - 1)}{q^{\,n} - 1}$$
+Ein Kapital $K_0$ soll $n$ Jahre lang jedes Jahr dieselbe Rente $R$ auszahlen, bis es aufgebraucht ist. Auszahlung am **Jahresende**, $q = 1 + p$.
+=> Rente aus Kapital | $400\,000 \cdot \frac{1.03^{20} \cdot 0.03}{1.03^{20} - 1} = 26\,886.28$ | So viel kann man 20 Jahre lang bei 3 % Zins jährlich entnehmen.
+=> Nötiges Kapital | $15\,000 \cdot \frac{1.03^{20} - 1}{1.03^{20} \cdot 0.03} = 223\,162.12$ | So viel braucht man heute für 20 Jahre lang 15 000 pro Jahr.
+=> Auszahlung am Jahresanfang | $R_{\text{Anfang}} = \frac{R}{q}$, $K_0 = R \cdot q \cdot \frac{q^{\,n} - 1}{q^{\,n} \cdot (q - 1)}$ | Mit 400 000 CHF sind es dann $\frac{26\,886.28}{1.03} = 26\,103.19$ pro Jahr.
+=> Zusammenhang | $K_0 = \frac{K_n}{q^{\,n}}$ | Rentenbarwert = Rentenendwert (Sparplan) abgezinst auf heute.
+=> In Python | `K = (K - R) * 1.03` oder `K = K * 1.03 - R` | Zuerst entnehmen = Jahresanfang, zuerst verzinsen = Jahresende. Schleife läuft, solange `K > 0`.
 :::
 
 ::: formel Barwert (heutiger Wert künftiger Zahlungen)
