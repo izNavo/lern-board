@@ -358,6 +358,10 @@ def build_week(mod, wk, pdf):
     FIG = dict(kv.split("=", 1) for kv in mod.get("grafik", "").split())
     meta, _, body = wk["file"].read_text(encoding="utf-8").partition("\n---\n")
     meta = {k.strip(): v.strip() for k, v in (l.split(":", 1) for l in meta.splitlines() if ":" in l)}
+    # ::: repetition: 6 Aufgaben im Prüfungsformat pro Woche. Erscheinen nicht auf der Wochenseite, nur unter Nacharbeiten (Auffrischen).
+    reps = []
+    body = re.sub(r"^::: repetition[ \t]*(.*?)\n(.*?)\n:::[ \t]*$", lambda m: reps.append(m.group(2)) or "", body, flags=re.S | re.M)
+    wk["rep"] = q_bloecke(quiz(f"Repetition {wk['id']}", "\n".join(reps))) if reps else []
     blocks = []
     def grab(m):
         blocks.append((m.group(1), (m.group(2) or "").strip(), m.group(3))); return f"\n\n@@B{len(blocks)-1}@@\n\n"
@@ -582,6 +586,11 @@ def plan(mod):
     return [{"id": t["id"], "t": t["t"], "u": f'{w["id"]}.html#{t["a"]}', "w": w["id"], "q": t["q"], **({"p": 1} if w["id"].lower().startswith("probe") else {})}
             for w in mod["weeks"] if w.get("themen") for t in w["themen"]]
 
+def wochen(mod):
+    """Wochen eines Moduls fürs Auffrischen: Themen-IDs und die Repetitionsaufgaben (::: repetition). Probeprüfung ausgenommen."""
+    return [{"id": f'{mod["id"]}/{w["id"]}', "w": w["id"], "t": w["titel"], "u": f'{w["id"]}.html', "themen": [t["id"] for t in w["themen"]],
+             "rep": [q for q, _ in w.get("rep", [])]} for w in mod["weeks"] if w.get("themen") and not w["id"].lower().startswith("probe")]
+
 def build_nach(mod):
     """Nacharbeiten pro Modul: Fehlerstapel und Auffrischen. Alle Fragen des Moduls liegen versteckt auf der Seite, nach.js zeigt jeweils eine Runde.
     Jede Frage steht in ihrem Thema (section.topic mit .stat), damit der Status wie auf den Wochenseiten mitläuft."""
@@ -591,7 +600,10 @@ def build_nach(mod):
     pool = "".join(f'<section class="topic na-t" data-t="{t["id"]}"><div class="stat" data-id="{t["id"]}" hidden></div>'
                    + "".join(f'<div class="na-w" data-q="{q}" hidden><div class="na-herk"><a href="{t["u"]}">{esc(t["w"])} · {esc(t["t"])}</a></div>{qh[q]}</div>' for q in t["q"] if q in qh)
                    + "</section>" for t in themen if t["q"])
-    data = json.dumps({"mod": mod["id"], "name": mod.get("name", ""), "exam": mod.get("pruefung", ""), "themen": themen}, ensure_ascii=False).replace("</", "<\\/")
+    pool += "".join(f'<section class="topic na-t na-rep" data-w="{mod["id"]}/{w["id"]}">'
+                    + "".join(f'<div class="na-w" data-q="{q}" hidden><div class="na-herk"><a href="{w["id"]}.html">{esc(w["id"])} · Repetition</a></div>{h}</div>' for q, h in w["rep"])
+                    + "</section>" for w in mod["weeks"] if w.get("rep"))
+    data = json.dumps({"mod": mod["id"], "name": mod.get("name", ""), "exam": mod.get("pruefung", ""), "themen": themen, "wochen": wochen(mod)}, ensure_ascii=False).replace("</", "<\\/")
     wnav = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = kopf(mod, True)
     kbtn = '<a class="btn kbtn" href="lernkarten.html">Kurzfassung & Karten</a>' if mod.get("karten") else ""
@@ -600,8 +612,8 @@ def build_nach(mod):
             '<ol><li><a href="#na-start"><b>1</b><span>Übersicht</span></a></li><li><a href="#na-runde"><b>2</b><span>Aktuelle Runde</span></a></li></ol>'
             '<div class="na-sidehilfe"><p><b>Fehlerstapel:</b> Jede falsch gelöste Frage und jede mit „Lösung zeigen“ landet hier. '
             'Sie verschwindet, sobald du sie an einem <b>späteren Tag</b> richtig löst.</p>'
-            '<p><b>Auffrischen:</b> Sitzt ein Thema, kommt es nach 3, 7 und 15 Tagen mit 3 Fragen aus dem Lerngerüst zurück, also genau dem, was an der Prüfung kommt. '
-            'Mindestens 2 richtig, und es bleibt auf „Sitzt“. Nach der dritten Runde gilt es als gefestigt.</p>'
+            '<p><b>Auffrischen (Repetition):</b> Sitzen alle Themen einer Woche, kommt die Woche nach 3, 7 und 15 Tagen zurück: eine Runde mit höchstens 5 Repetitionsaufgaben im Prüfungsformat. '
+            'Mindestens 60 % richtig, und die Woche gilt als aufgefrischt. Nach der dritten Runde ist sie gefestigt.</p>'
             '<p>Ignorieren kostet nichts. Du verlierst keine Punkte, wenn du ein paar Tage nicht wiederholst.</p></div>')
     main = (f'<section class="hero"><div class="wk">{esc(mod.get("name", ""))}</div><h1>Nacharbeiten</h1>'
             '<p>Hier holst du Fehler nach und frischst auf, was schon sitzt. Kurze Runden, damit Neues lernen die Hauptsache bleibt.</p></section>'
@@ -633,7 +645,7 @@ def build_board(mods):
                 f'</div>' if m.get("pruefung") else "")
         exam += (f'<div class="na-box" data-namod="{m["id"]}"><a class="na-kopf" href="{m["id"]}/nacharbeiten.html"><b>↻ Nacharbeiten</b><span>öffnen →</span></a>'
                  f'<a class="na-z" href="{m["id"]}/nacharbeiten.html?runde=fehler" data-na="f"><i>✗</i><span>Fehler<small>falsch gelöste Fragen</small></span><b>0</b></a>'
-                 f'<a class="na-z" href="{m["id"]}/nacharbeiten.html" data-na="a"><i>◷</i><span>Auffrischen / Repetition<small>Lerngerüst-Fragen zu Themen, die sitzen</small></span><b>0</b></a></div>')
+                 f'<a class="na-z" href="{m["id"]}/nacharbeiten.html" data-na="a"><i>◷</i><span>Auffrischen / Repetition<small>Repetitionsaufgaben zu Wochen, die sitzen</small></span><b>0</b></a></div>')
         main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
                  + (f'<p class="pinfo">{inl(m["pruefung_info"])}</p>' if m.get("pruefung_info") else "") +
@@ -673,8 +685,9 @@ def katalog(mods):
         out.append({"id": m["id"], "name": m.get("name", m["id"]), "kurz": m.get("kurz", m["id"][:2]).upper(), "icon": ikon(m), "farbe": m.get("farbe", "#e59ad6"), "themen": n})
     (OUT / "rangliste.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     lp = {"module": [{"id": m["id"], "name": m.get("name", m["id"]), "kurz": m.get("kurz", m["id"][:2]).upper(), "icon": ikon(m), "farbe": m.get("farbe", "#e59ad6"),
-                      "pruefung": m.get("pruefung", ""), "themen": plan(m)} for m in mods],
-          "fragen": {q: [QTXT.get(q, ""), f'{q.split("/")[0]}/{q.split("/")[1]}.html'] for m in mods for w in m["weeks"] for q in w.get("qhtml", {})}}
+                      "pruefung": m.get("pruefung", ""), "themen": plan(m), "wochen": wochen(m)} for m in mods],
+          "fragen": {q: [QTXT.get(q, ""), f'{q.split("/")[0]}/{q.split("/")[1]}.html'] for m in mods for w in m["weeks"] for q in w.get("qhtml", {})}
+                    | {q: [QTXT.get(q, ""), f'{m["id"]}/nacharbeiten.html'] for m in mods for w in m["weeks"] for q, _ in w.get("rep", [])}}
     (OUT / "lernplan.json").write_text(json.dumps(lp, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 if __name__ == "__main__":

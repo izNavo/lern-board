@@ -954,7 +954,7 @@ Prüfschritte: 1) <strong>Kostenverteilung</strong> vorhanden und richtig? 2) Be
 </div>
 <script>/* Gemeinsame Helfer für Lernplan, Wochenliga, Fehlerstapel und Auffrischen (window.LB).
    lernboard-woche-v1 = {Montag 'JJJJ-MM-TT': Punkte}  (Wochenliga)
-   lernboard-wdh-v1   = {Thema-ID: {n: bestandene Auffrischungen 0..3, d: fällig am, g: 1 = gefestigt}}
+   lernboard-wdh-v1   = {Wochen-ID 'modul/SWxx': {n: bestandene Auffrischungen 0..3, d: fällig am, g: 1 = gefestigt, u: zuletzt gestellte Fragen}}
    In lernboard-antwort-v1 pro Frage zusätzlich: e = erster Versuch falsch (1) oder richtig (0), f = Tag der ersten richtigen Lösung,
    st = seit diesem Tag auf dem Fehlerstapel. */
 window.LB = (() => {
@@ -1207,9 +1207,14 @@ function status(sec) {
   const e = qq.map(q => an[q.dataset.q]).filter(Boolean); if (!e.some(x => 'ok' in x)) return;
   const r = e.filter(x => x.ok === 1).length / qq.length, v = r === 1 ? 3 : r >= 0.5 ? 2 : 1;
   const ex = (document.querySelector('[data-exam]') || { dataset: {} }).dataset.exam;
-  LB.sitzt(stat.dataset.id, v === 3, ex);
-  const st = jl(SK); if (st[stat.dataset.id] === v) return;
-  st[stat.dataset.id] = v; const neu = JSON.stringify(st);
+  const st = jl(SK), alt = st[stat.dataset.id];
+  st[stat.dataset.id] = v;
+  /* Auffrischen pro Woche: sitzen alle Themen der Woche, kommt sie nach 3, 7 und 15 Tagen mit Repetitionsaufgaben zurück */
+  const wid = stat.dataset.id.split('/').slice(0, 2).join('/');
+  if (!/\/probe/i.test(wid)) { const ids = [...new Set([...document.querySelectorAll(`.stat[data-id^="${wid}/"]`)].map(s => s.dataset.id))];
+    LB.sitzt(wid, ids.length > 0 && ids.every(i => st[i] === 3), ex); }
+  if (alt === v) return;
+  const neu = JSON.stringify(st);
   try { localStorage.setItem(SK, neu); } catch (x) {}
   dispatchEvent(new StorageEvent('storage', { key: SK, newValue: neu }));
 }
@@ -1839,12 +1844,12 @@ const pfad = location.href.slice(ROOT.length).split(/[?#]/)[0];          // z. B
 const modul = pfad.includes('/') ? pfad.split('/')[0] : '';
 
 const offen = mod => { const an = LB.jl(AK); return Object.keys(an).filter(q => q.startsWith(mod + '/') && an[q] && an[q].st).length; };
-const faellig = mod => { const w = LB.jl(LB.WDH), h = LB.heute(); return Object.keys(w).filter(k => k.startsWith(mod + '/') && w[k] && !w[k].g && w[k].d && w[k].d <= h).length; };
+const faellig = mod => { const w = LB.jl(LB.WDH), h = LB.heute(); return Object.keys(w).filter(k => k.startsWith(mod + '/') && k.split('/').length === 2 && w[k] && !w[k].g && w[k].d && w[k].d <= h).length; };
 
 /* Zahl beim Knopf Nacharbeiten */
 function zahl() {
   document.querySelectorAll('[data-nzahl]').forEach(el => { if (!modul) return; const n = offen(modul) + Math.min(3, faellig(modul));
-    el.textContent = n; el.hidden = !n; const l = el.closest('.nlink'); if (l) l.classList.toggle('hat', !!n); el.title = `${offen(modul)} Fehler offen, ${faellig(modul)} ${faellig(modul) === 1 ? 'Thema' : 'Themen'} zum Auffrischen`; });
+    el.textContent = n; el.hidden = !n; const l = el.closest('.nlink'); if (l) l.classList.toggle('hat', !!n); el.title = `${offen(modul)} Fehler offen, ${faellig(modul)} ${faellig(modul) === 1 ? 'Woche' : 'Wochen'} zum Auffrischen`; });
 }
 zahl();
 addEventListener('storage', e => { if ([AK, LB.WDH].includes(e.key)) zahl(); });
@@ -1896,7 +1901,7 @@ function feiern() {
   const d = document.createElement('div'); d.className = 'gratz'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', sw + ' geschafft');
   d.innerHTML = `<div class="gratz-k"><div class="gratz-e">🎉</div><small>${esc(sw)} geschafft</small><h2>Stark, alles sitzt!</h2>
     <p>${h1 ? esc(h1.textContent) : ''}</p><div class="gratz-z"><span><b>${document.querySelectorAll('main .stat[data-id]').length}</b>Themen sitzen</span>${qq && ok ? `<span><b>${ok}/${qq}</b>Fragen richtig</span>` : ''}</div>
-    <p class="gratz-h">In 3 Tagen kommt die erste kurze Auffrischung, damit es auch an der Prüfung noch sitzt.</p>
+    <p class="gratz-h">In 3 Tagen kommt die erste Repetition mit höchstens 5 Aufgaben im Prüfungsformat, damit es auch an der Prüfung noch sitzt.</p>
     <div class="gratz-b">${nx ? `<a class="btn kt-primary" href="${esc(nx.getAttribute('href'))}">Weiter zu ${esc(nx.textContent)}</a>` : ''}<button class="btn" type="button">Schliessen</button></div></div>`;
   document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('an'));
   const zu = () => { d.classList.remove('an'); setTimeout(() => d.remove(), 250); removeEventListener('keydown', esc1); };
@@ -1916,9 +1921,10 @@ let LP = null;
 const LERNTAGE = 4;   // Annahme: an 4 Tagen pro Woche wird gelernt
 const MAXMOD = 2;     // höchstens 2 Module pro Tag vorschlagen
 
-function nachtragen() {  // Auffrischen für Themen, die schon vorher auf „Sitzt“ standen
+function nachtragen() {  // Auffrischen pro Woche: Wochen, deren Themen alle sitzen; alte Einträge pro Thema entfernen
   const st = LB.jl(SK), w = LB.jl(LB.WDH); let neu = false;
-  LP.module.forEach(m => m.themen.forEach(t => { if (!t.p && st[t.id] === 3 && !w[t.id]) { w[t.id] = { n: 0, d: LB.termin(0, m.pruefung) }; neu = true; } }));
+  Object.keys(w).forEach(k => { if (k.split('/').length > 2) { delete w[k]; neu = true; } });
+  LP.module.forEach(m => (m.wochen || []).forEach(x => { if (x.themen.length && x.themen.every(t => st[t] === 3) && !w[x.id]) { w[x.id] = { n: 0, d: LB.termin(0, m.pruefung) }; neu = true; } }));
   if (neu) LB.js(LB.WDH, w);
 }
 function lage(m) {
@@ -1947,7 +1953,7 @@ function malen() {
   const zeile = l => { const m = l.m, items = [];
     if (l.neu) items.push(`<a class="hd-i" href="${esc(m.id + '/' + l.neu.u)}"><span class="hd-tag">Neu</span><span>${esc(l.neu.w)} · ${esc(l.neu.t)}</span></a>`);
     if (l.fehler) items.push(`<a class="hd-i" href="${esc(m.id)}/nacharbeiten.html?runde=fehler"><span class="hd-tag f">Fehler</span><span>${l.fehler} offen · eine Runde mit ${Math.min(10, l.fehler)} ${Math.min(10, l.fehler) === 1 ? 'Frage' : 'Fragen'}</span></a>`);
-    if (l.faellig) items.push(`<a class="hd-i" href="${esc(m.id)}/nacharbeiten.html"><span class="hd-tag a">Auffrischen</span><span>${Math.min(3, l.faellig)} ${Math.min(3, l.faellig) === 1 ? 'Thema' : 'Themen'} · je 3 kurze Fragen</span></a>`);
+    if (l.faellig) items.push(`<a class="hd-i" href="${esc(m.id)}/nacharbeiten.html"><span class="hd-tag a">Repetition</span><span>${Math.min(3, l.faellig)} ${Math.min(3, l.faellig) === 1 ? 'Woche' : 'Wochen'} · je höchstens 5 Aufgaben</span></a>`);
     return `<article class="hd-m" style="--hm:${esc(m.farbe)}"><header><i>${m.icon || esc(m.kurz)}</i><div><b>${esc(m.name)}</b><small>${esc(proTag(l))}</small></div></header><div class="hd-is">${items.join('')}</div></article>`; };
   const rest = alle.filter(l => !wahl.includes(l) && !l.vorbei);
   box.innerHTML = `<div class="hd-kopf"><div><div class="wk">Heute dran</div><h2>${wahl.length ? 'Dein Plan für heute' : 'Heute ist alles erledigt'}</h2></div>`
@@ -1961,7 +1967,7 @@ function malen() {
     const f = Math.min(3, l.faellig);
     const z = (k, n, txt) => { const a = el.querySelector(`[data-na="${k}"]`); if (!a) return; a.querySelector('b').textContent = n; a.classList.toggle('hat', n > 0); a.querySelector('small').textContent = txt; };
     z('f', l.fehler, l.fehler ? (l.fehler === 1 ? '1 Frage wartet' : l.fehler + ' Fragen warten') + ' auf dich' : 'keine offenen Fehler');
-    z('a', f, f ? (f === 1 ? '1 Thema' : f + ' Themen') + ' heute fällig' : 'heute nichts fällig'); });
+    z('a', f, f ? (f === 1 ? '1 Woche' : f + ' Wochen') + ' heute fällig' : 'heute nichts fällig'); });
 }
 fetch(ROOT + 'lernplan.json').then(r => r.json()).then(d => { LP = d; window.LB.plan = d; malen(); dispatchEvent(new Event('lb-plan')); }).catch(() => { box.hidden = true; });
 addEventListener('storage', e => { if ([AK, SK, LB.WDH].includes(e.key)) malen(); });

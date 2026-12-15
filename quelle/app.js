@@ -1,6 +1,6 @@
 /* Gemeinsame Helfer für Lernplan, Wochenliga, Fehlerstapel und Auffrischen (window.LB).
    lernboard-woche-v1 = {Montag 'JJJJ-MM-TT': Punkte}  (Wochenliga)
-   lernboard-wdh-v1   = {Thema-ID: {n: bestandene Auffrischungen 0..3, d: fällig am, g: 1 = gefestigt}}
+   lernboard-wdh-v1   = {Wochen-ID 'modul/SWxx': {n: bestandene Auffrischungen 0..3, d: fällig am, g: 1 = gefestigt, u: zuletzt gestellte Fragen}}
    In lernboard-antwort-v1 pro Frage zusätzlich: e = erster Versuch falsch (1) oder richtig (0), f = Tag der ersten richtigen Lösung,
    st = seit diesem Tag auf dem Fehlerstapel. */
 window.LB = (() => {
@@ -253,9 +253,14 @@ function status(sec) {
   const e = qq.map(q => an[q.dataset.q]).filter(Boolean); if (!e.some(x => 'ok' in x)) return;
   const r = e.filter(x => x.ok === 1).length / qq.length, v = r === 1 ? 3 : r >= 0.5 ? 2 : 1;
   const ex = (document.querySelector('[data-exam]') || { dataset: {} }).dataset.exam;
-  LB.sitzt(stat.dataset.id, v === 3, ex);
-  const st = jl(SK); if (st[stat.dataset.id] === v) return;
-  st[stat.dataset.id] = v; const neu = JSON.stringify(st);
+  const st = jl(SK), alt = st[stat.dataset.id];
+  st[stat.dataset.id] = v;
+  /* Auffrischen pro Woche: sitzen alle Themen der Woche, kommt sie nach 3, 7 und 15 Tagen mit Repetitionsaufgaben zurück */
+  const wid = stat.dataset.id.split('/').slice(0, 2).join('/');
+  if (!/\/probe/i.test(wid)) { const ids = [...new Set([...document.querySelectorAll(`.stat[data-id^="${wid}/"]`)].map(s => s.dataset.id))];
+    LB.sitzt(wid, ids.length > 0 && ids.every(i => st[i] === 3), ex); }
+  if (alt === v) return;
+  const neu = JSON.stringify(st);
   try { localStorage.setItem(SK, neu); } catch (x) {}
   dispatchEvent(new StorageEvent('storage', { key: SK, newValue: neu }));
 }

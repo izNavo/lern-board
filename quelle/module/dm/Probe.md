@@ -1,5 +1,5 @@
 titel: Probeprüfung: zweimal die ganze Digital-Management-Prüfung am Stück
-untertitel: Zwei komplette Prüfungen wie am 27. Januar 2027: je 10 Aufgaben aus SW01 bis SW10, 90 Minuten, ohne Hilfsmittel. Begriffe definieren und abgrenzen, zuordnen, Fälle analysieren und Thesen beurteilen. Nach dem Abgeben siehst du alle Musterlösungen und bewertest deine Freitexte selbst.
+untertitel: Zwei komplette Prüfungen wie am 27. Januar 2027: je 10 Aufgaben aus SW01 und SW03 bis SW11 (L02 ist ausgeschlossen), 90 Minuten, ohne Hilfsmittel. Wie an der echten Prüfung: Ausgangslage eines Unternehmens analysieren, Multiple Choice und Begriffe erklären. Nach dem Abgeben siehst du alle Musterlösungen und bewertest deine Freitexte selbst.
 ---
 
 ::: warum
@@ -7,7 +7,7 @@ Die Wochen-Trainings prüfen ein Thema nach dem anderen. An der Prüfung kommt a
 :::
 
 ::: merke
-**So läuft es:** 10 Aufgaben, eine pro Lernschritt, rund 9 Minuten pro Aufgabe. Etwa die Hälfte der Fragen sind **Begriffsfragen** (definieren, abgrenzen, zuordnen, Lücken füllen), die andere Hälfte **Fall- und Erklärfragen** (anwenden, begründen, beurteilen). Schreib die Freitexte in ganzen Sätzen und mit den Fachbegriffen der Folien, aber knapp. Auswahl-, Zuordnungs- und Lückenfragen werden sofort ausgewertet, Freitexte bewertest du nach dem Abgeben selbst mit den Bewertungspunkten. Sei streng: „richtig“ nur, wenn alle Punkte drin sind. Das Training rechnet mit einer Bestehensgrenze von **60 %**.
+**So läuft es:** 10 Aufgaben, eine pro Lernschritt (L01, L03 bis L11), rund 9 Minuten pro Aufgabe. Jede Aufgabe beginnt mit einer **Ausgangslage eines Unternehmens**, die du mit der Theorie erklären musst, wie in den Fallstudien. Dazu kommen **Multiple-Choice**- und **Begriffsfragen**. Die Aufgaben folgen den Fokusfolien der Dozentin. Etwa die Hälfte der Fragen sind **Begriffsfragen** (definieren, abgrenzen, zuordnen, Lücken füllen), die andere Hälfte **Fall- und Erklärfragen** (anwenden, begründen, beurteilen). Schreib die Freitexte in ganzen Sätzen und mit den Fachbegriffen der Folien, aber knapp. Auswahl-, Zuordnungs- und Lückenfragen werden sofort ausgewertet, Freitexte bewertest du nach dem Abgeben selbst mit den Bewertungspunkten. Sei streng: „richtig“ nur, wenn alle Punkte drin sind. Das Training rechnet mit einer Bestehensgrenze von **60 %**.
 :::
 
 # Probeprüfung A {#a}
@@ -41,31 +41,30 @@ Eine Hausverwaltung beauftragt eine Malerfirma, alle Wohnungen einer Überbauung
 > Eigenschaften des Agenten, die der Prinzipal vor dem Vertrag nicht kennt, sind hidden characteristics und führen zu Adverse Selection.
 :::
 
-### Aufgabe 2 · Plattformarbeit
+### Aufgabe 2 · Entscheidungsfindung
 
-Eine Velokurier-App vermittelt Lieferungen an formell selbständige Fahrerinnen und Fahrer. Die App teilt Aufträge zu, gibt die Route vor, misst die Lieferzeiten und blendet Ranglisten der schnellsten Fahrer ein.
+Ein Bergbahnunternehmen hat vor drei Jahren 4 Millionen Franken in eine neue Sommerrodelbahn investiert. Die Besucherzahlen bleiben weit unter Plan, Gutachten raten zum Rückbau. Der CEO, der das Projekt durchgesetzt hat, beantragt weitere 1,5 Millionen für eine Erweiterung: „Sonst war alles umsonst.“ Gleichzeitig muss der Verwaltungsrat zwischen zwei Winterprojekten entscheiden, ohne zu wissen, wie schneereich die nächsten Jahre werden.
 
-::: quiz A2 · Plattformarbeit
-? text | Definiere Plattformarbeit und grenze sie von der Plattformökonomie ab.
-> **Plattformarbeit** ist eine Beschäftigungsform, bei der eine Online-Plattform Organisationen oder Einzelpersonen Zugang zu anderen verschafft, um Probleme zu lösen oder Dienstleistungen **gegen Bezahlung** anzubieten.
-> Die **Plattformökonomie** ist breiter und umfasst alle Geschäfte über digitale Plattformen, auch Waren (eBay), Unterkünfte (Airbnb) oder Finanzierung (Kickstarter). Plattformarbeit liegt nur vor, wenn **bezahlte Arbeit** gehandelt wird.
-* Definition mit bezahlter Arbeit über eine Online-Plattform
-* Plattformökonomie als Oberbegriff mit Beispiel
-? mc | Welche Begriffe beschreiben den Fall richtig?
-+ Algorithmisches Management: Die App übernimmt Zuteilung und Kontrolle.
-+ Gamification: Ranglisten spornen die Leistung an.
-+ Selbstdisziplinierung: Die Fahrer treiben sich wegen der Statistiken selbst an.
-- Digitales Nudging: Die Fahrer erhalten einen Bonus pro Lieferung.
-- Outsourcing: Die Aufträge gehen an einen bekannten, ausgewählten Partner.
-> Ein Bonus ist ein finanzieller Anreiz, Nudging arbeitet ohne Geld. Outsourcing richtet sich an einen bekannten Partner, nicht an eine Crowd.
-? text | These: „Die App macht die Fahrer frei, weil kein Chef mehr da ist.“ Beurteile die These.
-> **Pro:** zeitliche und örtliche Souveränität (Login, Schichtwahl), kein Vorgesetzter vor Ort.
-> **Contra:** Die Kontrolle verschwindet nicht, sondern wird **in die Technik verlagert**: Tracking, Ranglisten und Push-Nachrichten führen zu **Selbstdisziplinierung**, der Algorithmus ist unbekannt (**Informationsasymmetrie**), es fehlt eine Ansprechperson (**soziale Entfremdung**).
-> **Fazit:** Die These greift zu kurz. Formale Freiheit steht faktischer Kontrolle gegenüber.
-* mindestens ein Pro-Argument
-* Verlagerung der Kontrolle in die Technik
-* zwei Fachbegriffe (Selbstdisziplinierung, Informationsasymmetrie, Entfremdung)
-* begründetes Fazit
+::: quiz A2 · Entscheidungsfindung
+? text | Wie heisst das Phänomen, das der CEO zeigt? Definiere es und erkläre es mit zwei Erklärungsmustern.
+> **Eskalation der Verpflichtung**: gesteigerte Bindung an eine frühere Entscheidung trotz negativer Rückmeldungen; mangelnde Bereitschaft, ein selbst initiiertes Projekt abzubrechen.
+> **Self Justification Theory**: Der CEO schützt seinen Selbstwert und will den Fehler nicht eingestehen. **Prospect Theory**: Abbruch bedeutet einen sicheren Verlust von 4 Millionen, Weitermachen noch eine Chance, darum handelt er in der Verlustsituation risikofreudig. (Auch: Persistenz, Prinzipal-Agent.)
+> Die 4 Millionen sind sunk costs und für den Entscheid irrelevant.
+* Eskalation der Verpflichtung mit Definition
+* zwei Erklärungsmuster korrekt
+? sc | Winterprojekt X bringt je nach Winter 900, 300 oder −200 (in 1’000 Franken), Projekt Y 500, 400 oder 150. Was wählt ein pessimistischer Verwaltungsrat?
++ Y nach der Maximin-Regel, weil 150 das beste schlechteste Ergebnis ist
+- X nach der Maximax-Regel, weil 900 das höchste Ergebnis ist
+- X nach der Maximin-Regel, weil der Durchschnitt höher ist
+- keines, weil ohne Wahrscheinlichkeiten nicht entschieden werden kann
+> Unter Unsicherheit entscheidet die psychologische Orientierung. Ein Optimist (Maximax) würde X wählen.
+? mc | Welche Aussagen zu den Entscheidungsprozessen stimmen?
++ Vollkommene Rationalität ist ein präskriptives Modell.
++ Bei eingeschränkter Rationalität wählen Manager eine zufriedenstellende statt der optimalen Lösung.
++ Intuition beruht auf Erfahrung und implizitem Wissen.
+- Eingeschränkte Rationalität beschreibt, wie Manager idealerweise entscheiden sollten.
+- Intuition ersetzt rationale Entscheidungsprozesse vollständig.
+> Eingeschränkte Rationalität ist deskriptiv. Intuition ergänzt die rationalen Prozesse.
 :::
 
 ### Aufgabe 3 · Netzeffekte und Lock-in
@@ -279,29 +278,26 @@ Ein Online-Buchhändler denkt darüber nach, wo ein neues Informationssystem den
 * Opportunitätskosten als entgangener Nutzen mit Beispiel
 :::
 
-### Aufgabe 2 · Crowdsourcing und Plattformregulierung
+### Aufgabe 2 · Entscheidungsfindung unter Unsicherheit
 
-Ein Sportartikelhersteller lässt über eine Plattform Ideen für ein neues Velozubehör sammeln. Parallel prüft ein Kurierdienst, ob seine Fahrer wirklich selbständig sind.
+Ein Reiseveranstalter muss entscheiden, ob er für den nächsten Sommer zusätzliche Flugkontingente einkauft. Ob die Nachfrage hoch, mittel oder tief ausfällt, kann niemand verlässlich schätzen. Der zuständige Manager hat in den letzten Jahren jedes Mal zu optimistisch geplant.
 
-::: quiz B2 · Crowdsourcing und Plattformregulierung
-? text | Definiere Crowdsourcing, grenze es von Outsourcing ab und nenne zwei Mehrwerte für den Hersteller.
-> **Crowdsourcing**: Auslagerung einer Aufgabe an eine **unbestimmte, unbekannte Gruppe** über einen **offenen Aufruf**, meist über eine Internet-Plattform.
-> **Outsourcing**: Auslagerung an einen **bekannten, ausgewählten Partner** mit Vertrag.
-> Mehrwerte: an die Masse gelangen, globale Suche, konkurrierende Lösungen, kumulative Beiträge, flexibler Fremdbezug.
-* Definition mit unbestimmter Gruppe und offenem Aufruf
-* Abgrenzung zum bekannten Partner
-* zwei Mehrwerte
-? zuordnung | Welcher Begriff passt?
-= formell selbständig, aber weisungsgebunden für nur eine Plattform :: Scheinselbständigkeit
-= Plattform muss beweisen, dass keine Anstellung vorliegt :: Beweislastumkehr
-= Plattformeinkommen wird nicht versteuert :: Virtuelle Schwarzarbeit
-= Kombination von abhängiger und selbständiger Arbeit :: Erwerbshybridisierung
-> Beweislastumkehr ist das Mittel der EU-Richtlinie gegen Scheinselbständigkeit.
-? text | Was bedeutet Dekommodifizierung der Arbeit, und warum erleben Plattformarbeitende in den USA ihre Arbeit eher als Autonomiegewinn als in Deutschland?
-> **Dekommodifizierung**: Existenz und Wohlergehen hängen nicht vollständig vom Verkauf der Arbeitskraft ab, dank Sozialversicherungen und Arbeitsrecht.
-> In Deutschland ist sie stark, Plattformarbeit ist eher **Nebeneinkommen**. In den USA ist sie schwach, Plattformarbeit ist oft **Haupteinkommen** und wird mangels Alternativen als Autonomiegewinn erlebt.
-* Definition
-* Vergleich der beiden Länder mit Begründung
+::: quiz B2 · Entscheidungsfindung unter Unsicherheit
+? zuordnung | Welche Entscheidungsregel beschreibt die Aussage?
+= „Ich nehme die Variante mit dem grösstmöglichen Gewinn.“ :: Maximax
+= „Ich nehme die Variante, deren schlechtestes Ergebnis am besten ist.“ :: Maximin
+= „Ich nehme die Variante, bei der der grösste mögliche Schaden am kleinsten ist.“ :: Minimax
+> Maximax ist optimistisch, Maximin pessimistisch, Minimax begrenzt den Schaden.
+? text | Grenze Entscheidungen unter Sicherheit, Risiko und Unsicherheit ab und ordne den Fall ein.
+> **Sicherheit**: alle Ergebnisse bekannt. **Risiko**: Wahrscheinlichkeiten lassen sich schätzen, ein Erwartungswert ist berechenbar. **Unsicherheit**: weder sichere Ergebnisse noch verlässliche Wahrscheinlichkeiten.
+> Der Fall ist eine Entscheidung unter **Unsicherheit**, die Wahl hängt von der psychologischen Orientierung ab (maximax, maximin, minimax).
+* drei Rahmenbedingungen
+* Fall korrekt eingeordnet
+? text | Welcher Bias zeigt sich beim Manager, und mit welchen zwei Massnahmen lässt er sich vermindern?
+> **Selbstüberschätzung** bzw. Optimismus aus der Innensicht (systematischer Fehler, oft durch Heuristiken).
+> Massnahmen: **Aussensicht** einbeziehen (Ergebnisse vergleichbarer Jahre oder Anbieter, eine aussenstehende Person schätzt), **Entscheidungsunterstützungs-Modelle** (datenbasierte Verfahren), Debiasing-Training.
+* Bias benannt
+* zwei Massnahmen
 :::
 
 ### Aufgabe 3 · Softwareökonomie und Arbeitswelt
@@ -429,11 +425,12 @@ Ein Modehändler verschickt Boxen mit fünf vorausgewählten Kleidungsstücken n
 > **Curated Commerce**. **Nutzenversprechen**: Vorauswahl, Stilberatung, weniger Choice Overload, Zeitersparnis. **Architektur der Wertschöpfung**: Algorithmen und Stilberater, personalintensiv. **Ertragsmodell**: Kunden mit höherer Zahlungsbereitschaft, die Bequemlichkeit schätzen.
 * Curated Commerce erkannt
 * drei Komponenten richtig gefüllt
-? text | Unterscheide präventives von kurativem Retourenmanagement, je mit Beispiel für diesen Händler.
-> **Präventiv**: Retouren vermeiden, bevor sie entstehen, z. B. genauere Stilfragebögen, Grössenberater, Bewertungen der Kunden.
-> **Kurativ**: entstandene Retouren effizient abwickeln, z. B. schnelle Prüfung, Aufbereitung und Wiederverkauf.
-* präventiv mit Beispiel
-* kurativ mit Beispiel
+? text | Der Händler will die Retourenkosten senken, aber gute Kundinnen nicht verlieren. Zeige, wie er kulant und restriktiv zugleich sein kann, mit je zwei Massnahmen.
+> **Kulant (Convenience)** für die Mehrheit: lange Widerrufsfrist, Retourenetikett im Paket, Rücksendung gratis, Belohnung für Wenigretournierer.
+> **Restriktiv (Gatekeeping)** nur für Vielretournierer: Vorkasse, Gebühr ab einer bestimmten Anzahl Retouren, Abmahnung oder Ausschluss.
+> Dazu **präventiv** für alle: genauerer Stilfragebogen, Grössenberater, Kundenbewertungen.
+* Segmentierung kulant/restriktiv
+* je zwei Massnahmen
 ? zuordnung | Ordne die Begriffe zu.
 = E-Commerce :: Kauf und Verkauf über elektronische Kanäle als Teil des E-Business
 = Mass Customization :: Kunden konfigurieren ihr Produkt in Massenproduktion
@@ -447,11 +444,12 @@ Ein Modehändler verschickt Boxen mit fünf vorausgewählten Kleidungsstücken n
 Ein Spital will aus Behandlungsfehlern lernen und neue Forschung schneller in den Alltag bringen.
 
 ::: quiz B9 · Lernende Organisation
-? text | Erkläre Senges lernende Organisation und nenne die fünf Disziplinen.
-> Eine **lernende Organisation** erweitert kontinuierlich ihre Fähigkeit, ihre Zukunft zu gestalten. Sie ist Prozess und Kultur, keine feste Struktur.
-> Disziplinen: **Personal Mastery**, **mentale Modelle**, **gemeinsame Vision**, **Teamlernen**, **Systemdenken**.
-* Definition
-* fünf Disziplinen
+? text | Das Spital will KI einsetzen, um aus Behandlungsfehlern zu lernen. Beurteile den Einfluss der KI auf das organisationale Lernen mit je zwei Chancen und Risiken.
+> **Chancen**: Fehlerberichte automatisch auswerten und Muster erkennen, Wissen durchsuchbar machen (RAG), personalisiertes Lernen, Lessons Learned schneller teilen.
+> **Risiken**: Deskilling, Verlust impliziten Erfahrungswissens, Halluzinationen, Datenschutz und Abhängigkeit vom Anbieter.
+> Fazit: KI beschleunigt das Lernen, ersetzt aber die Reflexion nach Senge (mentale Modelle hinterfragen, Teamlernen) nicht.
+* je zwei Chancen und Risiken
+* begründetes Fazit
 ? text | Erkläre die absorptive Kapazität mit ihren drei Komponenten am Beispiel des Spitals.
 > Die **absorptive Kapazität** ist die Fähigkeit, **externes Wissen** zu erkennen, zu erwerben, zu integrieren und anzuwenden.
 > **Akquisition**: Studien und Kongresse verfolgen. **Integration**: interdisziplinäre Teams, Austauschroutinen. **Exploitation**: neue Behandlung als Pilot einführen und ausrollen.
