@@ -1,5 +1,5 @@
 titel: Probeprüfung: zweimal die ganze Digital-Management-Prüfung am Stück
-untertitel: Zwei komplette Prüfungen wie am 27. Januar 2027: je 9 Aufgaben aus SW01, SW03 bis SW08, SW10 und SW11 (L02 und L09 sind ausgeschlossen), 90 Minuten, ohne Hilfsmittel. Wie an der echten Prüfung: Ausgangslage eines Unternehmens analysieren, Multiple Choice und Begriffe erklären. Nach dem Abgeben siehst du alle Musterlösungen und bewertest deine Freitexte selbst.
+untertitel: Zwei komplette Prüfungen wie am 27. Januar 2027: je 10 Aufgaben aus SW01, SW03 bis SW08, SW10 und SW11 (L02 und L09 sind ausgeschlossen), 90 Minuten, ohne Hilfsmittel. Wie an der echten Prüfung: Ausgangslage eines Unternehmens analysieren, Multiple Choice und Begriffe erklären. Nach dem Abgeben siehst du alle Musterlösungen und bewertest deine Freitexte selbst.
 ---
 
 ::: warum
@@ -7,13 +7,13 @@ Die Wochen-Trainings prüfen ein Thema nach dem anderen. An der Prüfung kommt a
 :::
 
 ::: merke
-**So läuft es:** 9 Aufgaben, eine pro Lernschritt (L01, L03 bis L08, L10, L11), rund 10 Minuten pro Aufgabe. Jede Aufgabe beginnt mit einer **Ausgangslage eines Unternehmens**, die du mit der Theorie erklären musst, wie in den Fallstudien. Dazu kommen **Multiple-Choice**- und **Begriffsfragen**. Die Aufgaben folgen den Fokusfolien der Dozentin. Etwa die Hälfte der Fragen sind **Begriffsfragen** (definieren, abgrenzen, zuordnen, Lücken füllen), die andere Hälfte **Fall- und Erklärfragen** (anwenden, begründen, beurteilen). Schreib die Freitexte in ganzen Sätzen und mit den Fachbegriffen der Folien, aber knapp. Auswahl-, Zuordnungs- und Lückenfragen werden sofort ausgewertet, Freitexte bewertest du nach dem Abgeben selbst mit den Bewertungspunkten. Sei streng: „richtig“ nur, wenn alle Punkte drin sind. Das Training rechnet mit einer Bestehensgrenze von **60 %**.
+**So läuft es:** 10 Aufgaben, eine pro Lernschritt (L01, L03 bis L08, L10, L11) plus eine zusätzliche Fallaufgabe zu den Fokusthemen, rund 9 Minuten pro Aufgabe. Jede Aufgabe beginnt mit einer **Ausgangslage eines Unternehmens**, die du mit der Theorie erklären musst, wie in den Fallstudien. Dazu kommen **Multiple-Choice**- und **Begriffsfragen**. Die Aufgaben folgen den Fokusfolien der Dozentin. Etwa die Hälfte der Fragen sind **Begriffsfragen** (definieren, abgrenzen, zuordnen, Lücken füllen), die andere Hälfte **Fall- und Erklärfragen** (anwenden, begründen, beurteilen). Schreib die Freitexte in ganzen Sätzen und mit den Fachbegriffen der Folien, aber knapp. Auswahl-, Zuordnungs- und Lückenfragen werden sofort ausgewertet, Freitexte bewertest du nach dem Abgeben selbst mit den Bewertungspunkten. Sei streng: „richtig“ nur, wenn alle Punkte drin sind. Das Training rechnet mit einer Bestehensgrenze von **60 %**.
 :::
 
 # Probeprüfung A {#a}
 
 ::: probe 90 60
-**Probeprüfung A**: 9 Aufgaben, 90 Minuten, keine Hilfsmittel. Die Aufgaben erscheinen, sobald du startest. Musterlösungen siehst du erst nach dem Abgeben. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
+**Probeprüfung A**: 10 Aufgaben, 90 Minuten, keine Hilfsmittel. Die Aufgaben erscheinen, sobald du startest. Musterlösungen siehst du erst nach dem Abgeben. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
 :::
 
 ### Aufgabe 1 · Prinzipal und Agent
@@ -225,10 +225,34 @@ Ein hybrides Projektteam streitet seit Wochen darüber, ob zuerst die App oder d
 > Reihenfolge: psychologische Sicherheit, Verlässlichkeit, Struktur und Klarheit, Sinnhaftigkeit, Wirkung.
 :::
 
+### Aufgabe 10 · Resilienz und Selbstführung
+
+Ein Bergsport-Ausrüster mit 120 Mitarbeitenden wurde von einem Lieferengpass in Asien überrascht: Monatelang fehlten Jacken, die Geschäftsleitung entschied alles zentral und viel zu langsam. Nun soll die Firma „krisenfester“ werden. Die Produktentwicklung soll künftig in selbstorganisierten Teams arbeiten, die Lagerlogistik bleibt eng getaktet.
+
+::: quiz A10 · Resilienz und Selbstführung
+? text | Was zeichnet eine resiliente Organisation aus? Zeige mit den drei Fähigkeiten nach Folie 51, wie sich der Ausrüster für die nächste Krise rüstet.
+> **Organisationale Resilienz**: Fähigkeit, Geschäftsmodell und Strategie bei ständiger Veränderung neu zu erfinden, mit einer Balance zwischen Regeln und Improvisation.
+> **Antizipieren**: Szenarien durchspielen (Ausfall eines Lieferlands), zweite Lieferanten, Reserven (Slack). **Bewältigen**: Entscheidungen dezentral und schnell treffen, improvisieren, offen kommunizieren. **Lernen**: Krise auswerten, Lieferkette und Prozesse anpassen.
+* Definition
+* drei Fähigkeiten mit passender Massnahme
+? mc | Unter welchen Bedingungen ist Selbstführung laut Folie 16 sinnvoll?
++ Die Mitarbeitenden sind dafür entwickelt und bereit.
++ Die Aufgabe ist nicht dringlich, es herrscht keine akute Krise.
++ Die Aufgabe ist eher kreativ oder analytisch als klar strukturiert.
+- Die Aufgabe folgt eng getakteten, festen Abläufen.
+- Die Führung will Personalkosten für Vorgesetzte sparen.
+> Darum passt Selbstführung zur Produktentwicklung, kaum aber zur eng getakteten Lagerlogistik.
+? text | „Organisationen ändert man immer mit einem Ziel.“ Nenne das Ziel der Reorganisation und je ein Kriterium der Effektivität für Aufgabe, Mitarbeitende und Markt, an dem man den Erfolg misst.
+> **Ziel**: schneller und flexibler auf Störungen und Kundenwünsche reagieren. Eine Reorganisation ist kein Selbstzweck, sie muss **effektiv** sein (Zielerreichung).
+> **Aufgabe**: hohe Entscheidungsqualität, geringer Koordinationsbedarf. **Mitarbeitende**: Motivation, Innovations- und Lernbereitschaft. **Markt**: Flexibilität, Kundenorientierung.
+* Ziel genannt
+* drei Kriterien richtig zugeordnet
+:::
+
 # Probeprüfung B {#b}
 
 ::: probe 90 60
-**Probeprüfung B**: 9 Aufgaben, 90 Minuten, keine Hilfsmittel. Mach sie erst, wenn du A ausgewertet und die schwachen Wochen wiederholt hast.
+**Probeprüfung B**: 10 Aufgaben, 90 Minuten, keine Hilfsmittel. Mach sie erst, wenn du A ausgewertet und die schwachen Wochen wiederholt hast.
 :::
 
 ### Aufgabe 1 · Wertschöpfung und Wettbewerb
@@ -439,4 +463,28 @@ Ein Team arbeitet in drei Ländern und teils zu unterschiedlichen Zeiten. Seit e
 > **Social Presence**: Wie stark vermittelt ein Medium das **Gefühl der Anwesenheit**? Beziehungsorientiert, bei interpersonellen Aufgaben braucht es hohe soziale Präsenz.
 * Media Richness aufgabenorientiert
 * Social Presence beziehungsorientiert
+:::
+
+### Aufgabe 10 · Erlöse und Preise im Onlineshop
+
+Ein Onlineportal für Ferienwohnungen verdient auf mehreren Wegen: Gäste zahlen pro Buchung eine Servicegebühr, Vermieter zahlen einen Jahresbeitrag, und auf der Startseite können Vermieter gegen Geld zuoberst erscheinen. Kundinnen beklagen, dass der Endpreis erst im letzten Schritt sichtbar wird und die Preise täglich schwanken.
+
+::: quiz B10 · Erlöse und Preise im Onlineshop
+? zuordnung | Ordne die Erlöse des Portals nach Deges ein.
+= Servicegebühr der Gäste pro Buchung :: transaktionsabhängig direkt
+= Provision des Vermieters pro vermittelter Buchung :: transaktionsabhängig indirekt
+= Jahresbeitrag der Vermieter :: transaktionsunabhängig direkt
+= bezahlte Platzierung auf der Startseite :: transaktionsunabhängig indirekt
+> Direkt zahlt der Nutzer der Leistung, indirekt zahlen Dritte. Transaktionsabhängig fällt pro Vorgang an.
+? text | Welche Instrumente der Preisverschleierung erkennst du im Fall? Erkläre zwei davon und warum sie den Preisvergleich erschweren.
+> **Ausgegliederte Gebühren und Nebenkosten** (wie Versandkosten): Der Endpreis erscheint erst am Schluss, Vergleiche über Portale hinweg werden schwer. **Häufige Preisveränderungen**: Es kann sich kein Referenzpreis bilden, die Kundin weiss nicht, ob der Preis gut ist.
+> Weitere: Bündelung (Reinigung, Bettwäsche), komplexe Beschreibungen, die vom Preis ablenken.
+* zwei Instrumente im Fall erkannt
+* Wirkung auf den Vergleich erklärt
+? sc | Die Gebühr erscheint erst im letzten Buchungsschritt. Welches Dark Pattern ist das?
++ Hidden Costs
+- Sneak into Basket
+- Roach Motel
+- Confirmshaming
+> Hidden Costs sind heute rechtlich eng begrenzt.
 :::
