@@ -6,7 +6,7 @@ farbe2: #8fd1c8
 pruefung: 2027-01-27T09:30
 pruefung_text: Mi, 27. Januar 2027 · 09:30–11:00
 pruefung_kurz: 27.01.2027 · 09:30
-pruefung_info: **90 Minuten schriftlich vor Ort**, Mi 27. Januar 2027, 09:30–11:00, Einzelarbeit, 100 % der Modulnote (Leistungsnachweis LN1). **Keine Hilfsmittel.** Laut Dozentin (Stand 15.12.2026): **L02 Plattformökonomie ist ausgeschlossen**, eventuell fällt noch ein weiteres Thema weg. Die Prüfung verbindet **Theorie und Praxis anhand von Beispielaufgaben**: **Multiple Choice**, **Begriffe erklären** und eine **Ausgangslage eines Unternehmens** analysieren und mit der Theorie erklären, wie in den Fallstudien. Jede Woche zeigt oben im Kasten **Prüfungsfokus**, welche Folien die Dozentin hervorgehoben hat. Die Bestehensgrenze steht noch nicht fest, das Training rechnet mit 60 %.
+pruefung_info: **90 Minuten schriftlich vor Ort**, Mi 27. Januar 2027, 09:30–11:00, Einzelarbeit, 100 % der Modulnote (Leistungsnachweis LN1). **Keine Hilfsmittel.** Laut Dozentin (Stand 15.12.2026): **L02 Plattformökonomie und L09 Wissensmanagement sind ausgeschlossen**. Die Prüfung verbindet **Theorie und Praxis anhand von Beispielaufgaben**: **Multiple Choice**, **Begriffe erklären** und eine **Ausgangslage eines Unternehmens** analysieren und mit der Theorie erklären, wie in den Fallstudien. Jede Woche zeigt oben im Kasten **Prüfungsfokus**, welche Folien die Dozentin hervorgehoben hat. Die Bestehensgrenze steht noch nicht fest, das Training rechnet mit 60 %.
 lerngeruest_hinweis: Diese Lernziele leiten sich aus den Folien, dem Semesterplan und der offiziellen Liste „Wichtige Begriffe“ jeder Lektion ab. Hake ab, was du ohne Unterlagen definieren, abgrenzen und an einem Beispiel erklären kannst.
 lerngeruest_tag: Lernziel
 theme: --bg:#0e1615;--panel:#131d1c;--surf:#192625;--surf2:#21302e;--line:#2f433f;--ink:#edf5f3;--soft:#c1d3cf;--mute:#8aa19c;--code:#0a1110;--topbg:rgba(14,22,21,.92);--glow1:rgba(91,191,181,.13);--glow2:rgba(143,209,200,.06);--erk1:#1d544f;--erk2:#235566;--hook:#5bbfb5;--warum:#86bfe0;--ki:#e6bf72;--link:#8fd1c8;--hover:#acdcd5;--falle:#ef8a8f;--kw:#7fcfc5;--nb:#8fd1c8
@@ -20,7 +20,6 @@ SW05 | Handelsmanagement
 SW06 | Organisationstheorien
 SW07 | Organisation und Organisationsgestaltung
 SW08 | E-Commerce
-SW09 | Wissensmanagement
 SW10 | Teamarbeit und CSCW
 SW11 | Entscheidungsfindung in Organisationen
 Probe | Probeprüfung

@@ -1,5 +1,5 @@
 titel: Probeprüfung: zweimal die ganze Digital-Management-Prüfung am Stück
-untertitel: Zwei komplette Prüfungen wie am 27. Januar 2027: je 10 Aufgaben aus SW01 und SW03 bis SW11 (L02 ist ausgeschlossen), 90 Minuten, ohne Hilfsmittel. Wie an der echten Prüfung: Ausgangslage eines Unternehmens analysieren, Multiple Choice und Begriffe erklären. Nach dem Abgeben siehst du alle Musterlösungen und bewertest deine Freitexte selbst.
+untertitel: Zwei komplette Prüfungen wie am 27. Januar 2027: je 9 Aufgaben aus SW01, SW03 bis SW08, SW10 und SW11 (L02 und L09 sind ausgeschlossen), 90 Minuten, ohne Hilfsmittel. Wie an der echten Prüfung: Ausgangslage eines Unternehmens analysieren, Multiple Choice und Begriffe erklären. Nach dem Abgeben siehst du alle Musterlösungen und bewertest deine Freitexte selbst.
 ---
 
 ::: warum
@@ -7,13 +7,13 @@ Die Wochen-Trainings prüfen ein Thema nach dem anderen. An der Prüfung kommt a
 :::
 
 ::: merke
-**So läuft es:** 10 Aufgaben, eine pro Lernschritt (L01, L03 bis L11), rund 9 Minuten pro Aufgabe. Jede Aufgabe beginnt mit einer **Ausgangslage eines Unternehmens**, die du mit der Theorie erklären musst, wie in den Fallstudien. Dazu kommen **Multiple-Choice**- und **Begriffsfragen**. Die Aufgaben folgen den Fokusfolien der Dozentin. Etwa die Hälfte der Fragen sind **Begriffsfragen** (definieren, abgrenzen, zuordnen, Lücken füllen), die andere Hälfte **Fall- und Erklärfragen** (anwenden, begründen, beurteilen). Schreib die Freitexte in ganzen Sätzen und mit den Fachbegriffen der Folien, aber knapp. Auswahl-, Zuordnungs- und Lückenfragen werden sofort ausgewertet, Freitexte bewertest du nach dem Abgeben selbst mit den Bewertungspunkten. Sei streng: „richtig“ nur, wenn alle Punkte drin sind. Das Training rechnet mit einer Bestehensgrenze von **60 %**.
+**So läuft es:** 9 Aufgaben, eine pro Lernschritt (L01, L03 bis L08, L10, L11), rund 10 Minuten pro Aufgabe. Jede Aufgabe beginnt mit einer **Ausgangslage eines Unternehmens**, die du mit der Theorie erklären musst, wie in den Fallstudien. Dazu kommen **Multiple-Choice**- und **Begriffsfragen**. Die Aufgaben folgen den Fokusfolien der Dozentin. Etwa die Hälfte der Fragen sind **Begriffsfragen** (definieren, abgrenzen, zuordnen, Lücken füllen), die andere Hälfte **Fall- und Erklärfragen** (anwenden, begründen, beurteilen). Schreib die Freitexte in ganzen Sätzen und mit den Fachbegriffen der Folien, aber knapp. Auswahl-, Zuordnungs- und Lückenfragen werden sofort ausgewertet, Freitexte bewertest du nach dem Abgeben selbst mit den Bewertungspunkten. Sei streng: „richtig“ nur, wenn alle Punkte drin sind. Das Training rechnet mit einer Bestehensgrenze von **60 %**.
 :::
 
 # Probeprüfung A {#a}
 
 ::: probe 90 60
-**Probeprüfung A**: 10 Aufgaben, 90 Minuten, keine Hilfsmittel. Die Aufgaben erscheinen, sobald du startest. Musterlösungen siehst du erst nach dem Abgeben. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
+**Probeprüfung A**: 9 Aufgaben, 90 Minuten, keine Hilfsmittel. Die Aufgaben erscheinen, sobald du startest. Musterlösungen siehst du erst nach dem Abgeben. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
 :::
 
 ### Aufgabe 1 · Prinzipal und Agent
@@ -200,32 +200,11 @@ Ein Bergführerverband will seine Tourenbeschreibungen online kostenpflichtig an
 > Dark Patterns sind unfaire Design-Tricks, die zu ungewollten Handlungen verleiten.
 :::
 
-### Aufgabe 9 · Wissensmanagement
-
-Die langjährige Leiterin der Disposition eines Transportunternehmens geht in einem halben Jahr in Pension. Sie kennt alle Spezialkunden und weiss „aus dem Gefühl“, welche Tour bei welchem Wetter klappt.
-
-::: quiz A9 · Wissensmanagement
-? text | Welche Art von Wissen hat die Leiterin vor allem? Grenze sie von der anderen Art ab und erkläre, warum es „sticky“ ist.
-> Vor allem **implizites Wissen**: Erfahrungswissen und Können, unbewusst und an die Person gebunden.
-> **Explizites Wissen** lässt sich in Texten, Formeln oder Datenbanken festhalten und sprachlich weitergeben.
-> **Sticky**: Implizites Wissen klebt an der Person, lässt sich kaum erfassen und nur über gemeinsame Praxis weitergeben. Geht sie, geht es verloren.
-* implizites Wissen erkannt
-* Abgrenzung zu explizitem Wissen
-* sticky erklärt
-? text | Begründe, warum sie eine Schlüsselperson ist, und nenne zwei Massnahmen gegen den Wissensverlust.
-> Kriterien: **exklusives Wissen**, **Vernetzung** und Kundenbeziehungen, **mangelnde Ersetzbarkeit**, **kritische Auswirkungen** bei Ausfall.
-> Massnahmen: Tandem oder Doppelbesetzung mit einer Nachfolgerin, kritische Abläufe dokumentieren, Übergabe- und Offboarding-Interviews.
-* zwei Kriterien
-* zwei Massnahmen
-? luecke | Zeichen werden nach Regeln zu [[Daten]], mit Kontext und Bedeutung zu [[Information|Informationen]] und vernetzt mit Erfahrung zu [[Wissen]].
-> Beispiel: „1200 km“ sind Daten, „Reichweite des Lastwagens 1200 km“ ist Information, „damit schaffen wir die Tour ohne Laden“ ist Wissen.
-:::
-
-### Aufgabe 10 · Teamarbeit und CSCW
+### Aufgabe 9 · Teamarbeit und CSCW
 
 Ein hybrides Projektteam streitet seit Wochen darüber, ob zuerst die App oder die Website gebaut wird. Die Projektleiterin will den Streit per E-Mail klären.
 
-::: quiz A10 · Teamarbeit und CSCW
+::: quiz A9 · Teamarbeit und CSCW
 ? text | Beurteile die Medienwahl der Projektleiterin mit der Media Richness Theory.
 > Die Theorie sagt: Ein Medium ist effektiv, wenn seine **Reichhaltigkeit** zur Aufgabe passt. Bei **Unsicherheit** (fehlende Fakten) genügen wenig reichhaltige Medien, bei **Mehrdeutigkeit** (verschiedene Interpretationen) braucht es reichhaltige Medien.
 > Der Streit ist **mehrdeutig**, E-Mail ist zu arm (wenig Feedback, wenige Hinweisreize). Besser: Face-to-Face oder Video.
@@ -249,7 +228,7 @@ Ein hybrides Projektteam streitet seit Wochen darüber, ob zuerst die App oder d
 # Probeprüfung B {#b}
 
 ::: probe 90 60
-**Probeprüfung B**: 10 Aufgaben, 90 Minuten, keine Hilfsmittel. Mach sie erst, wenn du A ausgewertet und die schwachen Wochen wiederholt hast.
+**Probeprüfung B**: 9 Aufgaben, 90 Minuten, keine Hilfsmittel. Mach sie erst, wenn du A ausgewertet und die schwachen Wochen wiederholt hast.
 :::
 
 ### Aufgabe 1 · Wertschöpfung und Wettbewerb
@@ -439,35 +418,11 @@ Ein Modehändler verschickt Boxen mit fünf vorausgewählten Kleidungsstücken n
 > E-Business umfasst alle Geschäftsprozesse, E-Commerce nur Kauf und Verkauf.
 :::
 
-### Aufgabe 9 · Lernende Organisation
-
-Ein Spital will aus Behandlungsfehlern lernen und neue Forschung schneller in den Alltag bringen.
-
-::: quiz B9 · Lernende Organisation
-? text | Das Spital will KI einsetzen, um aus Behandlungsfehlern zu lernen. Beurteile den Einfluss der KI auf das organisationale Lernen mit je zwei Chancen und Risiken.
-> **Chancen**: Fehlerberichte automatisch auswerten und Muster erkennen, Wissen durchsuchbar machen (RAG), personalisiertes Lernen, Lessons Learned schneller teilen.
-> **Risiken**: Deskilling, Verlust impliziten Erfahrungswissens, Halluzinationen, Datenschutz und Abhängigkeit vom Anbieter.
-> Fazit: KI beschleunigt das Lernen, ersetzt aber die Reflexion nach Senge (mentale Modelle hinterfragen, Teamlernen) nicht.
-* je zwei Chancen und Risiken
-* begründetes Fazit
-? text | Erkläre die absorptive Kapazität mit ihren drei Komponenten am Beispiel des Spitals.
-> Die **absorptive Kapazität** ist die Fähigkeit, **externes Wissen** zu erkennen, zu erwerben, zu integrieren und anzuwenden.
-> **Akquisition**: Studien und Kongresse verfolgen. **Integration**: interdisziplinäre Teams, Austauschroutinen. **Exploitation**: neue Behandlung als Pilot einführen und ausrollen.
-* Definition mit externem Wissen
-* drei Komponenten mit Beispiel
-? sc | Ein Chefarzt lehnt neue Methoden ab, weil „wir das seit 20 Jahren so machen“. Welcher Begriff passt?
-+ Lockout-Effekt
-- Lock-in-Effekt
-- kollektives Vergessen
-- Intrapreneurship
-> Lockout: Man kann neues externes Wissen nicht aufnehmen, weil man am bestehenden festhält. Lock-in ist die Bindung an einen Anbieter.
-:::
-
-### Aufgabe 10 · Teams und Konflikte
+### Aufgabe 9 · Teams und Konflikte
 
 Ein Team arbeitet in drei Ländern und teils zu unterschiedlichen Zeiten. Seit einer Umstrukturierung gibt es Streit um Zuständigkeiten, eigentlich geht es aber um gegenseitigen Respekt.
 
-::: quiz B10 · Teams und Konflikte
+::: quiz B9 · Teams und Konflikte
 ? text | Unterscheide Sach- von Beziehungskonflikten und ordne den Fall ein.
 > **Sachkonflikt**: über Ziele, Aufgaben, Lösungen. **Beziehungskonflikt**: über Vertrauen, Respekt, Macht.
 > Hier tarnt sich ein **Beziehungskonflikt als Sachkonflikt**. Ohne Vertrauen auf der Beziehungsebene blockiert das Team auch in Sachfragen.
