@@ -511,6 +511,9 @@ html.fb-offen{overflow:hidden}
 @media(max-width:600px){.qkp-h,.qkr{grid-template-columns:minmax(0,1fr) 46px 46px}.qkp-h{font-size:10.5px}.qkr>span{padding:8px 9px}}
 /* Schnellweg: verkürzter Lernpfad pro Woche */
 .box.schnell{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--mod)}.box.schnell ol{margin:.5em 0}.pinfo.schnell{border-left-color:var(--warum)}
+/* Priorität: die wichtigsten Wochen (modul.txt wichtig:) mit Rahmen */
+.weeks a.wichtig{box-shadow:inset 0 0 0 1.5px var(--mod)}.weeks a.wichtig.on{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.wcard.wichtig{border:2px solid var(--mod);position:relative}.wcard.wichtig header small::after{content:" · wichtig";color:var(--mod);font-weight:700}
 </style>
 <style>:root{--mod:#e59ad6;--mod2:#c4a8f0}</style>
 </head>

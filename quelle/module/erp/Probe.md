@@ -86,14 +86,27 @@ Du musst nicht jedes Skript von vorne lesen. Die Prüfung fragt die **Lernziele*
 **Pro Woche:** Lernziele abhaken → Theorie kompakt lesen → Aufgaben im Prüfungsformat lösen → nur bei Fehlern im Skript nachlesen. Insgesamt etwa **7 bis 8 Stunden** für alle Wochen, dazu zwei Probeprüfungen à 90 Minuten.
 :::
 
-Die Reihenfolge richtet sich nach den Punkten: Rechnungen und Fälle machen rund 60 % der Prüfung aus, darum kommen die Rechenwochen zuerst.
+Die Reihenfolge richtet sich nach den Punkten in der offiziellen Probeprüfung. Die **5 wichtigsten Themen** (SW04, SW13, SW10, SW09, SW08) brachten dort rund 75 % der Punkte. Sie sind oben in der Wochenleiste und auf der Übersicht mit einem Rahmen markiert.
 
-| Block | bis | Wochen | Zeit | Warum zuerst |
+| Woche | Punkte in der offiziellen Probe | Priorität |
+|---|---|---|
+| SW04 HR-Prozesse | 13 von 60 (22 %) | wichtig |
+| SW13 Cashflow | 10 (17 %) | wichtig |
+| SW10 MRP und Controlling | 9 (15 %) | wichtig |
+| SW09 BI und Kennzahlen | 8 (13 %) | wichtig |
+| SW08 IT-Budget | 4 (7 %) | wichtig |
+| SW05 CRM, SW11 KI | je 4 (7 %) | mittel |
+| SW01, SW02, SW03, SW07 | je 2 (3 %) | mittel bis Basis |
+| SW06 HCM-Auswahl | 0 | Basis |
+
+Das ist nur eine Probeprüfung, und alle Lernziele können vorkommen. Darum fällt keine Woche weg, die wichtigen kommen aber zuerst.
+
+| Block | bis | Wochen | Zeit | Warum |
 |---|---|---|---|---|
-| **1** | Mi 23. Dez | SW02 Lohn, SW07 Liquidität, SW13 Cashflow | etwa 2¼ h | sichere Rechenpunkte, in jeder Prüfung |
-| **2** | Mi 30. Dez | SW08 IT-Budget, SW09 Verfügbarkeit, SW10 MRP und Controlling | etwa 2 h | Rechnen plus Empfehlung, wie A15 und A16 der Probeprüfung |
-| **3** | Mi 6. Jan | SW11 KI im ERP, SW03 Arbeitszeit, SW04 HR-Prozesse | etwa 1½ h | Transferfälle wie A13 und A14 |
-| **4** | Mi 13. Jan | SW05 CRM, SW06 Auswahl, SW01 ERP-Grundlagen, dazu das A4-Blatt schreiben | etwa 2 h | viele MC- und K-Prim-Aufgaben |
+| **1** | Mi 23. Dez | SW13 Cashflow, SW10 MRP und Controlling, SW04 HR-Prozesse | etwa 2 h | die drei grössten Fallaufgaben |
+| **2** | Mi 30. Dez | SW09 Kennzahlen und Verfügbarkeit, SW08 IT-Budget, SW07 Liquidität | etwa 2 h | Rechnen plus Empfehlung |
+| **3** | Mi 6. Jan | SW02 Lohn, SW05 CRM, SW11 KI im ERP | etwa 1¾ h | MC, K-Prim und Transfer |
+| **4** | Mi 13. Jan | SW03 Arbeitszeit, SW06 Auswahl, SW01 ERP-Grundlagen, dazu das A4-Blatt schreiben | etwa 1½ h | Basis, meist MC und K-Prim |
 | **5** | Mi 20. Jan | Probeprüfung A, danach Fehler nacharbeiten | etwa 2½ h | Prüfung unter echten Bedingungen |
 | **6** | Mi 27. Jan | Probeprüfung B, danach Fehler nacharbeiten | etwa 2½ h | zweite Runde |
 | **7** | Di 2. Feb | offizielle Probeprüfung nochmals in 60 Minuten, Lernkarten wiederholen | etwa 1½ h | Sicherheit vor der Prüfung |

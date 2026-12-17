@@ -367,6 +367,14 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     for k, v in rep.items(): tpl = tpl.replace(k, v)
     return tpl
 
+def wcls(mod, w, on=False):
+    """Klasse für Wochen-Links: on (aktuell) und wichtig (laut modul.txt wichtig: SW04 SW13 …)."""
+    c = (["on"] if on else []) + (["wichtig"] if w["id"] in mod.get("wichtig", "").split() else [])
+    return (f' class="{" ".join(c)}"' if c else "") + wtitle(mod, w)
+
+def wtitle(mod, w):
+    return ' title="Prüfungsrelevant: eines der 5 wichtigsten Themen"' if w["id"] in mod.get("wichtig", "").split() else ""
+
 def build_week(mod, wk, pdf):
     global MATH, NS, ACC, FIG, KARTEN, CUR, LG_HINT, LG_TAG, QL
     MATH, NS, ACC, KARTEN, QL = [], {"plt": plt}, mod.get("farbe"), [], []
@@ -421,7 +429,7 @@ def build_week(mod, wk, pdf):
     mob = '<nav class="mob">' + "".join(f'<a href="#{a}">{i+1}. {esc(t)}</a>' for i, (a, t, s) in enumerate(toc)) + "</nav>"
     hero = (f'<section class="hero"><div class="wk">{wk["id"]} · {esc(mod.get("name", ""))}</div><h1>{esc(titel)}</h1>'
             f'<p>{esc(meta.get("untertitel", ""))}</p>{mob}</section>')
-    weeks = "".join((f'<a href="{w["id"]}.html"{" class=on" if w is wk else ""}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
+    weeks = "".join((f'<a href="{w["id"]}.html"{wcls(mod, w, w is wk)}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = kopf(mod)
     kbtn = '<a class="btn kbtn" href="lernkarten.html">Kurzfassung & Karten</a>' if mod.get("karten") else ""
     topnav = f'<a class="modname" href="../index.html#{mod['id']}" title="Zur Modulübersicht">{esc(mod.get("name", ""))}</a><nav class="weeks">{weeks}</nav>{exam}{kbtn}{fb_btn(mod)}<button class="btn pdf" title="Als PDF speichern oder drucken">PDF</button>'
@@ -524,7 +532,7 @@ def fb_drawer(mod, wid=""):
 def build_fb_page(mod):
     fb = mod.get("fb")
     if not fb: return
-    weeks = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
+    weeks = "".join((f'<a href="{w["id"]}.html"{wcls(mod, w)}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = kopf(mod)
     topnav = f'<a class="modname" href="../index.html#{mod['id']}" title="Zur Modulübersicht">{esc(mod.get("name", ""))}</a><nav class="weeks">{weeks}</nav>{exam}<button class="btn pdf" title="Als PDF speichern oder drucken">PDF</button>'
     side = (f'<div class="wk">Nachschlagen</div><h3>{esc(fb["titel"])}</h3><ol>'
@@ -555,7 +563,7 @@ def build_trainer(mod):
     if not cards: return
     weeks = [{"id": w["id"], "titel": w["titel"]} for w in mod["weeks"] if w.get("karten")]
     data = json.dumps({"mod": mod["id"], "exam": mod.get("pruefung", ""), "weeks": weeks, "cards": cards}, ensure_ascii=False).replace("</", "<\\/")
-    wnav = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
+    wnav = "".join((f'<a href="{w["id"]}.html"{wcls(mod, w)}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = kopf(mod)
     topnav = f'<a class="modname" href="../index.html#{mod['id']}" title="Zur Modulübersicht">{esc(mod.get("name", ""))}</a><nav class="weeks">{wnav}</nav>{exam}<a class="btn kbtn on" href="lernkarten.html">Kurzfassung & Karten</a>{fb_btn(mod)}<button class="btn pdf" title="Als PDF speichern oder drucken">PDF</button>'
     side = ('<div class="wk">Kurzfassung und Lernkarten</div><h3>Was willst du lernen?</h3>'
@@ -622,7 +630,7 @@ def build_nach(mod):
                     + "".join(f'<div class="na-w" data-q="{q}" hidden><div class="na-herk"><a href="{w["id"]}.html">{esc(w["id"])} · Repetition</a></div>{h}</div>' for q, h in w["rep"])
                     + "</section>" for w in mod["weeks"] if w.get("rep"))
     data = json.dumps({"mod": mod["id"], "name": mod.get("name", ""), "exam": mod.get("pruefung", ""), "themen": themen, "wochen": wochen(mod)}, ensure_ascii=False).replace("</", "<\\/")
-    wnav = "".join((f'<a href="{w["id"]}.html">{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
+    wnav = "".join((f'<a href="{w["id"]}.html"{wcls(mod, w)}>{w["id"]}</a>' if w["file"].exists() else f'<span>{w["id"]}</span>') for w in mod["weeks"])
     exam = kopf(mod, True)
     kbtn = '<a class="btn kbtn" href="lernkarten.html">Kurzfassung & Karten</a>' if mod.get("karten") else ""
     topnav = f'<a class="modname" href="../index.html#{mod['id']}" title="Zur Modulübersicht">{esc(mod.get("name", ""))}</a><nav class="weeks">{wnav}</nav>{exam}{kbtn}{fb_btn(mod)}'
@@ -655,7 +663,7 @@ def build_board(mods):
                 ids = ",".join(s for a, t, s in w["topics"])
                 rows = (f'<div class="wprog" data-ids="{ids}"><div class="prog"></div><small></small></div>'
                         + "".join(f'<div class="trow"><a href="{m["id"]}/{w["id"]}.html#{a}">{esc(t)}</a></div>' for a, t, s in w["topics"]))
-                cards += f'<article class="wcard"><header><div><small>{w["id"]}</small><h3>{esc(w["titel"])}</h3></div><a href="{m["id"]}/{w["id"]}.html">Öffnen</a></header>{rows}</article>'
+                cards += f'<article class="wcard{" wichtig" if w["id"] in m.get("wichtig", "").split() else ""}"{wtitle(m, w)}><header><div><small>{w["id"]}</small><h3>{esc(w["titel"])}</h3></div><a href="{m["id"]}/{w["id"]}.html">Öffnen</a></header>{rows}</article>'
             else:
                 cards += f'<article class="wcard off"><header><div><small>{w["id"]}</small><h3>{esc(w["titel"])}</h3></div><span>folgt</span></header></article>'
         exam = (f'<div class="exam-big" data-exam="{m["pruefung"]}"><div class="cdbox"><b class="cdnum">…</b><span class="cdunit">Tage</span></div>'
