@@ -492,3 +492,14 @@ html.fb-offen{overflow:hidden}
 @media print{.na-box{display:none}}
 @media (min-width:901px){.exam-big,.na-box{box-sizing:border-box;width:390px}}
 .hero .pinfo,.hero [data-prog]{display:flow-root}
+/* Prüfungsformat: Punkte, Multiple Choice A–E, K-Prim */
+.qpkt{font-size:12px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--mod) 28%,var(--surf2));border-radius:20px;padding:2px 9px}
+.qbu{color:var(--mod);margin-right:2px}.qkeine{border-style:dotted}
+.qkp{margin:8px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qkp-h,.qkr{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;align-items:center}
+.qkp-h{background:var(--surf2);font-size:12px;font-weight:700;color:var(--soft);text-align:center;padding:6px 0}
+.qkr{border-top:1px solid var(--line);background:var(--surf)}.qkr>span{padding:9px 12px}.qkr span p{margin:0}
+.qkr label{display:flex;justify-content:center;align-items:center;align-self:stretch;cursor:pointer;border-left:1px solid var(--line)}
+.qkr input{accent-color:var(--mod);width:17px;height:17px;margin:0}
+.qkr.richtig{background:color-mix(in srgb,var(--s3) 12%,var(--surf))}.qkr.falsch{background:color-mix(in srgb,var(--s1) 12%,var(--surf))}.qkr.fehlt{background:color-mix(in srgb,var(--s2,var(--mute)) 10%,var(--surf))}
+@media(max-width:600px){.qkp-h,.qkr{grid-template-columns:minmax(0,1fr) 46px 46px}.qkp-h{font-size:10.5px}.qkr>span{padding:8px 9px}}

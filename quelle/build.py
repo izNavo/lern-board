@@ -157,17 +157,35 @@ def quiz(title, body):
             (code if inc else txt).append(l)
         if txt: parts.append(mdb("\n".join(txt)))
         frage = "".join(parts)
-        tm = re.match(r"(\w+)\s*(?:\((\w+)\))?\s*(?:\[([^\]]+)\])?", q["typ"]); t, tag, lvl = tm.group(1), tm.group(2), tm.group(3)
+        tm = re.match(r"(\w+)\s*(?:\((\w+)\))?\s*(?:\[([^\]]+)\])?\s*(?:\{([\d.,]+)\})?", q["typ"]); t, tag, lvl, pkt = tm.group(1), tm.group(2), tm.group(3), tm.group(4)
+        pkt = pkt.replace(",", ".") if pkt else ("2" if t in ("mcx", "kprim") else None)
         qid = f"{CUR}/{slug(title)}-{i + 1}"
         QTXT[qid] = kurztext(" ".join(l for l in q["frage"] if not re.match(r"@@(?!M\d)", l)) if "@@CODE@@" not in q["frage"] else " ".join(q["frage"][:q["frage"].index("@@CODE@@")]))
-        lvlh = f'<span class="qlvl">{esc(lvl)}</span>' if lvl else ""
+        lvlh = (f'<span class="qlvl">{esc(lvl)}</span>' if lvl else "") + (f'<span class="qpkt">{pkt.rstrip("0").rstrip(".") if "." in pkt else pkt} P</span>'.replace(".", ",") if pkt else "")
+        pa = f' data-p="{pkt}"' if pkt else ""
         tagh = f'<span class="qtag" title="Bezug zur Checkliste oben auf der Seite">{esc(LG_TAG)} ({tag})</span>' if tag else ""
-        lab = {"sc": "Single Choice", "mc": "Multiple Choice · alle richtigen wählen", "zahl": "Zahl eintragen", "luecke": "Lückentext", "zuordnung": "Zuordnen", "text": "Freitext · selbst bewerten"}.get(t, t)
+        lab = {"sc": "Single Choice", "mc": "Multiple Choice · alle richtigen wählen", "zahl": "Zahl eintragen", "luecke": "Lückentext", "zuordnung": "Zuordnen", "text": "Freitext · selbst bewerten", "mcx": "Multiple Choice · A–E, ±0,5 pro Antwort", "kprim": "K-Prim · jede Aussage richtig oder falsch"}.get(t, t)
         if t in ("sc", "mc"):
             typ = "radio" if t == "sc" else "checkbox"
             # Antworten pro Frage fest gemischt (gleiche Reihenfolge bei jedem Build); data-i = Originalposition für gespeicherte Antworten
             opts = list(enumerate(q["opt"])); random.Random(hashlib.md5(qid.encode()).hexdigest()).shuffle(opts)
             ans = "".join(f'<label class="qo" data-ok="{int(ok)}" data-i="{n}"><input type="{typ}" name="q{hashlib.md5(qid.encode()).hexdigest()[:8]}"><span>{inl(o)}</span></label>' for n, (ok, o) in opts)
+        elif t == "mcx":
+            # Wie an der HSLU-Prüfung: A–D in fester Reihenfolge, E = keine der genannten Antworten
+            if len(q["opt"]) != 4: raise ValueError(f"quiz {qid}: mcx braucht genau vier Antworten")
+            nm = "q" + hashlib.md5(qid.encode()).hexdigest()[:8]
+            opts = list(enumerate(q["opt"])); random.Random(hashlib.md5(qid.encode()).hexdigest()).shuffle(opts)
+            ans = "".join(f'<label class="qo" data-ok="{int(ok)}" data-i="{n}"><input type="checkbox" name="{nm}"><span><b class="qbu">{"ABCD"[k]})</b> {inl(o)}</span></label>' for k, (n, (ok, o)) in enumerate(opts))
+            keine = not any(ok for ok, _ in q["opt"])
+            ans += f'<label class="qo qkeine" data-ok="{int(keine)}" data-i="4"><input type="checkbox" name="{nm}"><span><b class="qbu">E)</b> Keine der genannten Antworten</span></label>'
+        elif t == "kprim":
+            if len(q["opt"]) != 4: raise ValueError(f"quiz {qid}: kprim braucht genau vier Aussagen")
+            nm = hashlib.md5(qid.encode()).hexdigest()[:8]
+            kopts = list(q["opt"]); random.Random(hashlib.md5(qid.encode()).hexdigest()).shuffle(kopts)
+            ans = ('<div class="qkp"><div class="qkp-h"><span></span><span>Richtig</span><span>Falsch</span></div>'
+                   + "".join(f'<div class="qkr" data-ok="{"r" if ok else "f"}"><span><b class="qbu">{"ABCD"[n]})</b> {inl(o)}</span>'
+                             f'<label><input type="radio" name="k{nm}{n}" value="r"></label><label><input type="radio" name="k{nm}{n}" value="f"></label></div>'
+                             for n, (ok, o) in enumerate(kopts)) + '</div>')
         elif t == "zahl":
             loes, tol = q["args"][0], (q["args"][1] if len(q["args"]) > 1 else "0")
             einheit = q["args"][2] if len(q["args"]) > 2 else ""
@@ -192,12 +210,12 @@ def quiz(title, body):
             krit = ('<div class="qkrit"><b>Darauf kommt es an</b><ul>' + "".join(f"<li>{inl(k)}</li>" for k in q["krit"]) + "</ul></div>") if q["krit"] else ""
             rate = ('<div class="qrate"><span>Vergleiche ehrlich. Deine Antwort war</span><button type="button" data-s="1">richtig</button>'
                     '<button type="button" data-s="0.5">teilweise richtig</button><button type="button" data-s="0">noch nicht richtig</button></div>')
-            QL.append(qid); out.append(f'<div class="q" data-q="{qid}" data-typ="text"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{lvlh}{tagh}</div><div class="qf">{frage}</div>{ans}'
+            QL.append(qid); out.append(f'<div class="q" data-q="{qid}" data-typ="text"{pa}><div class="qh"><b>{i + 1}</b><small>{lab}</small>{lvlh}{tagh}</div><div class="qf">{frage}</div>{ans}'
                        f'<div class="qa"><button type="button" class="btn qcheck">Mit Musterlösung vergleichen</button><span class="qres"></span></div>'
                        f'<div class="qe" hidden><div class="qmuster"><b>Musterlösung</b>{erkl}</div>{krit}{rate}</div></div>')
             continue
         erkb = '<button type="button" class="qerk">Erklärung</button>' if erkl else ""
-        QL.append(qid); out.append(f'<div class="q" data-q="{qid}" data-typ="{t}"><div class="qh"><b>{i + 1}</b><small>{lab}</small>{lvlh}{tagh}</div><div class="qf">{frage}</div>{ans}'
+        QL.append(qid); out.append(f'<div class="q" data-q="{qid}" data-typ="{t}"{pa}><div class="qh"><b>{i + 1}</b><small>{lab}</small>{lvlh}{tagh}</div><div class="qf">{frage}</div>{ans}'
                    f'<div class="qa"><button type="button" class="btn qcheck">Prüfen</button>{erkb}<button type="button" class="qlos">Lösung zeigen</button><span class="qres"></span></div>'
                    f'<div class="qe" hidden>{erkl}</div></div>')
     return (f'<div class="quiz"><div class="quizh"><span>{esc(title)}</span><span class="quizn" data-quizn></span></div>{"".join(out)}</div>')

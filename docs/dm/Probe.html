@@ -497,6 +497,17 @@ html.fb-offen{overflow:hidden}
 @media print{.na-box{display:none}}
 @media (min-width:901px){.exam-big,.na-box{box-sizing:border-box;width:390px}}
 .hero .pinfo,.hero [data-prog]{display:flow-root}
+/* Prüfungsformat: Punkte, Multiple Choice A–E, K-Prim */
+.qpkt{font-size:12px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--mod) 28%,var(--surf2));border-radius:20px;padding:2px 9px}
+.qbu{color:var(--mod);margin-right:2px}.qkeine{border-style:dotted}
+.qkp{margin:8px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qkp-h,.qkr{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;align-items:center}
+.qkp-h{background:var(--surf2);font-size:12px;font-weight:700;color:var(--soft);text-align:center;padding:6px 0}
+.qkr{border-top:1px solid var(--line);background:var(--surf)}.qkr>span{padding:9px 12px}.qkr span p{margin:0}
+.qkr label{display:flex;justify-content:center;align-items:center;align-self:stretch;cursor:pointer;border-left:1px solid var(--line)}
+.qkr input{accent-color:var(--mod);width:17px;height:17px;margin:0}
+.qkr.richtig{background:color-mix(in srgb,var(--s3) 12%,var(--surf))}.qkr.falsch{background:color-mix(in srgb,var(--s1) 12%,var(--surf))}.qkr.fehlt{background:color-mix(in srgb,var(--s2,var(--mute)) 10%,var(--surf))}
+@media(max-width:600px){.qkp-h,.qkr{grid-template-columns:minmax(0,1fr) 46px 46px}.qkp-h{font-size:10.5px}.qkr>span{padding:8px 9px}}
 </style>
 <style>:root{--mod:#5bbfb5;--mod2:#8fd1c8}</style><style>@media screen{:root{--bg:#0e1615;--panel:#131d1c;--surf:#192625;--surf2:#21302e;--line:#2f433f;--ink:#edf5f3;--soft:#c1d3cf;--mute:#8aa19c;--code:#0a1110;--topbg:rgba(14,22,21,.92);--glow1:rgba(91,191,181,.13);--glow2:rgba(143,209,200,.06);--erk1:#1d544f;--erk2:#235566;--hook:#5bbfb5;--warum:#86bfe0;--ki:#e6bf72;--link:#8fd1c8;--hover:#acdcd5;--falle:#ef8a8f;--kw:#7fcfc5;--nb:#8fd1c8}}</style><style>@media print{:root{--druckmod:#1d7a71;--hook:#1d7a71;--surf:#eff8f6;--surf2:#e0f0ed;--line:#cfe3df;--ink:#16241f;--soft:#465a55;--mute:#687c77;--mod:#1d7a71;--mod2:#93cfc6;--code:#eff8f6;--warum:#2a6f8f;--link:#1d6f78}}</style>
 </head>
@@ -849,7 +860,8 @@ const exam = q => { const s = q.closest('.topic'); return !!(s && s.classList.co
 /* Antwort lesen und wieder einsetzen */
 function lies(q) {
   const t = q.dataset.typ;
-  if (t === 'sc' || t === 'mc') return [...q.querySelectorAll('.qo')].filter(o => o.querySelector('input').checked).map(o => +o.dataset.i);
+  if (t === 'sc' || t === 'mc' || t === 'mcx') return [...q.querySelectorAll('.qo')].filter(o => o.querySelector('input').checked).map(o => +o.dataset.i);
+  if (t === 'kprim') return [...q.querySelectorAll('.qkr')].map(r => { const c = r.querySelector('input:checked'); return c ? c.value : ''; });
   if (t === 'zahl') return q.querySelector('.qin').value;
   if (t === 'luecke') return [...q.querySelectorAll('.qgap')].map(i => i.value);
   if (t === 'zuordnung') return [...q.querySelectorAll('.qsel')].map(s => s.value);
@@ -857,7 +869,8 @@ function lies(q) {
 }
 function setze(q, a) {
   const t = q.dataset.typ; if (a == null) return;
-  if (t === 'sc' || t === 'mc') q.querySelectorAll('.qo').forEach(o => o.querySelector('input').checked = a.includes(+o.dataset.i));
+  if (t === 'sc' || t === 'mc' || t === 'mcx') q.querySelectorAll('.qo').forEach(o => o.querySelector('input').checked = a.includes(+o.dataset.i));
+  if (t === 'kprim') q.querySelectorAll('.qkr').forEach((r, n) => r.querySelectorAll('input').forEach(i => i.checked = i.value === a[n]));
   if (t === 'zahl') q.querySelector('.qin').value = a;
   if (t === 'luecke') q.querySelectorAll('.qgap').forEach((i, n) => i.value = a[n] || '');
   if (t === 'zuordnung') q.querySelectorAll('.qsel').forEach((s, n) => s.value = a[n] || '');
@@ -899,9 +912,30 @@ function meta(alt, richtig) {
 }
 
 /* Prüfen. zeigen = Lösung einsetzen, still = nur markieren (beim Laden), nichts speichern */
+/* Punkte wie an der HSLU-Prüfung: mcx je Antwort A–D ±0,5 (E = alle falsch), min. 0; K-Prim 4/4 = 2, 3/4 = 1. Ergebnis als Anteil 0–1 */
+function anteil(q) {
+  const t = q.dataset.typ;
+  if (t === 'mcx') { const o = [...q.querySelectorAll('.qo')], e = o[4].querySelector('input').checked; let n = 0;
+    o.slice(0, 4).forEach(x => { const ist = !e && x.querySelector('input').checked; if (ist === (x.dataset.ok === '1')) n++; });
+    if (!o.some(x => x.querySelector('input').checked)) return 0;
+    return Math.max(0, n - 2) / 2; }
+  if (t === 'kprim') { const r = [...q.querySelectorAll('.qkr')]; if (!r.some(x => x.querySelector('input:checked'))) return 0;
+    const n = r.filter(x => { const c = x.querySelector('input:checked'); return c && c.value === x.dataset.ok; }).length; return n === 4 ? 1 : n === 3 ? 0.5 : 0; }
+  return null;
+}
+const pktText = (q, a) => { const p = +(q.dataset.p || 2); return `${String(Math.round(a * p * 10) / 10).replace('.', ',')} von ${String(p).replace('.', ',')} Punkten`; };
 function pruefe(q, zeigen, still) {
   const t = q.dataset.typ; let ok = true;
   if (t === 'text') return freitext(q, still);
+  if (t === 'mcx') q.querySelectorAll('.qo').forEach(o => {
+    const inp = o.querySelector('input'), soll = o.dataset.ok === '1'; if (zeigen) inp.checked = soll; });
+  if (t === 'mcx') { const o = [...q.querySelectorAll('.qo')], e = o[4].querySelector('input').checked;
+    o.forEach((x, n) => { const ist = x.querySelector('input').checked, soll = x.dataset.ok === '1', bew = n < 4 ? (!e && ist) : ist;
+      x.classList.toggle('richtig', soll && bew); x.classList.toggle('falsch', !soll && bew); x.classList.toggle('fehlt', soll && !bew); });
+    ok = anteil(q) === 1; }
+  if (t === 'kprim') q.querySelectorAll('.qkr').forEach(r => { if (zeigen) r.querySelectorAll('input').forEach(i => i.checked = i.value === r.dataset.ok);
+    const c = r.querySelector('input:checked'), g = !!c && c.value === r.dataset.ok; if (!g) ok = false;
+    r.classList.toggle('richtig', g); r.classList.toggle('falsch', !!c && !g); r.classList.toggle('fehlt', !c); });
   if (t === 'sc' || t === 'mc') q.querySelectorAll('.qo').forEach(o => {
     const inp = o.querySelector('input'), soll = o.dataset.ok === '1'; if (zeigen) inp.checked = soll; const ist = inp.checked;
     if (soll !== ist) ok = false;
@@ -918,7 +952,7 @@ function pruefe(q, zeigen, still) {
   const r = q.querySelector('.qres');
   r.textContent = zeigen ? 'Das ist die Lösung. Die Frage zählt erst, wenn du sie später selbst richtig löst.'
     : gez && ok ? 'Stimmt, aber mit Lösung. Ändere die Antwort und löse sie später nochmals selbst.'
-    : ok ? 'Richtig!' : 'Noch nicht ganz. Versuch es nochmal, schau dir die Erklärung an oder lass dir die Lösung zeigen.';
+    : ok ? 'Richtig!' : (t === 'mcx' || t === 'kprim' ? pktText(q, anteil(q)) + '. ' : '') + 'Noch nicht ganz. Versuch es nochmal, schau dir die Erklärung an oder lass dir die Lösung zeigen.';
   r.className = 'qres ' + (zeigen || gez ? '' : ok ? 'ok' : 'nok');
   if (zeigen && !still) q.querySelector('.qe').hidden = false;
   if (!still) {
@@ -1002,6 +1036,7 @@ document.querySelectorAll('[data-pp]').forEach(pp => {
   const komma = x => (Math.round(x * 10) / 10).toString().replace('.', ',');
   function bericht(v) {
     lade(); let pkt = 0, max = 0, offen = 0; const zeilen = [];
+    if (sec.querySelector('.q[data-p]')) return berichtP(v);
     sec.querySelectorAll('.quiz').forEach(z => { const a = [...z.querySelectorAll('.q')]; let n = 0;
       a.forEach(q => { if (q.dataset.typ === 'text') { const s = (an[q.dataset.q] || {}).s; if (s == null) offen++; else n += s; } else if (v.p[q.dataset.q]) n += 1; });
       pkt += a.length ? n / a.length : 0; max += 1;
@@ -1012,13 +1047,29 @@ document.querySelectorAll('[data-pp]').forEach(pp => {
       + (v.auto ? '<p class="pp-hin">Die Zeit ist abgelaufen, die Prüfung wurde automatisch abgegeben.</p>' : '')
       + `<p class="pp-hin">Gebraucht: ${fmt(v.zeit || 0)} von ${fmt(dauer)}. Unten siehst du bei jeder Teilaufgabe, was richtig war. Mit „Erklärung“ siehst du den Lösungsweg. Falsche Teilaufgaben kannst du direkt verbessern, der Status oben passt sich an.</p><ol class="pp-liste">${zeilen.join('')}</ol>`;
   }
+  /* Mit Punkten (wie die echte Prüfung): jede Teilaufgabe zählt mit ihren Punkten, Note linear 1 + 5 × Anteil */
+  function berichtP(v) {
+    let pkt = 0, max = 0, offen = 0; const zeilen = [];
+    sec.querySelectorAll('.quiz').forEach(z => { let n = 0, m = 0;
+      z.querySelectorAll('.q').forEach(q => { const P = +(q.dataset.p || 1); m += P;
+        if (q.dataset.typ === 'text') { const s = (an[q.dataset.q] || {}).s; if (s == null) offen++; else n += s * P; }
+        else n += (v.p[q.dataset.q] || 0) * P; });
+      pkt += n; max += m;
+      zeilen.push(`<li><span>${z.querySelector('.quizh span').textContent}</span><b>${komma(n)}/${komma(m)}</b></li>`); });
+    const proz = max ? Math.round(pkt / max * 100) : 0, ok = proz >= grenze, note = Math.round((1 + 5 * pkt / (max || 1)) * 10) / 10;
+    return `<div class="pp-note ${offen ? '' : ok ? 'ok' : 'nok'}"><b>${komma(pkt)} / ${komma(max)} P</b><span>${proz} % · Note etwa ${komma(note)} · ${offen ? 'noch nicht fertig bewertet' : ok ? 'bestanden' : 'noch nicht bestanden'} (Grenze rund ${grenze} %)</span></div>`
+      + (offen ? `<p class="pp-hin pp-offen"><b>Noch ${offen} Freitext-${offen === 1 ? 'Antwort' : 'Antworten'} selbst bewerten.</b> Lies unten bei jeder Freitextfrage die Musterlösung und wähle richtig, teilweise oder noch nicht. „Teilweise“ gibt die halbe Punktzahl.</p>` : '')
+      + (v.auto ? '<p class="pp-hin">Die Zeit ist abgelaufen, die Prüfung wurde automatisch abgegeben.</p>' : '')
+      + `<p class="pp-hin">Gebraucht: ${fmt(v.zeit || 0)} von ${fmt(dauer)}. Die Note ist eine Schätzung mit der linearen Skala (Note = 1 + 5 × Punkte ÷ Maximum). Multiple Choice und K-Prim sind nach den Regeln der Prüfung bewertet. Unten siehst du bei jeder Teilaufgabe, was richtig war.</p><ol class="pp-liste">${zeilen.join('')}</ol>`;
+  }
   function abgeben(auto) {
     const v = get(); if (!v.start || v.ab) return;
     sec.classList.remove('pp-an');
-    const p = {}; sec.querySelectorAll('.q').forEach(q => { if (q.dataset.typ !== 'text' && pruefe(q, false)) p[q.dataset.q] = 1; });
+    const p = {}; sec.querySelectorAll('.q').forEach(q => { if (q.dataset.typ === 'text') return; const r = pruefe(q, false), a = anteil(q);
+      if (a != null ? a > 0 : r) p[q.dataset.q] = a != null ? a : 1; });
     const zeit = Math.min(dauer, Date.now() - v.start);
     { let pk = 0, mx = 0; sec.querySelectorAll('.quiz').forEach(z => { const a = [...z.querySelectorAll('.q')]; if (!a.length) return;
-        pk += a.filter(q => p[q.dataset.q]).length / a.length; mx += 1; }); if (mx) LB.punkte(Math.round(pk / mx * 10)); }
+        pk += a.reduce((s, q) => s + (p[q.dataset.q] || 0), 0) / a.length; mx += 1; }); if (mx) LB.punkte(Math.round(pk / mx * 10)); }
     set({ start: v.start, ab: true, p, zeit, ...(auto ? { auto: 1 } : {}) }); zeige(); pp.scrollIntoView({ block: 'start' });
   }
   addEventListener('lb-bewertet', e => { if (sec.contains(e.detail) && get().ab) erg.innerHTML = bericht(get()); });
@@ -1031,6 +1082,11 @@ document.querySelectorAll('[data-pp]').forEach(pp => {
 
 if (document.querySelector('.quiz')) {
   einsetzen();
+  /* Multiple Choice A–E: E schliesst A–D aus und umgekehrt */
+  document.addEventListener('change', e => { const o = e.target.closest && e.target.closest('.q[data-typ="mcx"] .qo'); if (!o || !e.target.checked) return;
+    const q = o.closest('.q'), alle = [...q.querySelectorAll('.qo')];
+    if (o.classList.contains('qkeine')) alle.slice(0, 4).forEach(x => x.querySelector('input').checked = false);
+    else alle[4].querySelector('input').checked = false; });
   document.addEventListener('click', e => {
     const r = e.target.closest && e.target.closest('.qrate button'); if (r) { bewerte(r.closest('.q'), +r.dataset.s); return; }
     const b = e.target.closest && e.target.closest('.qcheck, .qlos, .qerk'); if (!b) return;

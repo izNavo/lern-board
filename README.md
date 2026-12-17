@@ -51,11 +51,13 @@ Jeder Block endet mit `:::`.
 
 ### Quizfragen
 
-Jede Frage beginnt mit `? typ (Lernziel) [Stufe] | Frage`, `(…)` und `[…]` sind optional. Danach `> Erklärung`.
+Jede Frage beginnt mit `? typ (Lernziel) [Stufe] {Punkte} | Frage`, `(…)`, `[…]` und `{…}` sind optional. Danach `> Erklärung`. Mit `{Punkte}` zeigt die Frage ihre Punktzahl, und eine Probeprüfung, deren Fragen Punkte haben, wertet in Punkten aus (Teilpunkte bei `mcx` und `kprim`, „teilweise“ bei `text` = halbe Punkte, Note etwa 1 + 5 × Anteil).
 
 | Typ | Format |
 |---|---|
 | `sc`, `mc` | Optionen `+ richtig`, `- falsch` |
+| `mcx` | Multiple Choice A–E wie an der ERP-Prüfung: genau vier Optionen `+`/`-`, dazu automatisch E „Keine der genannten Antworten“. Jede Option ±0,5, min. 0, Standard 2 Punkte. Die Reihenfolge wird pro Frage fest gemischt |
+| `kprim` | K-Prim: genau vier Aussagen `+ richtig`, `- falsch`. 4 von 4 = 2 P, 3 von 4 = 1 P |
 | `zahl` | `? zahl \| Frage \| Lösung \| Toleranz \| Einheit` |
 | `luecke` | Lücken im Fragetext als `[[Antwort\|Alternative]]` |
 | `zuordnung` | Zeilen `= links :: rechts` |
