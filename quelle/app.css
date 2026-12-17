@@ -503,3 +503,5 @@ html.fb-offen{overflow:hidden}
 .qkr input{accent-color:var(--mod);width:17px;height:17px;margin:0}
 .qkr.richtig{background:color-mix(in srgb,var(--s3) 12%,var(--surf))}.qkr.falsch{background:color-mix(in srgb,var(--s1) 12%,var(--surf))}.qkr.fehlt{background:color-mix(in srgb,var(--s2,var(--mute)) 10%,var(--surf))}
 @media(max-width:600px){.qkp-h,.qkr{grid-template-columns:minmax(0,1fr) 46px 46px}.qkp-h{font-size:10.5px}.qkr>span{padding:8px 9px}}
+/* Schnellweg: verkürzter Lernpfad pro Woche */
+.box.schnell{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--mod)}.box.schnell ol{margin:.5em 0}.pinfo.schnell{border-left-color:var(--warum)}

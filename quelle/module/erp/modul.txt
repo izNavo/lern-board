@@ -7,6 +7,7 @@ pruefung: 2027-02-03T13:30
 pruefung_text: Mi, 3. Februar 2027 · 13:30–15:00
 pruefung_kurz: 03.02.2027 · 13:30
 pruefung_info: **90 Minuten, 90 Punkte, schriftlich**, Mi 3. Februar 2027, 13:30–15:00, plus 5 Minuten Einlesezeit. Aufgebaut wie die offizielle Probeprüfung: **Multiple Choice A–E** (jede Antwort ±0,5, 2 P pro Aufgabe), **K-Prim** (4 von 4 = 2 P, 3 von 4 = 1 P) und **Verständnis und Transfer** (rund 60 % der Punkte). Hilfsmittel: nicht programmierbarer Taschenrechner und ein A4-Blatt, beidseitig von Hand beschrieben. Alle Lernziele auf den Folien sind prüfungsrelevant. Stoff: SW01 bis SW13 (eine SW12 gibt es nicht). Strategie und A4-Blatt stehen in der [Probeprüfung](Probe.html#strategie).
+schnellweg: **Schnellweg, wenn die Zeit knapp ist:** etwa 7 bis 8 Stunden für alle Wochen statt alle Skripte von vorne. Pro Woche Lernziele abhaken, Theorie kompakt lesen, die Aufgaben „Im Format der Prüfung“ lösen und nur bei Fehlern im Skript nachlesen. Reihenfolge nach Punkten und Termine im [Lernplan](erp/Probe.html#plan).
 lerngeruest_hinweis: Diese Lernziele stehen so in den Vorlesungsfolien. Hake ab, was du ohne Unterlagen erklären kannst.
 lerngeruest_tag: Lernziel
 theme: --bg:#10141d;--panel:#151b27;--surf:#1c2433;--surf2:#252f42;--line:#344159;--ink:#eef2f9;--soft:#c3ccdc;--mute:#8d98ad;--code:#0c1018;--topbg:rgba(16,20,29,.92);--glow1:rgba(111,163,242,.15);--glow2:rgba(140,207,230,.07);--erk1:#284a7e;--erk2:#24607a;--hook:#6fa3f2;--warum:#7cc9b8;--ki:#e6bf72;--link:#8ccfe6;--hover:#a9bfe3;--falle:#ef8a8f;--kw:#8fb6f5;--nb:#8ccfe6

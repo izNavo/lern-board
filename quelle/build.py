@@ -101,7 +101,7 @@ def render_math():
 LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke", "falle": "Prüfungsfalle",
          "ki": "KI richtig anweisen", "erklaer": "In 30 Sekunden erklärt", "formel": "Formeln", "warum": "Was passiert hier?",
          "python": "Python + Resultat", "pycode": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
-         "begriffe": "Fachbegriffe", "video": "Video (optional)", "karten": "Lernkarten",
+         "begriffe": "Fachbegriffe", "video": "Video (optional)", "karten": "Lernkarten", "schnell": "Schnellweg",
          "lerngeruest": "Lerngerüst der Prüfung", "quiz": "Übungen", "probe": "Prüfungsmodus"}
 CUR = ""    # "modul/woche" der Seite, die gerade gebaut wird (IDs für Checkliste und Quiz)
 LG_HINT = "Diese Fragen stehen so im offiziellen Lerngerüst. Hake ab, was du ohne Unterlagen erklären kannst."  # pro Modul: lerngeruest_hinweis
@@ -666,7 +666,8 @@ def build_board(mods):
                  f'<a class="na-z" href="{m["id"]}/nacharbeiten.html" data-na="a"><i>◷</i><span>Auffrischen / Repetition<small>Repetitionsaufgaben zu Wochen, die sitzen</small></span><b>0</b></a></div>')
         main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
-                 + (f'<p class="pinfo">{inl(m["pruefung_info"])}</p>' if m.get("pruefung_info") else "") +
+                 + (f'<p class="pinfo">{inl(m["pruefung_info"])}</p>' if m.get("pruefung_info") else "")
+                 + (f'<p class="pinfo schnell">{inl(m["schnellweg"])}</p>' if m.get("schnellweg") else "") +
                  f'<div data-prog="{m["id"]}"><div class="prog big"></div><div class="progtxt"></div></div>{ktrain(m)}{fb_board(m)}</section>'
                  f'<div class="wgrid">{cards}</div></section>')
     # Board: Thema des gewählten Moduls (app.js setzt body[data-mod])
