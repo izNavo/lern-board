@@ -199,7 +199,8 @@ def quiz(title, body):
         elif t == "zuordnung":
             rechts = sorted({b for _, b in q["paare"]}, key=lambda x: x.lower())
             opts = '<option value="">wählen …</option>' + "".join(f'<option value="{esc(b)}">{esc(re.sub(r"<[^>]+>", "", inl(b)))}</option>' for b in rechts)
-            ans = '<div class="qmap">' + "".join(f'<div class="qrow"><span>{inl(a)}</span><select class="qsel" data-loes="{esc(b)}">{opts}</select></div>' for a, b in q["paare"]) + "</div>"
+            # Zeile ohne linke Seite (= :: Text): Antwort, die übrig bleibt
+            ans = '<div class="qmap">' + "".join(f'<div class="qrow"><span>{inl(a)}</span><select class="qsel" data-loes="{esc(b)}">{opts}</select></div>' for a, b in q["paare"] if a) + "</div>"
         elif t == "text":
             ans = '<textarea class="qtx" rows="4" placeholder="Deine Antwort: in Stichworten oder ganzen Sätzen, wie an der Prüfung"></textarea>'
         else:

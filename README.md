@@ -60,7 +60,7 @@ Jede Frage beginnt mit `? typ (Lernziel) [Stufe] {Punkte} | Frage`, `(…)`, `[�
 | `kprim` | K-Prim: genau vier Aussagen `+ richtig`, `- falsch`. 4 von 4 = 2 P, 3 von 4 = 1 P |
 | `zahl` | `? zahl \| Frage \| Lösung \| Toleranz \| Einheit` |
 | `luecke` | Lücken im Fragetext als `[[Antwort\|Alternative]]` |
-| `zuordnung` | Zeilen `= links :: rechts` |
+| `zuordnung` | Zeilen `= links :: rechts`. Eine Zeile ohne linke Seite (`= :: Text`) ist eine Antwort, die übrig bleibt |
 | `text` | Freitext, selbst bewertet: `> ` Musterlösung, `* ` Bewertungspunkte. Zählt als gelöst, wenn man sich mit „richtig“ bewertet. In der Probeprüfung nach dem Abgeben bewerten |
 
 ## Lernkarten-Trainer

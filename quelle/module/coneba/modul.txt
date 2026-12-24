@@ -6,8 +6,20 @@ farbe2: #d3dc92
 pruefung: 2027-01-21T09:30
 pruefung_text: Do, 21. Januar 2027 · 09:30–10:30
 pruefung_kurz: 21.01.2027 · 09:30
-pruefung_info: **60 Minuten, elektronische Prüfung**, Do 21. Januar 2027, 09:30–10:30, 70 % der Modulnote. Die Wochen und Themen folgen.
+pruefung_info: **60 Minuten, elektronisch auf ILIAS**, Do 21. Januar 2027, 09:30–10:30, 70 % der Modulnote. Die Übungsprüfung (30 Minuten, 23 Fragen, 57 Punkte) zeigt die Fragetypen: **Single Choice**, **zwei Richtige auswählen**, **richtig oder falsch**, **Lückentext**, **Zuordnen**, **falsche Wörter finden**, **Freitext** und **Aufgaben mit Datei-Upload**. Strategie: zuerst alle kurzen Fragen, Upload- und Wireshark-Aufgaben am Schluss.
+lerngeruest_hinweis: Diese Lernziele leiten sich aus den Leitfragen und Folien der Vorlesung ab. Hake ab, was du ohne Unterlagen erklären oder rechnen kannst.
+lerngeruest_tag: Lernziel
 theme: --bg:#12150e;--panel:#181c13;--surf:#21261a;--surf2:#2b3222;--line:#3c452f;--ink:#f1f4ea;--soft:#ccd3bf;--mute:#959d86;--code:#0d0f0a;--topbg:rgba(18,21,14,.92);--glow1:rgba(169,201,106,.13);--glow2:rgba(211,220,146,.06);--erk1:#46592a;--erk2:#5c5a2a;--hook:#a9c96a;--warum:#86bfe0;--ki:#e6bf72;--link:#c3d98c;--hover:#c8d8a4;--falle:#ef8a8f;--kw:#b9d47f;--nb:#d3dc92
 druck: --druckmod:#55741c;--hook:#55741c;--surf:#f5f8ee;--surf2:#eaf1dc;--line:#dce5ca;--ink:#1f2516;--soft:#515a43;--mute:#717a62;--mod:#55741c;--mod2:#bcd18f;--code:#f5f8ee;--warum:#2a6f8f;--link:#4d6d1a
 grafik: bg=#181c13 ink=#f1f4ea soft=#ccd3bf edge=#747d62 grid=#2c3323 legend=#21261a line=#3c452f f1=#21261a f2=#2f3824 f3=#435031 c2=#d3dc92 c3=#86bfe0 c4=#e6bf72
 ---
+SW01 | Computerarchitektur und digitale Grundlagen
+SW02 | Rechnerarchitekturen (SW02 und SW03)
+SW04 | Betriebssysteme und Virtualisierung
+SW05 | Netzwerkmodelle und Zahlensysteme
+SW06 | Routing (Layer 3)
+SW07 | Transportschicht (Layer 4)
+SW08 | Netzwerksicherheit
+SW12 | WLAN und IoT
+SW13 | Digitale Transformation
+SW14 | Datenschutz
