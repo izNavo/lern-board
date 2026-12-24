@@ -591,6 +591,7 @@ ICONS = {
     "mathe": '<path d="M17.5 5H6.5l6 7-6 7h11"/>',
     "erp": '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
     "dm": '<circle cx="12" cy="5" r="2.3"/><circle cx="5" cy="18" r="2.3"/><circle cx="19" cy="18" r="2.3"/><path d="M10.9 7l-4.8 9M13.1 7l4.8 9M7.3 18h9.4"/>',
+    "coneba": '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
 }
 def ikon(m):
     d = ICONS.get(m["id"])
@@ -669,9 +670,10 @@ def build_board(mods):
         exam = (f'<div class="exam-big" data-exam="{m["pruefung"]}"><div class="cdbox"><b class="cdnum">…</b><span class="cdunit">Tage</span></div>'
                 f'<div><small>bis zur Prüfung</small><strong>{esc(m.get("pruefung_text", ""))}</strong></div>'
                 f'</div>' if m.get("pruefung") else "")
-        exam += (f'<div class="na-box" data-namod="{m["id"]}"><a class="na-kopf" href="{m["id"]}/nacharbeiten.html"><b>↻ Nacharbeiten</b><span>öffnen →</span></a>'
-                 f'<a class="na-z" href="{m["id"]}/nacharbeiten.html?runde=fehler" data-na="f"><i>✗</i><span>Fehler<small>falsch gelöste Fragen</small></span><b>0</b></a>'
-                 f'<a class="na-z" href="{m["id"]}/nacharbeiten.html" data-na="a"><i>◷</i><span>Auffrischen / Repetition<small>Repetitionsaufgaben zu Wochen, die sitzen</small></span><b>0</b></a></div>')
+        if any(t["q"] for t in plan(m)):  # ohne Fragen baut build_nach keine Seite, der Link ginge ins Leere
+            exam += (f'<div class="na-box" data-namod="{m["id"]}"><a class="na-kopf" href="{m["id"]}/nacharbeiten.html"><b>↻ Nacharbeiten</b><span>öffnen →</span></a>'
+                     f'<a class="na-z" href="{m["id"]}/nacharbeiten.html?runde=fehler" data-na="f"><i>✗</i><span>Fehler<small>falsch gelöste Fragen</small></span><b>0</b></a>'
+                     f'<a class="na-z" href="{m["id"]}/nacharbeiten.html" data-na="a"><i>◷</i><span>Auffrischen / Repetition<small>Repetitionsaufgaben zu Wochen, die sitzen</small></span><b>0</b></a></div>')
         main += (f'<section class="modsec" id="{m["id"]}" style="--mod:{m.get("farbe")}"><section class="hero">{exam}<div class="wk">Modul</div><h1>{esc(m.get("name", m["id"]))}</h1>'
                  f'<p>Markiere bei jedem Thema, wie gut du es kannst. So siehst du sofort, wo du noch üben musst.</p>'
                  + (f'<p class="pinfo">{inl(m["pruefung_info"])}</p>' if m.get("pruefung_info") else "")
@@ -701,6 +703,7 @@ def assets():
 
 # ---------- Rangliste: Anzahl Themen pro Modul (für die Maximalpunkte), als docs/rangliste.json ----------
 def katalog(mods):
+    mods = [m for m in mods if plan(m)]  # Modul ohne Themen: noch nicht in Rangliste und „Heute dran“
     out = []
     for m in mods:
         n = 0
