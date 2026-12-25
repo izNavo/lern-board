@@ -18,8 +18,8 @@ SW02 | Rechnerarchitektur I: Geschichte und Hardware
 SW03 | Rechnerarchitektur II: Zahlen und Logik
 SW04 | Betriebssysteme und Virtualisierung
 SW05 | Netzwerkmodelle und Zahlensysteme
-SW06 | Routing (Layer 3)
-SW07 | Transportschicht (Layer 4)
+SW06 | IP-Adressen und Routing (Layer 3)
+SW07 | IPv6, DNS und Transportschicht (Layer 4)
 SW08 | Netzwerksicherheit
 SW12 | WLAN und IoT
 SW13 | Digitale Transformation
