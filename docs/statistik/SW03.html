@@ -1590,7 +1590,7 @@ function pruefe(q, zeigen, still) {
     const v = zahl(i.value), l = zahl(i.dataset.loes), tol = Math.abs(zahl(i.dataset.tol)) || 0;
     ok = !isNaN(v) && Math.abs(v - l) <= tol + 1e-9; i.classList.toggle('richtig', ok); i.classList.toggle('falsch', !ok); }
   if (t === 'luecke') q.querySelectorAll('.qgap').forEach(i => { const alt = JSON.parse(i.dataset.alt); if (zeigen) i.value = alt[0];
-    const g = alt.some(a => norm(a) === norm(i.value) || (!isNaN(zahl(a)) && /^[-−\d\s.,’']+$/.test(i.value.trim()) && Math.abs(zahl(a) - zahl(i.value)) < 1e-9));
+    const g = alt.some(a => norm(a) === norm(i.value) || (!isNaN(zahl(a)) && !/^(0x[\da-f\s]+|[\da-f\s]*[a-f][\da-f\s]*)$/i.test(a) && /^[-−\d\s.,’']+$/.test(i.value.trim()) && Math.abs(zahl(a) - zahl(i.value)) < 1e-9));
     if (!g) ok = false; i.classList.toggle('richtig', g); i.classList.toggle('falsch', !g); });
   if (t === 'zuordnung') q.querySelectorAll('.qsel').forEach(s => { if (zeigen) s.value = s.dataset.loes;
     const g = s.value === s.dataset.loes; if (!g) ok = false; s.classList.toggle('richtig', g); s.classList.toggle('falsch', !g); });

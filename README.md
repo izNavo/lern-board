@@ -51,7 +51,7 @@ Jeder Block endet mit `:::`.
 
 ### Quizfragen
 
-Jede Frage beginnt mit `? typ (Lernziel) [Stufe] {Punkte} | Frage`, `(…)`, `[…]` und `{…}` sind optional. Danach `> Erklärung`. Mit `{Punkte}` zeigt die Frage ihre Punktzahl, und eine Probeprüfung, deren Fragen Punkte haben, wertet in Punkten aus (Teilpunkte bei `mcx` und `kprim`, „teilweise“ bei `text` = halbe Punkte, Note etwa 1 + 5 × Anteil).
+Jede Frage beginnt mit `? typ (Lernziel) [Stufe] {Punkte} | Frage`, `(…)`, `[…]` und `{…}` sind optional. Danach `> Erklärung`. Zeilen mit `|` direkt unter der Frage werden zur Tabelle (bei `luecke` auch mit Lücken in den Zellen). Mit `{Punkte}` zeigt die Frage ihre Punktzahl, und eine Probeprüfung, deren Fragen Punkte haben, wertet in Punkten aus (Teilpunkte bei `mcx` und `kprim`, „teilweise“ bei `text` = halbe Punkte, Note etwa 1 + 5 × Anteil).
 
 | Typ | Format |
 |---|---|

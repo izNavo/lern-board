@@ -14,7 +14,8 @@ druck: --druckmod:#55741c;--hook:#55741c;--surf:#f5f8ee;--surf2:#eaf1dc;--line:#
 grafik: bg=#181c13 ink=#f1f4ea soft=#ccd3bf edge=#747d62 grid=#2c3323 legend=#21261a line=#3c452f f1=#21261a f2=#2f3824 f3=#435031 c2=#d3dc92 c3=#86bfe0 c4=#e6bf72
 ---
 SW01 | Computerarchitektur und digitale Grundlagen
-SW02 | Rechnerarchitekturen (SW02 und SW03)
+SW02 | Rechnerarchitektur I: Geschichte und Hardware
+SW03 | Rechnerarchitektur II: Zahlen und Logik
 SW04 | Betriebssysteme und Virtualisierung
 SW05 | Netzwerkmodelle und Zahlensysteme
 SW06 | Routing (Layer 3)

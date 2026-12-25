@@ -154,9 +154,10 @@ def quiz(title, body):
                 inc = True; continue
             if l == "@@/CODE@@":
                 parts.append(code_html("\n".join(code))); code = []; inc = False; continue
+            if not inc and txt and l.startswith("|") != txt[-1].startswith("|"): txt.append("")   # Tabelle in der Frage: Markdown braucht davor und danach eine Leerzeile
             (code if inc else txt).append(l)
         if txt: parts.append(mdb("\n".join(txt)))
-        frage = "".join(parts)
+        frage = "".join(parts).replace("<table>", '<div class="tbl"><table>').replace("</table>", "</table></div>")
         tm = re.match(r"(\w+)\s*(?:\((\w+)\))?\s*(?:\[([^\]]+)\])?\s*(?:\{([\d.,]+)\})?", q["typ"]); t, tag, lvl, pkt = tm.group(1), tm.group(2), tm.group(3), tm.group(4)
         pkt = pkt.replace(",", ".") if pkt else ("2" if t in ("mcx", "kprim") else None)
         qid = f"{CUR}/{slug(title)}-{i + 1}"
