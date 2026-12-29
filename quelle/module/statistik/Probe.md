@@ -133,7 +133,7 @@ ax.set_xlabel("Bootstrap-Mittelwert (CHF)"); ax.set_ylabel("Häufigkeit")
 - Rund 95 % der befragten Kunden geben pro Jahr zwischen 142 und 171 CHF aus.
 - Es gleicht auch Verzerrungen durch eine schlechte Auswahl der Kunden aus.
 > Das Intervall betrifft den Mittelwert, nicht einzelne Kunden. Gegen Verzerrung hilft nur ein gutes Stichprobenverfahren.
-? sc | Die Jahresausgaben der 100 Kunden liegen im Array ausgaben. Welche Zeile erzeugt einen Bootstrap-Mittelwert?
+? sc | Die Jahresausgaben der 100 Kunden liegen im Array `x`. Welche Zeile erzeugt einen Bootstrap-Mittelwert?
 + `np.mean(rng.choice(x, size=len(x), replace=True))`
 - `np.mean(rng.choice(x, size=len(x), replace=False))`
 - `np.mean(rng.permutation(x))`
