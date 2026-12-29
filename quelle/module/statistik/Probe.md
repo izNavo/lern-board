@@ -25,9 +25,9 @@ Spontix vergleicht zwei Buchungskanäle. Neukunden: App 30 von 300 Buchungen abg
 > $(120 + 90) / (800 + 100) = 210 / 900 = 23.3\,\%$. Die App hat $190 / 500 = 38\,\%$.
 ? sc | Abgeschlossene Buchungen. App: Neukunden 30 von 300, Stammkunden 160 von 200. Web: Neukunden 120 von 800, Stammkunden 90 von 100. Welche Aussage stimmt?
 + Das Web ist in beiden Segmenten besser, insgesamt aber schlechter: ein Simpson-Paradoxon.
-- Die App ist in beiden Segmenten besser.
-- Das Web ist überall schlechter.
-- Man kann die Kanäle nicht vergleichen.
+- Die App ist in beiden Segmenten besser und liegt darum auch insgesamt vorne.
+- Das Web ist in beiden Segmenten schlechter und darum auch insgesamt.
+- Die Kanäle lassen sich nicht vergleichen, weil sie verschieden viele Buchungen haben.
 > Neukunden: 15 % gegen 10 %. Stammkunden: 90 % gegen 80 %. Das Web hat aber fast nur Neukunden mit tiefer Quote.
 ? zahl | Der Code simuliert 100 000 Würfe mit zwei Würfeln (Augen 1 bis 6). Was gibt er ungefähr aus? (3 Nachkommastellen) | 0.167 | 0.005
 ```
@@ -58,9 +58,9 @@ Wartezeiten am Spontix-Einlass in Minuten (8 Gäste): 3, 5, 4, 6, 5, 21, 4, 5.
 > $5 - 4 = 1$.
 ? sc | Bei den Wartezeiten ist die Standardabweichung 5.5 Minuten, der Quartilsabstand $Q$ nur 1 Minute. Was schliesst du?
 + Ein extremer Wert (21) bläht $s$ auf. Die mittlere Hälfte liegt eng beieinander.
-- Die Daten streuen gleichmässig stark.
-- Es wurde mit `ddof=1` gerechnet.
-- Der Median ist falsch.
+- Die Wartezeiten streuen stark, auch in der mittleren Hälfte.
+- Es liegt daran, dass $s$ mit `ddof=1` berechnet wurde.
+- Eines der Masse ist falsch, denn $s$ und $Q$ müssten ähnlich gross sein.
 > $s$ ist nicht robust, $Q$ schon.
 ? zuordnung | Welches Lagemass ist für welches Merkmal sinnvoll?
 = Lieblingsgenre (Rock, Jazz, Pop) :: Modus
@@ -99,9 +99,9 @@ ax.set_xlabel("Ticketpreis in CHF"); ax.set_xlim(10, 60)
 > Nur in Luzern ein Punkt bei 52 CHF. Er liegt mehr als $1.5\,Q$ über dem oberen Quartil.
 ? sc | Die Preise liegen in einem DataFrame df mit den Spalten Stadt (LU oder ZH) und Preis (in CHF). Mit welchem Code zeichnet man diesen Boxplot-Vergleich?
 + `sns.boxplot(data=df, x="Preis", y="Stadt")`
-- `sns.histplot(data=df, x="Stadt")`
-- `plt.pie(df["Preis"])`
-- `sns.countplot(data=df, x="Preis")`
+- `sns.histplot(data=df, x="Preis", hue="Stadt")`
+- `plt.pie(df["Preis"], labels=df["Stadt"])`
+- `sns.countplot(data=df, x="Stadt", hue="Preis")`
 > Eine Box pro Gruppe. Mit `sns.stripplot` darüber würde daraus ein Regenwolken-Plot.
 ? zuordnung | Welche Grafik passt?
 = Anteile der Zahlungsarten :: Kreisdiagramm
@@ -130,14 +130,14 @@ ax.set_xlabel("Bootstrap-Mittelwert (CHF)"); ax.set_ylabel("Häufigkeit")
 ? mc | Das Intervall [142; 171] CHF wurde per Bootstrap aus den Jahresausgaben von 100 Kunden berechnet. Welche Aussagen dazu sind richtig?
 + Das Verfahren liefert Intervalle, die den wahren Mittelwert in 95 % der Fälle überdecken.
 + Mit viermal so vielen Befragten wäre es etwa halb so breit.
-- 95 % der Kunden geben zwischen 142 und 171 CHF aus.
-- Es korrigiert Verzerrungen durch eine schlechte Auswahl.
+- Rund 95 % der befragten Kunden geben pro Jahr zwischen 142 und 171 CHF aus.
+- Es gleicht auch Verzerrungen durch eine schlechte Auswahl der Kunden aus.
 > Das Intervall betrifft den Mittelwert, nicht einzelne Kunden. Gegen Verzerrung hilft nur ein gutes Stichprobenverfahren.
 ? sc | Die Jahresausgaben der 100 Kunden liegen im Array ausgaben. Welche Zeile erzeugt einen Bootstrap-Mittelwert?
 + `np.mean(rng.choice(x, size=len(x), replace=True))`
 - `np.mean(rng.choice(x, size=len(x), replace=False))`
-- `np.mean(x)`
-- `np.quantile(x, 0.975)`
+- `np.mean(rng.permutation(x))`
+- `np.quantile(rng.choice(x, size=len(x), replace=True), 0.975)`
 > Ohne Zurücklegen wäre jedes Resample identisch mit der Stichprobe.
 ? zuordnung | Welche Verzerrung liegt vor?
 = Nur App-Nutzer werden befragt, viele buchen per Website :: Stichprobenverzerrung
@@ -146,9 +146,9 @@ ax.set_xlabel("Bootstrap-Mittelwert (CHF)"); ax.set_ylabel("Häufigkeit")
 > Mehr Daten aus demselben Verfahren helfen bei keiner davon.
 ? sc | Spontix hat 5 % Kunden vom Land und will deren Ausgaben verlässlich schätzen. Was empfiehlst du?
 + Eine geschichtete Stichprobe, bei der das Land bewusst überrepräsentiert und danach gewichtet wird
-- Einfach mehr Kunden aus der Stadt befragen
-- Nur Landkunden befragen und das Resultat für alle verwenden
-- Eine Online-Umfrage
+- Eine einfache Zufallsstichprobe aus allen Kunden, dort sind genügend Landkunden dabei
+- Nur Landkunden befragen und das Resultat danach auf alle Kunden von Spontix übertragen
+- Eine Online-Umfrage mit offenem Link, an der möglichst viele Kunden freiwillig teilnehmen
 > Bei einer einfachen Zufallsstichprobe wären zu wenige Landkunden dabei.
 :::
 
@@ -191,9 +191,9 @@ ax.set_xlabel("Unterschied der Mittelwerte bei zufälliger Aufteilung (s)"); ax.
 ::: quiz A6 · Hypothesentest
 ? sc | A/B-Test zweier Startseiten: Auf Seite B bleiben Besucher im Mittel 9.5 Sekunden länger als auf Seite A. Wie lautet die Nullhypothese?
 + Die Startseite hat keinen Einfluss auf die mittlere Verweildauer.
-- Seite B ist besser.
-- Der beobachtete Unterschied ist 9.5 Sekunden.
-- Die Verweildauer ist normalverteilt.
+- Besucher bleiben auf Seite B im Mittel länger als auf Seite A.
+- Der Unterschied der mittleren Verweildauer beträgt genau 9.5 Sekunden.
+- Die Verweildauer ist auf beiden Startseiten normalverteilt.
 > $H_A$: Die mittleren Verweildauern unterscheiden sich (zweiseitig).
 ? zahl | Ein Permutationstest mischt die Gruppen 1000-mal. In 18 Durchläufen ist die Differenz $|\Delta|$ mindestens 9.5 Sekunden. Wie gross ist der p-Wert? | 0.018 | 0.0005
 > $18 / 1000 = 0.018$.
@@ -212,7 +212,7 @@ ax.set_xlabel("Unterschied der Mittelwerte bei zufälliger Aufteilung (s)"); ax.
 ? mc | Spontix will die zwei Startseiten fair vergleichen. Was braucht ein sauberer A/B-Test?
 + Zufällige Zuteilung der Besucher zu A oder B
 + Gleichzeitige Durchführung beider Varianten
-- Vergleich mit den Zahlen vom letzten Monat
+- Vergleich der neuen Variante mit den Zahlen vom letzten Monat
 - Dass alle Besucher wissen, welche Variante sie sehen
 > Die gleichzeitige Kontrollgruppe stellt sicher, dass sich nur die Variante unterscheidet.
 :::
@@ -232,27 +232,27 @@ Gäste      -0.48     0.71   1.00
 > Zeile Werbung, Spalte Gäste. Die Matrix ist symmetrisch.
 ? sc | In der gleichen Matrix (80 Events) ist $r(\text{Preis}, \text{Gäste}) = -0.48$. Wie deutest du diesen Wert?
 + Mittlerer negativer linearer Zusammenhang: teurere Events haben tendenziell weniger Gäste.
-- Pro Franken kommen 0.48 Gäste weniger.
-- 48 % weniger Gäste bei teuren Events.
-- Kein Zusammenhang.
+- Mittlere Steigung: Pro Franken höherem Preis kommen im Mittel 0.48 Gäste weniger.
+- Mittlerer Rückgang: Teure Events haben im Schnitt 48 % weniger Gäste als günstige.
+- Kein linearer Zusammenhang: Ein negativer Wert zeigt, dass Preis und Gäste nichts miteinander zu tun haben.
 > $r$ sagt nichts über die Steigung und ist kein Prozentsatz.
 ? sc | Die Zufriedenheit (sehr unzufrieden bis sehr zufrieden) soll mit der Anzahl Besuche verglichen werden. Welches Mass?
 + Spearman, `df.corr(method="spearman")`
-- Pearson, `df.corr()`
-- Korrigierter Kontingenzkoeffizient
-- Kovarianz
+- Pearson, `df.corr(method="pearson")`
+- Korrigierter Kontingenzkoeffizient mit Kontingenztafel
+- Kovarianz, `df.cov(ddof=1)`
 > Zufriedenheit ist ordinal, Spearman braucht nur die Reihenfolge.
 ? sc | Bei Spontix-Gästen ist die Pearson-Korrelation zwischen Alter (in Jahren) und Zufriedenheit (Punkte) $r = 0.03$. Was folgt daraus?
 + Kein **linearer** Zusammenhang. Eine U-Form wäre trotzdem möglich.
-- Alter und Zufriedenheit sind sicher unabhängig.
-- Ältere sind zufriedener.
-- Die Daten sind fehlerhaft.
+- Alter und Zufriedenheit sind unabhängig, auch eine U-Form ist ausgeschlossen.
+- Ältere Gäste sind im Mittel etwas zufriedener, aber nur um 3 %.
+- Die Daten sind fehlerhaft, denn $r$ müsste deutlich von 0 abweichen.
 > Immer zuerst das Streudiagramm anschauen.
 ? sc | Aus der Matrix (Werbung–Gäste $r = 0.71$) folgert jemand: „Events mit mehr Werbung haben mehr Gäste, also bringt Werbung Gäste.“ Was ist das Problem?
 + Korrelation ist keine Kausalität. Vielleicht wird für ohnehin beliebte Events mehr geworben.
-- $r = 0.71$ ist zu schwach für einen Schluss.
-- Die Aussage ist korrekt.
-- Werbung ist nominal.
+- $r = 0.71$ ist zu schwach. Erst ab einem Wert von 0.9 darf man auf eine Wirkung schliessen.
+- Die Aussage ist korrekt, weil eine Korrelation über 0.5 eine Wirkung belegt.
+- Werbung ist ein nominales Merkmal, darum darf man hier gar kein $r$ berechnen.
 > Kausalität prüft man mit einem kontrollierten Experiment.
 :::
 
@@ -282,15 +282,15 @@ Die Regression liefert: $\hat{a} = 2.1$, $\hat{b} = 35$, $R^2 = 0.64$, RSE $= 12
 > Zielgrösse: Gäste. Prädiktor: Budget.
 ? sc | Das Gäste-Modell wurde mit Budgets bis 3 000 CHF geschätzt. Wie vertrauenswürdig ist eine Prognose für ein Budget von 10 000 CHF?
 + Wenig: Das ist eine Extrapolation weit ausserhalb der Daten (bis 3 000 CHF).
-- Sehr, weil $R^2$ hoch ist.
-- Genau so gut wie im Datenbereich.
-- Gar nicht berechenbar.
+- Sehr, denn $R^2 = 0.64$ gilt auch ausserhalb der Daten.
+- Genau so gut wie im Datenbereich, weil der RSE überall 12 Gäste beträgt.
+- Gar nicht: Die Formel liefert für Werte über 3 000 CHF kein Ergebnis.
 > Ob die Wirkung linear weitergeht, zeigen die Daten nicht.
 ? sc | Gäste-Modell, Budget $x = 20$ (also 2 000 CHF). Was ist breiter: das 95 %-Konfidenzintervall für die mittlere Gästezahl oder das 95 %-Vorhersageintervall für ein einzelnes Event?
 + Das Vorhersageintervall
 - Das Konfidenzintervall
-- Beide gleich breit
-- Hängt nur von $R^2$ ab
+- Beide sind gleich breit
+- Das hängt nur von $R^2$ ab
 > Es enthält zusätzlich die Streuung einzelner Events um die Gerade.
 :::
 
@@ -310,14 +310,14 @@ Die Regression liefert: $\hat{a} = 2.1$, $\hat{b} = 35$, $R^2 = 0.64$, RSE $= 12
 > $0.4 \cdot 80 + 0.6 \cdot 70 = 32 + 42 = 74$.
 ? sc | Monatliche Umsätze mit einem Muster, das sich jedes Jahr wiederholt. Mit welchem zentrierten gleitenden Durchschnitt verschwindet die Saison?
 + Über 12 Monate (als 2×12 mit halben Randwerten)
-- Über 3 Monate
-- Über 4 Monate
-- Über 6 Monate
+- Über 3 Monate (ein Quartal, alle Werte voll gezählt)
+- Über 4 Monate (als 2×4 mit halben Randwerten)
+- Über 6 Monate (als 2×6 mit halben Randwerten)
 > Fensterbreite gleich Periodenlänge: Jeder Monat kommt genau einmal vor.
 ? sc | Fluggäste pro Monat an Berliner Flughäfen 2011 bis 2017: $R^2$ des linearen Trends 0.4622, mit Potenzfunktion 0.4639, linearer Trend plus mittlere Monatsresiduen 0.9748. Welche Aussage stimmt?
 + Linear reicht für den Trend. Erst die Saison macht das Modell gut.
 - Die Potenzfunktion ist klar besser und muss gewählt werden.
-- Die Saison verschlechtert das Modell.
+- Die Saison verschlechtert das Modell, weil es dadurch komplizierter wird.
 - Mit $R^2 = 0.46$ ist keine Zeitreihenanalyse möglich.
 > Ein winziger $R^2$-Gewinn rechtfertigt kein komplizierteres Modell. Die Saison erklärt den grössten Teil der Streuung.
 :::
@@ -345,8 +345,8 @@ print(gewinn / 100000)
 ```
 + ungefähr 0.333, die Gewinnquote beim Bleiben
 - ungefähr 0.667, die Gewinnquote beim Wechseln
-- ungefähr 0.5
-- genau 1
+- ungefähr 0.5, weil am Schluss zwei Türen übrig bleiben
+- genau 1, weil das Auto immer hinter einer Tür steht
 > Bleiben gewinnt nur, wenn die erste Wahl das Auto war.
 ? zuordnung | Welcher Merkmalstyp?
 = Ticketkategorie (Standard, Premium, VIP) :: ordinal
@@ -404,21 +404,21 @@ ax.set_xlabel("Ticketpreis (CHF)"); ax.set_ylabel("Dichte"); ax.set_ylim(0, .03)
 > $0.0033 \cdot 60 = 0.2$, also $0.2 \cdot 400 = 80$ Events.
 ? sc | Die Preisklassen sind 0 bis 20, 20 bis 40 und 40 bis 100 CHF. Warum wird hier ein Dichtediagramm und kein Histogramm gezeichnet?
 + Die Klassen sind ungleich breit. Im Histogramm würde die breite Klasse zu wichtig wirken.
-- Weil es mehr als 100 Events sind.
-- Weil Preise ordinal sind.
-- Weil Dichtediagramme schöner sind.
+- Es sind mehr als 100 Events, dafür ist ein Histogramm nicht geeignet.
+- Ticketpreise sind ordinal. Ein Histogramm ist nur für metrische Merkmale erlaubt.
+- Ein Dichtediagramm zeigt die absoluten Häufigkeiten genauer als ein Histogramm.
 > Im Dichtediagramm entspricht die Fläche dem Anteil, die Gesamtfläche ist 1.
 ? sc | Dichten der Preisklassen: 0 bis 20 CHF 0.015, 20 bis 40 CHF 0.025, 40 bis 100 CHF 0.0033. Welche Form hat die Preisverteilung vermutlich?
 + rechtsschief: viele günstige Events, ein langer Ausläufer zu teuren
-- linksschief
-- symmetrisch
-- zweigipflig
+- linksschief: viele teure Events, ein langer Ausläufer zu den günstigen
+- symmetrisch: gleich viele günstige und teure Events um die Mitte
+- zweigipflig: je eine Häufung bei den günstigen und bei den teuren Events
 > Die Dichte fällt nach rechts flach und lang ab.
 ? sc | df enthält die Ticketpreise der 400 Events in der Spalte Preis (CHF). Was zeichnet `sns.histplot(data=df, x="Preis", bins=[0, 20, 40, 100], stat="density")`?
 + Genau ein solches Dichtediagramm
 - Ein Histogramm mit absoluten Häufigkeiten
-- Ein Kreisdiagramm
-- Drei Boxplots
+- Ein Kreisdiagramm mit drei Preisklassen
+- Drei Boxplots, einen pro Preisklasse
 > `stat="density"` teilt durch die Klassenbreite.
 :::
 
@@ -428,8 +428,8 @@ ax.set_xlabel("Ticketpreis (CHF)"); ax.set_ylabel("Dichte"); ax.set_ylim(0, .03)
 ? mc | Welche Gründe führten 1936 zum Literary-Digest-Debakel?
 + Adressen aus Telefon- und Autoregistern
 + Tiefer Rücklauf und Selbstselektion
-- Zu kleine Stichprobe
-- Ein Rechenfehler
+- Zu kleine Stichprobe mit nur wenigen Tausend Antworten
+- Ein Rechenfehler beim Zusammenzählen der Antworten
 > 2 Millionen verzerrte Antworten waren schlechter als die kleine, repräsentative Stichprobe von Gallup.
 ? zuordnung | Welche Eigenschaft hat welcher Schätzer?
 = Stichprobenmittelwert :: erwartungstreu und konsistent
@@ -446,7 +446,7 @@ ax.set_xlabel("Ticketpreis (CHF)"); ax.set_ylabel("Dichte"); ax.set_ylim(0, .03)
 + Ein Teil der Beträge steht in Euro, ein Teil in CHF.
 + Gelegenheitskunden haben besonders oft keinen Wert.
 + Kunden sind doppelt erfasst.
-- Die Zeilen sind nach Datum sortiert.
+- Die Zeilen sind nach Datum statt nach Kundennummer sortiert.
 > Vollständigkeit, konsistentes Format und Sauberkeit sind Bedingungen fürs Schätzen.
 :::
 
@@ -465,9 +465,9 @@ for a in axs: a.set_yticks([])
 ::: quiz B5 · Zentraler Grenzwertsatz
 ? sc | Links die Ausgaben einzelner Kunden (rechtsschief), rechts die Mittelwerte vieler Stichproben von je 50 Kunden. Warum ist das rechte Histogramm eine schmale Glocke?
 + Mittelwerte vieler Zufallswerte sind nach dem ZGS annähernd normalverteilt und streuen mit $\sigma / \sqrt{n}$.
-- Weil die Daten im rechten Bild sortiert sind.
-- Weil grosse Ausgaben gelöscht wurden.
-- Weil 50 Kunden immer gleich viel ausgeben.
+- Die Mittelwerte wurden der Grösse nach sortiert, dadurch entsteht in der Mitte immer eine schmale Glocke.
+- Die grössten Ausgaben wurden vor dem Ziehen gelöscht, darum fehlt rechts der lange Ausläufer.
+- Die Ausgaben einzelner Kunden sind selbst normalverteilt, sobald man 50 oder mehr Kunden befragt.
 > Extremwerte werden im Mittelwert durch normale Werte „verdünnt“.
 ? zahl | Die Ausgaben einzelner Kunden haben $\sigma = 106$ CHF. Wie gross ist der Standardfehler des Mittelwerts für Stichproben von $n = 50$ Kunden (in CHF)? (1 Nachkommastelle) | 15 | 0.1 | CHF
 > $106 / \sqrt{50} = 14.99$, rund 15 CHF.
@@ -492,9 +492,9 @@ Der Ticket-Scanner soll im Mittel 1.5 Sekunden brauchen. 60 Messungen nach einem
 > $0.039 > 0.01$. Bei $\alpha = 0.05$ würde man verwerfen.
 ? sc | Gemessen wurde $\bar{x} = 1.62$ s, getestet wird das Soll 1.5 s. Warum wird die Bootstrap-Verteilung auf 1.5 verschoben?
 + Sie soll zeigen, wie die Mittelwerte schwanken, wenn $H_0$ stimmt.
-- Damit der p-Wert kleiner wird.
-- Weil Bootstrap ohne Zurücklegen zieht.
-- Damit die Messwerte korrekt werden.
+- Der p-Wert wird dadurch kleiner, und der Test findet eher einen Effekt.
+- Der Bootstrap zieht ohne Zurücklegen und trifft den Sollwert sonst nicht.
+- Die Messfehler des Scanners werden so aus den Daten entfernt.
 > Ohne Verschieben liegt sie um den beobachteten Wert 1.62.
 ? zuordnung | Welche Folge hat welche Wahl?
 = kleineres α :: weniger Fehler 1. Art, mehr Fehler 2. Art
@@ -503,9 +503,9 @@ Der Ticket-Scanner soll im Mittel 1.5 Sekunden brauchen. 60 Messungen nach einem
 > Die Richtung des Tests wird vorher festgelegt.
 ? sc | Ein Doppelblindversuch bedeutet …
 + weder Probanden noch Betreuende wissen, wer welche Variante bekommt.
-- nur die Probanden wissen es nicht.
-- die Daten werden zweimal ausgewertet.
-- es gibt zwei Kontrollgruppen.
+- nur die Probanden wissen nicht, wer welche Variante bekommt.
+- zwei Personen werten die Daten unabhängig voneinander aus und vergleichen.
+- es gibt zwei Kontrollgruppen, die nichts voneinander wissen.
 > So kann niemand das Ergebnis unbewusst beeinflussen.
 :::
 
@@ -518,23 +518,23 @@ Der Ticket-Scanner soll im Mittel 1.5 Sekunden brauchen. 60 Messungen nach einem
 > Randhäufigkeiten 50/100 und 60/100: $0.5 \cdot 0.6 \cdot 100 = 30$. Beobachtet sind 40.
 ? sc | Für die Tabelle Newsletter (ja/nein) gegen Wiederbuchung (ja/nein) liefert Python $C_{\text{korr}} = 0.53$. Wie formulierst du das richtig?
 + Es besteht ein deutlicher Zusammenhang zwischen Newsletter und Wiederbuchung.
-- Starke positive Korrelation.
-- 53 % buchen wegen des Newsletters wieder.
-- Newsletter und Wiederbuchung sind unabhängig.
+- Es besteht eine starke positive Korrelation: mehr Newsletter, mehr Wiederbuchungen.
+- 53 % der Gäste buchen wieder, weil sie den Newsletter erhalten haben.
+- Newsletter und Wiederbuchung sind unabhängig, weil der Wert unter 1 liegt.
 > $C_{\text{korr}}$ misst nur die Stärke, keine Richtung und keine Ursache.
 ? sc | df enthält die Spalten Bewertung (Rang 1 bis 5) und Besuche (Anzahl). Welche Zeile berechnet die Rangkorrelation nach Spearman?
 + `df.rank(method="average").corr()`
-- `df.corr()`
-- `df.rank().mean()`
-- `df.cov()`
+- `df.corr(method="pearson")`
+- `df.rank(method="average").mean()`
+- `df.rank(method="average").cov()`
 > Pearson auf den Rängen ist Spearman. Gleich: `df.corr(method="spearman")`.
 ? luecke | Die Werte 8, 3, 3, 10 erhalten die Ränge [[3]], [[1.5]], [[1.5]], [[4]].
 > Die beiden 3er teilen sich die Ränge 1 und 2.
 ? sc | Zwei Merkmale von Events: Spearman ist 1, Pearson nur 0.8. Was zeigt das?
 + Der Zusammenhang ist perfekt monoton, aber nicht linear.
-- Die Daten enthalten einen Fehler.
-- Spearman ist immer grösser.
-- Es gibt keinen Zusammenhang.
+- Die Daten enthalten einen Fehler, denn beide Werte müssten gleich sein.
+- Spearman ist immer grösser als Pearson, das sagt nichts über die Daten aus.
+- Der Zusammenhang ist perfekt linear, aber nicht monoton.
 > Pearson misst nur, wie gut eine Gerade passt.
 :::
 
@@ -547,22 +547,22 @@ Der Ticket-Scanner soll im Mittel 1.5 Sekunden brauchen. 60 Messungen nach einem
 > $70 - 68 = 2$.
 ? sc | Was minimiert die Methode der kleinsten Quadrate?
 + Die Summe der quadrierten Residuen (RSS)
-- Die Summe der Residuen
-- $R^2$
-- Den Abstand zum Nullpunkt
+- Die Summe der Residuen mit ihrem Vorzeichen
+- Das Bestimmtheitsmass $R^2$ der Geraden
+- Den Abstand der Geraden zum Nullpunkt
 > Ohne Quadrat würden sich positive und negative Residuen aufheben.
 ? zahl | Trainingspunkte P1 (1, 1) A, P2 (2, 2) A, P3 (6, 5) B, P4 (7, 7) B, P5 (2, 1) B. Neuer Punkt (3, 2). Welcher Punkt ist der nächste Nachbar? (Nummer) | 2 | 0
 > Distanzen: P2 1, P5 1.41, P1 2.24, P3 4.24, P4 6.4. Mit $k = 1$: Klasse A.
 ? sc | Gleiche Trainingspunkte (P1, P2 Klasse A, P3, P4, P5 Klasse B), neuer Punkt (3, 2), $k = 3$ nächste Nachbarn. Welche Klasse bekommt der neue Punkt?
 + A (P2, P5, P1: zweimal A, einmal B)
-- B
-- Unentschieden
-- Keine
+- B (P2, P5, P3: zweimal B, einmal A)
+- Unentschieden (je ein Punkt aus A und B)
+- Keine (der Punkt liegt zu weit weg von allen)
 > Mehrheitsentscheid unter den 3 nächsten Nachbarn.
 ? sc | Berliner 5-Raum-Wohnungen: Wert (1000 €) = 2.2387 · Fläche (m²) + 18.57. Für 200 m² liefert Python das Konfidenzintervall [457.1; 475.5] und das Vorhersageintervall [405.5; 527.1]. Was gibt das Vorhersageintervall an?
 + Den Bereich, in dem der Wert einer einzelnen 200-m²-Wohnung mit 95 % Sicherheit liegt
-- Den Bereich für den mittleren Wert aller 200-m²-Wohnungen
-- Den Bereich der Steigung
+- Den Bereich, in dem der mittlere Wert aller 200-m²-Wohnungen mit 95 % Sicherheit liegt
+- Den Bereich, in dem die wahre Steigung der Geraden mit 95 % Sicherheit liegt
 - Den Bereich, in dem 95 % aller Wohnungen in Berlin liegen
 > Das Konfidenzintervall betrifft den Mittelwert und ist darum schmaler.
 :::
