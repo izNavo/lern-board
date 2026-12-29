@@ -228,13 +228,14 @@ const zahl = t => parseFloat(String(t).replace(/[\s’'´]/g, '').replace('−',
 const exam = q => { const s = q.closest('.topic'); return !!(s && s.classList.contains('pp-an')); };
 
 /* Antwort lesen und wieder einsetzen */
+const qsel = q => [...q.querySelectorAll('.qsel')].sort((a, b) => a.dataset.i - b.dataset.i);   // Originalreihenfolge, auch wenn die Zeilen gemischt sind
 function lies(q) {
   const t = q.dataset.typ;
   if (t === 'sc' || t === 'mc' || t === 'mcx') return [...q.querySelectorAll('.qo')].filter(o => o.querySelector('input').checked).map(o => +o.dataset.i);
   if (t === 'kprim') return [...q.querySelectorAll('.qkr')].map(r => { const c = r.querySelector('input:checked'); return c ? c.value : ''; });
   if (t === 'zahl') return q.querySelector('.qin').value;
   if (t === 'luecke') return [...q.querySelectorAll('.qgap')].map(i => i.value);
-  if (t === 'zuordnung') return [...q.querySelectorAll('.qsel')].map(s => s.value);
+  if (t === 'zuordnung') return qsel(q).map(s => s.value);
   if (t === 'text') return q.querySelector('.qtx').value;
 }
 function setze(q, a) {
@@ -243,7 +244,7 @@ function setze(q, a) {
   if (t === 'kprim') q.querySelectorAll('.qkr').forEach((r, n) => r.querySelectorAll('input').forEach(i => i.checked = i.value === a[n]));
   if (t === 'zahl') q.querySelector('.qin').value = a;
   if (t === 'luecke') q.querySelectorAll('.qgap').forEach((i, n) => i.value = a[n] || '');
-  if (t === 'zuordnung') q.querySelectorAll('.qsel').forEach((s, n) => s.value = a[n] || '');
+  if (t === 'zuordnung') qsel(q).forEach((s, n) => s.value = a[n] || '');
   if (t === 'text') q.querySelector('.qtx').value = a;
 }
 const leer = a => a == null || (Array.isArray(a) ? !a.some(x => x !== '' && x != null) : String(a).trim() === '');

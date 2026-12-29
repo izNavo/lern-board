@@ -201,7 +201,12 @@ def quiz(title, body):
             rechts = sorted({b for _, b in q["paare"]}, key=lambda x: x.lower())
             opts = '<option value="">wählen …</option>' + "".join(f'<option value="{esc(b)}">{esc(re.sub(r"<[^>]+>", "", inl(b)))}</option>' for b in rechts)
             # Zeile ohne linke Seite (= :: Text): Antwort, die übrig bleibt
-            ans = '<div class="qmap">' + "".join(f'<div class="qrow"><span>{inl(a)}</span><select class="qsel" data-loes="{esc(b)}">{opts}</select></div>' for a, b in q["paare"] if a) + "</div>"
+            zeilen = [(n, a, b) for n, (a, b) in enumerate(p for p in q["paare"] if p[0])]
+            # Reihenfolge-Aufgaben (rechts „Schritt 1“, „Schritt 2“ …): Zeilen fest mischen, sonst stehen sie schon richtig; data-i = Originalposition für gespeicherte Antworten
+            if len(zeilen) > 2 and all(re.fullmatch(r"Schritt \d+", b) for _, _, b in zeilen):
+                rnd, orig = random.Random(hashlib.md5(qid.encode()).hexdigest()), list(zeilen)
+                while zeilen in (orig, orig[::-1]): rnd.shuffle(zeilen)   # nie richtig herum, nie genau verkehrt
+            ans = '<div class="qmap">' + "".join(f'<div class="qrow"><span>{inl(a)}</span><select class="qsel" data-i="{n}" data-loes="{esc(b)}">{opts}</select></div>' for n, a, b in zeilen) + "</div>"
         elif t == "text":
             ans = '<textarea class="qtx" rows="4" placeholder="Deine Antwort: in Stichworten oder ganzen Sätzen, wie an der Prüfung"></textarea>'
         else:
