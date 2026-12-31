@@ -90,18 +90,18 @@ karten();
 /* Modulwahl auf dem Board */
 const mods = [...document.querySelectorAll('.modsec')];
 if (mods.length) {
-  const rl = document.getElementById('rangliste'), hd = document.getElementById('heute');
+  const rl = document.getElementById('rangliste'), ls = document.getElementById('lernstand'), hd = document.getElementById('heute');
   const show = () => {
-    const h = location.hash.slice(1), rang = h === 'rangliste' && !!rl;
+    const h = location.hash.slice(1), rang = h === 'rangliste' && !!rl, stand = h === 'lernstand' && !!ls, extra = rang || stand;
     let letzt = ''; try { letzt = sessionStorage.getItem('lb-modul') || ''; } catch (e) {}
     const cur = mods.find(m => m.id === h) || mods.find(m => m.id === letzt) || mods[0];
-    if (!rang) try { sessionStorage.setItem('lb-modul', cur.id); } catch (e) {}
-    mods.forEach(m => m.hidden = rang || m !== cur);
-    if (rl) rl.hidden = !rang; if (hd) hd.hidden = rang;
+    if (!extra) try { sessionStorage.setItem('lb-modul', cur.id); } catch (e) {}
+    mods.forEach(m => m.hidden = extra || m !== cur);
+    if (rl) rl.hidden = !rang; if (ls) ls.hidden = !stand; if (hd) hd.hidden = extra;
     document.body.dataset.mod = cur.id; document.body.classList.toggle('rl-an', rang);
-    document.querySelectorAll('.mods a').forEach(a => a.classList.toggle('on', !rang && a.getAttribute('href') === '#' + cur.id));
-    document.querySelectorAll('[data-b]').forEach(a => { a.classList.toggle('on', (a.dataset.b === 'rangliste') === rang); if (a.dataset.b === 'uebersicht') a.href = '#' + cur.id; });
-    if (rang || h === '') scrollTo(0, 0);
+    document.querySelectorAll('.mods a').forEach(a => a.classList.toggle('on', !extra && a.getAttribute('href') === '#' + cur.id));
+    document.querySelectorAll('[data-b]').forEach(a => { a.classList.toggle('on', a.dataset.b === (rang ? 'rangliste' : stand ? 'lernstand' : 'uebersicht')); if (a.dataset.b === 'uebersicht') a.href = '#' + cur.id; });
+    if (extra || h === '') scrollTo(0, 0);
     dispatchEvent(new Event('lb-ansicht'));
   };
   addEventListener('hashchange', show); show();

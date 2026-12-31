@@ -23,6 +23,7 @@ const ART = ['Anonymes', 'Geheimes', 'Stilles', 'Mysteriöses', 'Inkognito-', 'V
 const spass = s => { const t = TIER[s % TIER.length]; return (ART[(s >> 5) % ART.length]) + (ART[(s >> 5) % ART.length].endsWith('-') ? '' : ' ') + t; };
 const FARBEN = ['#e59ad6', '#c4a8f0', '#6fa3f2', '#5bbfb5', '#f7bb45', '#d29a92', '#8fc7bd', '#e08a84', '#9cc0b8'];
 const LEVEL = [[0, 'Couch-Kartoffel', '🥔'], [10, 'Aufgewacht', '☕'], [25, 'Auf Kurs', '🚲'], [50, 'Streber-Modus', '📚'], [75, 'Prüfungsmaschine', '⚙️'], [90, 'Legende', '👑']];
+if (window.LB) LB.person = { spass, FARBEN };   // für den Lernstand (stand.js)
 const level = proz => LEVEL.filter(l => proz >= l[0]).pop();
 const SPRUECHE = ['Jeder Punkt ist ein Thema weniger, das dich an der Prüfung überrascht.', 'Teilweise ist gut. Sitzt ist besser.', 'Nicht vergleichen, überholen.',
   'Zehn Minuten jetzt sind mehr wert als zwei Stunden in der Nacht vor der Prüfung.', 'Wer zuletzt lernt, lernt am meisten. Leider unter Zeitdruck.', 'Die Rangliste schläft nie. Du schon, aber erst nach einem Thema.'];

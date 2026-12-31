@@ -368,7 +368,7 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     a = Q / "assets"
     katex = (a / "katex.css").read_text() if "katex" in main else ""
     ico = lambda n: "data:image/png;base64," + base64.b64encode((a / n).read_bytes()).decode()
-    rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8") + "\n" + (Q / "sync.js").read_text(encoding="utf-8") + "\n" + (Q / "rangliste.js").read_text(encoding="utf-8") + "\n" + (Q / "lernen.js").read_text(encoding="utf-8"),
+    rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8") + "\n" + (Q / "sync.js").read_text(encoding="utf-8") + "\n" + (Q / "rangliste.js").read_text(encoding="utf-8") + "\n" + (Q / "lernen.js").read_text(encoding="utf-8") + ("\n" + (Q / "stand.js").read_text(encoding="utf-8") if bodyclass == "board" else ""),
            "{{ICON32}}": ico("icon-32.png"), "{{ICON}}": ico("icon-96.png"), "{{R}}": r, "{{PAGETITLE}}": esc(title), "{{MOD}}": mod.get("farbe", "#e59ad6"), "{{MOD2}}": mod.get("farbe2", "#c4a8f0"),
            "{{TOPNAV}}": topnav, "{{THEME}}": (f"<style>@media screen{{:root{{{mod['theme']}}}}}</style>" if mod.get("theme") else "") + (f"<style>@media print{{:root{{{mod['druck']}}}}}</style>" if mod.get("druck") else ""), "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
     for k, v in rep.items(): tpl = tpl.replace(k, v)
@@ -691,10 +691,10 @@ def build_board(mods):
     main += "".join(f'<style>@media screen{{body[data-mod="{m["id"]}"]{{--mod:{m.get("farbe")};--mod2:{m.get("farbe2", m.get("farbe"))};{m["theme"]}}}}}</style>'
                     for m in mods if m.get("theme"))
     main = ('<section class="heute" id="heute" aria-label="Heute dran"></section>' + main
-            + '<section class="rl-seite" id="rangliste" hidden><section class="hero"><div class="wk">Alle Module</div><h1>Rangliste</h1>'
+            + '<section class="rl-seite" id="lernstand" hidden><section class="hero"><div class="wk">Alle Module</div><h1>Lernstand</h1><p>Wo du stehst, wie viele Tage noch bleiben und was du dafür täglich schaffen musst.</p></section><div id="st-inhalt" class="st-inhalt"></div></section><section class="rl-seite" id="rangliste" hidden><section class="hero"><div class="wk">Alle Module</div><h1>Rangliste</h1>'
               '<p>Die Wochenliga startet jeden Montag neu. Punkte gibt es nur für Lernen in dieser Woche, so hat jede und jeder jeden Montag eine neue Chance.</p></section>'
               '<div id="rl-inhalt" class="rl-inhalt"><div class="lb-leer">Lädt …</div></div></section>')
-    nav = '<nav class="weeks bnav"><a href="#" data-b="uebersicht" class="on">Übersicht</a><a href="#rangliste" data-b="rangliste">🏆 Rangliste</a></nav>'
+    nav = '<nav class="weeks bnav"><a href="#" data-b="uebersicht" class="on">Übersicht</a><a href="#lernstand" data-b="lernstand">📊 Lernstand</a><a href="#rangliste" data-b="rangliste">🏆 Rangliste</a></nav>'
     (OUT / "index.html").write_text(page("", "Lern-Board", {}, nav, side, main, bodyclass="board"), encoding="utf-8")
     print("HTML: docs/index.html")
 
