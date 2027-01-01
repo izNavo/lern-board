@@ -13,7 +13,7 @@ Die Wochen-Trainings prüfen ein Thema nach dem anderen. An der Prüfung kommt a
 # Probeprüfung A {#a}
 
 ::: probe 90
-**Probeprüfung A**: 9 Aufgaben, 90 Minuten. Die Aufgaben erscheinen, sobald du startest. Lösungen siehst du erst nach dem Abgeben. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
+**Probeprüfung A**: 9 Aufgaben, 90 Minuten.
 :::
 
 ### Aufgabe 1 · Wachstum mit Python

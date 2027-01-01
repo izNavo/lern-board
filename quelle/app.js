@@ -371,85 +371,8 @@ function einsetzen() {
   zaehlen();
 }
 
-/* Probeprüfung: ::: probe startet eine Uhr; Abgeben prüft alle Aufgaben des Themas, jede Aufgabe zählt gleich viel.
-   Stand unter lernboard-probe-…, damit er mit der Anmeldung synchronisiert wird. */
-document.querySelectorAll('[data-pp]').forEach(pp => {
-  const sec = pp.closest('.topic'), id = 'lernboard-probe-' + location.pathname.split('/').pop().replace('.html', '') + '-' + (sec.querySelector('h2') || {}).id;
-  const uhr = pp.querySelector('.pp-uhr'), st = pp.querySelector('.pp-start'), ab = pp.querySelector('.pp-ab'), neu = pp.querySelector('.pp-neu'), erg = pp.querySelector('.pp-erg');
-  const dauer = (+pp.dataset.min || 90) * 60000, grenze = +pp.dataset.grenze || 55; let tick = null;
-  const oben = () => { const h = document.querySelector('header.top'); pp.style.top = ((h && getComputedStyle(h).position !== 'static' ? h.offsetHeight : 0) + 6) + 'px'; };
-  oben(); addEventListener('resize', oben);
-  const get = () => jl(id);
-  const set = v => { try { localStorage.setItem(id, JSON.stringify(v)); } catch (e) {} };
-  const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  const leeren = () => { lade(); sec.querySelectorAll('.q').forEach(q => {
-    const alt = an[q.dataset.q] || {}; delete an[q.dataset.q];
-    const bleibt = {}; ['e', 'f', 'st'].forEach(k => { if (k in alt) bleibt[k] = alt[k]; }); if (Object.keys(bleibt).length) an[q.dataset.q] = bleibt;
-    q.querySelectorAll('input').forEach(i => { if (i.type === 'radio' || i.type === 'checkbox') i.checked = false; else i.value = ''; });
-    q.querySelectorAll('textarea').forEach(x => x.value = ''); q.querySelectorAll('.qrate .on').forEach(x => x.classList.remove('on'));
-    const qc = q.querySelector('.qcheck'); if (q.dataset.typ === 'text' && qc) qc.textContent = 'Mit Musterlösung vergleichen';
-    q.querySelectorAll('select').forEach(x => x.value = '');
-    q.querySelectorAll('.richtig,.falsch').forEach(x => x.classList.remove('richtig', 'falsch'));
-    const r = q.querySelector('.qres'); r.textContent = ''; r.className = 'qres'; q.querySelector('.qe').hidden = true; const eb = q.querySelector('.qerk'); if (eb) eb.textContent = 'Erklärung'; });
-    sichern(); zaehlen(); };
-  const zeige = () => {
-    const v = get(), lauf = v.start && !v.ab;
-    sec.classList.toggle('pp-vor', !v.start); sec.classList.toggle('pp-an', !!lauf);
-    st.hidden = !!v.start; ab.hidden = !lauf; neu.hidden = !v.ab; erg.hidden = !v.ab;
-    if (v.ab) { if (v.p) { erg.innerHTML = bericht(v); sec.querySelectorAll('.q[data-typ="text"]').forEach(q => { q.querySelector('.qe').hidden = false; bewertung(q);
-        const b = q.querySelector('.qcheck'); if (b) b.textContent = 'Musterlösung ausblenden'; }); } else if (v.html) erg.innerHTML = v.html; }
-    clearInterval(tick);
-    if (lauf) { const f = () => { const rest = v.start + dauer - Date.now(); uhr.textContent = fmt(rest); pp.classList.toggle('knapp', rest < 600000);
-        if (rest <= 0) abgeben(true); }; f(); tick = setInterval(f, 1000); }
-    else uhr.textContent = v.ab ? fmt(v.zeit || 0) : fmt(dauer);
-  };
-  /* Punkte: automatisch geprüfte Teilaufgaben zählen so, wie sie beim Abgeben waren (v.p), Freitext nach der eigenen Bewertung */
-  const komma = x => (Math.round(x * 10) / 10).toString().replace('.', ',');
-  function bericht(v) {
-    lade(); let pkt = 0, max = 0, offen = 0; const zeilen = [];
-    if (sec.querySelector('.q[data-p]')) return berichtP(v);
-    sec.querySelectorAll('.quiz').forEach(z => { const a = [...z.querySelectorAll('.q')]; let n = 0;
-      a.forEach(q => { if (q.dataset.typ === 'text') { const s = (an[q.dataset.q] || {}).s; if (s == null) offen++; else n += s; } else if (v.p[q.dataset.q]) n += 1; });
-      pkt += a.length ? n / a.length : 0; max += 1;
-      zeilen.push(`<li><span>${z.querySelector('.quizh span').textContent}</span><b>${komma(n)}/${a.length}</b></li>`); });
-    const proz = max ? Math.round(pkt / max * 100) : 0, ok = proz >= grenze;
-    return `<div class="pp-note ${offen ? '' : ok ? 'ok' : 'nok'}"><b>${proz} %</b><span>${komma(pkt)} von ${max} Punkten · ${offen ? 'noch nicht fertig bewertet' : ok ? 'bestanden' : 'noch nicht bestanden'} (Grenze rund ${grenze} %)</span></div>`
-      + (offen ? `<p class="pp-hin pp-offen"><b>Noch ${offen} Freitext-${offen === 1 ? 'Antwort' : 'Antworten'} selbst bewerten.</b> Lies unten bei jeder Freitextfrage die Musterlösung und wähle richtig, teilweise oder noch nicht. Die Punktzahl passt sich sofort an.</p>` : '')
-      + (v.auto ? '<p class="pp-hin">Die Zeit ist abgelaufen, die Prüfung wurde automatisch abgegeben.</p>' : '')
-      + `<p class="pp-hin">Gebraucht: ${fmt(v.zeit || 0)} von ${fmt(dauer)}. Unten siehst du bei jeder Teilaufgabe, was richtig war. Mit „Erklärung“ siehst du den Lösungsweg. Falsche Teilaufgaben kannst du direkt verbessern, der Status oben passt sich an.</p><ol class="pp-liste">${zeilen.join('')}</ol>`;
-  }
-  /* Mit Punkten (wie die echte Prüfung): jede Teilaufgabe zählt mit ihren Punkten, Note linear 1 + 5 × Anteil */
-  function berichtP(v) {
-    let pkt = 0, max = 0, offen = 0; const zeilen = [];
-    sec.querySelectorAll('.quiz').forEach(z => { let n = 0, m = 0;
-      z.querySelectorAll('.q').forEach(q => { const P = +(q.dataset.p || 1); m += P;
-        if (q.dataset.typ === 'text') { const s = (an[q.dataset.q] || {}).s; if (s == null) offen++; else n += s * P; }
-        else n += (v.p[q.dataset.q] || 0) * P; });
-      pkt += n; max += m;
-      zeilen.push(`<li><span>${z.querySelector('.quizh span').textContent}</span><b>${komma(n)}/${komma(m)}</b></li>`); });
-    const proz = max ? Math.round(pkt / max * 100) : 0, ok = proz >= grenze, note = Math.round((1 + 5 * pkt / (max || 1)) * 10) / 10;
-    return `<div class="pp-note ${offen ? '' : ok ? 'ok' : 'nok'}"><b>${komma(pkt)} / ${komma(max)} P</b><span>${proz} % · Note etwa ${komma(note)} · ${offen ? 'noch nicht fertig bewertet' : ok ? 'bestanden' : 'noch nicht bestanden'} (Grenze rund ${grenze} %)</span></div>`
-      + (offen ? `<p class="pp-hin pp-offen"><b>Noch ${offen} Freitext-${offen === 1 ? 'Antwort' : 'Antworten'} selbst bewerten.</b> Lies unten bei jeder Freitextfrage die Musterlösung und wähle richtig, teilweise oder noch nicht. „Teilweise“ gibt die halbe Punktzahl.</p>` : '')
-      + (v.auto ? '<p class="pp-hin">Die Zeit ist abgelaufen, die Prüfung wurde automatisch abgegeben.</p>' : '')
-      + `<p class="pp-hin">Gebraucht: ${fmt(v.zeit || 0)} von ${fmt(dauer)}. Die Note ist eine Schätzung mit der linearen Skala (Note = 1 + 5 × Punkte ÷ Maximum). Multiple Choice und K-Prim sind nach den Regeln der Prüfung bewertet. Unten siehst du bei jeder Teilaufgabe, was richtig war.</p><ol class="pp-liste">${zeilen.join('')}</ol>`;
-  }
-  function abgeben(auto) {
-    const v = get(); if (!v.start || v.ab) return;
-    sec.classList.remove('pp-an');
-    const p = {}; sec.querySelectorAll('.q').forEach(q => { if (q.dataset.typ === 'text') return; const r = pruefe(q, false), a = anteil(q);
-      if (a != null ? a > 0 : r) p[q.dataset.q] = a != null ? a : 1; });
-    const zeit = Math.min(dauer, Date.now() - v.start);
-    { let pk = 0, mx = 0; sec.querySelectorAll('.quiz').forEach(z => { const a = [...z.querySelectorAll('.q')]; if (!a.length) return;
-        pk += a.reduce((s, q) => s + (p[q.dataset.q] || 0), 0) / a.length; mx += 1; }); if (mx) LB.punkte(Math.round(pk / mx * 10)); }
-    set({ start: v.start, ab: true, p, zeit, ...(auto ? { auto: 1 } : {}) }); zeige(); pp.scrollIntoView({ block: 'start' });
-  }
-  addEventListener('lb-bewertet', e => { if (sec.contains(e.detail) && get().ab) erg.innerHTML = bericht(get()); });
-  st.addEventListener('click', () => { leeren(); set({ start: Date.now() }); zeige(); });
-  ab.addEventListener('click', () => { if (confirm('Prüfung jetzt abgeben und auswerten?')) abgeben(false); });
-  neu.addEventListener('click', () => { leeren(); set({}); zeige(); pp.scrollIntoView({ block: 'start' }); });
-  zeige();
-  addEventListener('storage', e => { if (e.key === id) zeige(); });
-});
+/* Für die Probeprüfung (probe.js) */
+LB.quiz = { get an() { return an; }, lade, sichern, lies, setze, leer, anteil, pruefe, bewertung, zaehlen };
 
 if (document.querySelector('.quiz')) {
   einsetzen();

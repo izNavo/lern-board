@@ -13,7 +13,7 @@ Die Wochen-Trainings prüfen ein Thema nach dem anderen. An der Prüfung kommt a
 # Probeprüfung A {#a}
 
 ::: probe 90 60
-**Probeprüfung A**: 10 Aufgaben, 90 Minuten, keine Hilfsmittel. Die Aufgaben erscheinen, sobald du startest. Musterlösungen siehst du erst nach dem Abgeben. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
+**Probeprüfung A**: 10 Aufgaben, 90 Minuten, keine Hilfsmittel.
 :::
 
 ### Aufgabe 1 · Prinzipal und Agent

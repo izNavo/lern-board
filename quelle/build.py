@@ -102,7 +102,7 @@ LABEL = {"hook": "Die Situation", "bm": "Kennst du aus der BM", "merke": "Merke"
          "ki": "KI richtig anweisen", "erklaer": "In 30 Sekunden erklärt", "formel": "Formeln", "warum": "Was passiert hier?",
          "python": "Python + Resultat", "pycode": "Python + Resultat", "figur": "Bild dazu", "aufgabe": "Aufgaben", "zahlen": "Auf einen Blick",
          "begriffe": "Fachbegriffe", "video": "Video (optional)", "karten": "Lernkarten", "schnell": "Schnellweg",
-         "lerngeruest": "Lerngerüst der Prüfung", "quiz": "Übungen", "probe": "Prüfungsmodus"}
+         "lerngeruest": "Lerngerüst der Prüfung", "quiz": "Übungen", "probe": "Prüfen oder lernen"}
 CUR = ""    # "modul/woche" der Seite, die gerade gebaut wird (IDs für Checkliste und Quiz)
 LG_HINT = "Diese Fragen stehen so im offiziellen Lerngerüst. Hake ab, was du ohne Unterlagen erklären kannst."  # pro Modul: lerngeruest_hinweis
 LG_TAG = "Lerngerüst"  # pro Modul: lerngeruest_tag (Beschriftung der Frage-Tags)
@@ -245,7 +245,7 @@ def airy(t, per=2):
         ss = merged
         out += [" ".join(ss[i:i + per]) for i in range(0, len(ss), per)] if len(ss) > per + 1 else [para]
     return "\n\n".join(out)
-inl = lambda t: md(t)[3:-4]
+inl = lambda t: md(re.sub(r"^\s*(\d+)\. ", r"\1\\. ", t))[3:-4]   # „1. Januar“ am Anfang ist Text, keine Liste
 
 def block(kind, title, body):
     if kind in ("python", "pycode"):
@@ -298,13 +298,9 @@ def block(kind, title, body):
     if kind == "lerngeruest": return lerngeruest(title or "Kann ich das?", body)
     if kind == "quiz": return quiz(title or "Prüfungstraining", body)
     if kind == "probe":
-        # Prüfungsmodus: Zeit, Abgeben, Auswertung über alle Quiz-Blöcke dieses Themas (app.js)
+        # Prüfungsmodus und Lernmodus, Auswertung und gespeicherte Versuche über alle Quiz-Blöcke dieses Themas (probe.js)
         tt = (title or "90").split(); mins = int(tt[0]); grenze = int(tt[1]) if len(tt) > 1 else 55
-        return (f'<div class="pp" data-pp data-min="{mins}" data-grenze="{grenze}"><div class="pp-zeit"><small>Zeit</small><b class="pp-uhr">{mins}:00</b></div>'
-                f'<div class="pp-txt">{mdb(body.strip()) if body.strip() else ""}</div>'
-                '<div class="pp-btns"><button type="button" class="btn pp-start">Prüfung starten</button>'
-                '<button type="button" class="btn pp-ab" hidden>Abgeben und auswerten</button>'
-                '<button type="button" class="pp-neu" hidden>Neu beginnen</button></div><div class="pp-erg" hidden></div></div>')
+        return f'<div class="pp" data-pp data-min="{mins}" data-grenze="{grenze}"><div class="pp-txt">{mdb(body.strip()) if body.strip() else ""}</div></div>'
     if kind == "begriffe":
         rows = [l.split("::", 1) for l in body.strip().split("\n") if "::" in l]
         return '<dl class="begriffe">' + "".join(f"<dt>{inl(a)}</dt><dd>{inl(b)}</dd>" for a, b in rows) + "</dl>"
@@ -368,7 +364,7 @@ def page(r, title, mod, topnav, side, main, back="", bodyclass=""):
     a = Q / "assets"
     katex = (a / "katex.css").read_text() if "katex" in main else ""
     ico = lambda n: "data:image/png;base64," + base64.b64encode((a / n).read_bytes()).decode()
-    rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8") + "\n" + (Q / "sync.js").read_text(encoding="utf-8") + "\n" + (Q / "rangliste.js").read_text(encoding="utf-8") + "\n" + (Q / "lernen.js").read_text(encoding="utf-8") + ("\n" + (Q / "stand.js").read_text(encoding="utf-8") if bodyclass == "board" else ""),
+    rep = {"{{CSS}}": katex + (Q / "app.css").read_text(encoding="utf-8"), "{{JS}}": (Q / "app.js").read_text(encoding="utf-8") + "\n" + (Q / "sync.js").read_text(encoding="utf-8") + "\n" + (Q / "rangliste.js").read_text(encoding="utf-8") + "\n" + (Q / "lernen.js").read_text(encoding="utf-8") + ("\n" + (Q / "stand.js").read_text(encoding="utf-8") if bodyclass == "board" else "") + ("\n" + (Q / "probe.js").read_text(encoding="utf-8") if "data-pp" in main else ""),
            "{{ICON32}}": ico("icon-32.png"), "{{ICON}}": ico("icon-96.png"), "{{R}}": r, "{{PAGETITLE}}": esc(title), "{{MOD}}": mod.get("farbe", "#e59ad6"), "{{MOD2}}": mod.get("farbe2", "#c4a8f0"),
            "{{TOPNAV}}": topnav, "{{THEME}}": (f"<style>@media screen{{:root{{{mod['theme']}}}}}</style>" if mod.get("theme") else "") + (f"<style>@media print{{:root{{{mod['druck']}}}}}</style>" if mod.get("druck") else ""), "{{SIDE}}": side, "{{MAIN}}": main, "{{BACK}}": back, "{{BODYCLASS}}": bodyclass}
     for k, v in rep.items(): tpl = tpl.replace(k, v)

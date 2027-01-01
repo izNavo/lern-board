@@ -47,7 +47,7 @@ Jeder Block endet mit `:::`.
 | `::: video Titel` | optionales YouTube-Video als Link-Karte, Zeilen `url:`, `kanal:`, `dauer:`, optional `hinweis:` |
 | `::: lerngeruest Titel` | Checkliste oben auf der Seite, Zeilen `(a) Frage :: #anker`. Hinweistext und Etikett pro Modul mit `lerngeruest_hinweis:` und `lerngeruest_tag:` in `modul.txt` |
 | `::: quiz Titel` | Übungsfragen mit Auswertung, siehe unten. Ein Thema mit Fragen bekommt seinen Status automatisch (Teilweise ab 75 %, Sitzt bei 100 %) |
-| `::: probe 90 60` | Probeprüfung: Minuten und Bestehensgrenze in Prozent (ohne Angabe 55). Die Quiz-Blöcke darunter erscheinen erst nach dem Start |
+| `::: probe 90 60` | Probeprüfung: Minuten und Bestehensgrenze in Prozent (ohne Angabe 55). Die Quiz-Blöcke darunter erscheinen erst nach dem Start im Prüfungsmodus (Uhr, keine Lösungen) oder Lernmodus. Jeder Versuch bleibt gespeichert (`quelle/probe.js`) |
 
 ### Quizfragen
 

@@ -134,7 +134,7 @@ Erlaubt ist ein A4-Blatt, beidseitig **von Hand** beschrieben. Schreib es selbst
 # Probeprüfung A {#a}
 
 ::: probe 90 60
-**Probeprüfung A**: 28 Aufgaben, 90 Punkte, 90 Minuten, aufgebaut wie die offizielle Prüfung. Die Aufgaben erscheinen, sobald du startest. Lösungen siehst du erst nach dem Abgeben. Multiple Choice und K-Prim werden nach den Regeln der Prüfung bewertet, Freitexte bewertest du danach selbst. Die Uhr läuft weiter, auch wenn du die Seite schliesst.
+**Probeprüfung A**: 28 Aufgaben, 90 Punkte, 90 Minuten, aufgebaut wie die offizielle Prüfung. Multiple Choice und K-Prim werden nach den Regeln der Prüfung bewertet, Freitexte bewertest du danach selbst.
 :::
 
 ## Teil 1 · Multiple Choice (20 Punkte)
