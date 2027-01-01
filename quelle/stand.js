@@ -27,7 +27,7 @@ a.st-z:hover .st-n b{text-decoration:underline}
 .st-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
 .st-k{background:var(--surf);border-radius:16px;padding:16px 18px;--c:var(--mod,#e59ad6)}
 .st-k>small{color:var(--soft);font-size:13.5px}.st-k>b{display:block;font:700 28px/1.15 Outfit,sans-serif;margin-top:2px}.st-k>b span{font-size:16px;font-weight:500;color:var(--soft)}
-.st-k p{margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}.st-k p b{color:var(--c);font:700 20px Outfit,sans-serif}
+.st-k p{margin:6px 0 14px;font-size:14.5px;color:var(--ink)}.st-k p b{color:var(--c);font:700 20px Outfit,sans-serif}
 .st-fuss{font-size:13px;color:var(--mute);margin:14px 0 0}
 .st-auf{padding:0;overflow:hidden}.st-auf summary{display:flex;align-items:center;gap:12px;padding:18px clamp(14px,3vw,26px);cursor:pointer;list-style:none;font:600 20px Outfit,sans-serif;color:var(--ink)}
 .st-auf summary::-webkit-details-marker,.st-auf summary::before{display:none!important}.st-auf summary::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 auto;transition:transform .2s}.st-auf[open] summary::after{transform:rotate(-135deg);margin-top:4px}
@@ -86,11 +86,11 @@ function leute(LP) {
 function malen() {
   const LP = LB.plan; if (!LP) return;
   const alle = LP.module.map(meine).sort((a, b) => a.vorbei - b.vorbei || (a.ex || '9').localeCompare(b.ex || '9'));
-  const su = k => alle.reduce((a, r) => a + r[k], 0), s = su('s'), n = su('n'), sw = su('sw'), swn = su('swn'), q = su('q'), qn = su('qn');
-  const kachel = (t, a, b, pro, wort) => `<div class="st-k"><small>${t}</small><b>${tsd(a)} <span>von ${tsd(b)}</span></b><div class="st-bar"><i style="width:${b ? a / b * 100 : 0}%"></i></div><p>${pro > 0 ? `<b>${eins(pro)}</b> ${wort} pro Tag` : 'nichts mehr offen'}</p></div>`;
+  const offene = alle.filter(r => !r.vorbei), su = k => (offene.length ? offene : alle).reduce((a, r) => a + r[k], 0), s = su('s'), n = su('n'), sw = su('sw'), swn = su('swn'), q = su('q'), qn = su('qn');
+  const kachel = (t, a, b, pro, wort) => `<div class="st-k"><small>${t}</small><b>${tsd(b - a)} <span>noch offen</span></b><p>${pro > 0 ? `Ab heute <b>${eins(pro)}</b> ${wort} pro Tag` : 'Alles geschafft'}</p><div class="st-bar"><i style="width:${b ? a / b * 100 : 0}%"></i></div><small>${tsd(a)} von ${tsd(b)} geschafft</small></div>`;
   box.innerHTML = `<section class="st-karte"><h2>Dein Lernstand</h2><p class="st-sub">Nächste Prüfung zuerst. Rechts steht, wie viel du ab heute täglich schaffen musst.${mail() ? '' : ' Ohne Anmeldung siehst du nur, was in diesem Browser gespeichert ist.'}</p>${alle.map(zeile).join('')}</section>`
-    + `<section class="st-karte"><h2>Total über alle Module</h2><div class="st-t">${kachel('Themen, die sitzen', s, n, su('pt'), 'Themen')}${kachel('Fertige Semesterwochen', sw, swn, su('ps'), 'SW')}${kachel('Richtig gelöste Aufgaben', q, qn, su('pq'), 'Aufgaben')}</div>`
-    + `<p class="st-fuss">Das Tagesziel rechnet jedes Modul bis zu seiner eigenen Prüfung und zählt alle zusammen, Wochenenden inklusive. Nach jeder Prüfung wird es kleiner. Probeprüfungen und die Repetitionsfragen am Ende einer Woche sind nicht mitgezählt.</p></section>` + leute(LP);
+    + `<section class="st-karte"><h2>Das musst du noch machen</h2><p class="st-sub">Total über alle Module, deren Prüfung noch kommt. Der Balken zeigt, was du schon geschafft hast.</p><div class="st-t">${kachel('Themen', s, n, su('pt'), 'Themen')}${kachel('Semesterwochen (SW)', sw, swn, su('ps'), 'SW')}${kachel('Aufgaben', q, qn, su('pq'), 'Aufgaben')}</div>`
+    + `<p class="st-fuss">Das Tagesziel rechnet jedes Modul bis zu seiner eigenen Prüfung und zählt alle zusammen, Wochenenden inklusive. Nach jeder Prüfung fällt das Modul weg. Probeprüfungen und die Repetitionsfragen am Ende einer Woche sind nicht mitgezählt.</p></section>` + leute(LP);
   const d = box.querySelector('details'); d.addEventListener('toggle', () => { offen = d.open; if (offen) laden(); });
 }
 function laden() {
